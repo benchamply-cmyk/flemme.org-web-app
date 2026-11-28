@@ -7,6 +7,7 @@ Chaque PR ajoute une ligne sous « À venir ». Au gel de preprod, « À venir �
 ## À venir
 
 - Titres et aperçu de partage de /bientot et Je patiente (29 nov. 2026, demande de Ben) : titres « Flemme.org · Déléguez vos flemmes, bêta en janvier 2027 » et « Je patiente · la salle d’attente de Flemme.org », description de Je patiente, URL canonique, couleur de thème, balises Open Graph et Twitter avec une image de partage 1200×630 (`apps/web/public/bientot/marque/partage.jpg`, 97 Ko). Aucune migration.
+- CGU et politique de confidentialité v2 « pré-bêta » (27 nov. 2026, demande de Ben, chantier juridique / FLM-25) : versions allégées pour la période où rien n’est publié, signé ni payé (jusqu’à la bêta de janvier 2027). CGU limitées au compte, au profil, aux demandes et recherches enregistrées et à l’aide, avec engagement de présenter une nouvelle version à accepter avant l’ouverture ; CGV déclarées sans objet pendant la pré-bêta. Confidentialité alignée sur ce que Mon espace collecte réellement (aucune donnée de paiement, d’identité ni DAC7), sous-traitants Supabase (Francfort, vérifié), Netlify et Resend, dictée vocale du navigateur, stockage local sans cookie de suivi, retrait de la suppression du compte « depuis l’espace » (elle n’existe pas : par e-mail). Écran de connexion : mention d’acceptation des CGU et de la confidentialité sous « Créer mon compte ». Champs [À COMPLÉTER] et [Juriste] laissés pour la relecture ; sitemap daté du 27/11. Toujours des brouillons. Aucune migration.
 
 ## v2.3.0 (candidate) — gel de preprod le 27 nov. 2026
 
