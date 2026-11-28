@@ -6,6 +6,8 @@ Chaque PR ajoute une ligne sous « À venir ». Au gel de preprod, « À venir �
 
 ## À venir
 
+- Titres et aperçu de partage de /bientot et Je patiente (29 nov. 2026, demande de Ben) : titres « Flemme.org · Déléguez vos flemmes, bêta en janvier 2027 » et « Je patiente · la salle d’attente de Flemme.org », description de Je patiente, URL canonique, couleur de thème, balises Open Graph et Twitter avec une image de partage 1200×630 (`apps/web/public/bientot/marque/partage.jpg`, 97 Ko). Aucune migration.
+
 ## v2.3.0 (candidate) — gel de preprod le 27 nov. 2026
 
 Version mineure construite sur la v2.2.0 (candidate `v2.2.0-rc.1`, inchangée) : Mon espace version bêta, ouvert depuis /bientot. Gelée le 27 nov. 2026 à la demande de Ben (« GO, on lance en prod ») : le tag `v2.3.0-rc.1` et la pré-release sont posés par Ben sur le merge commit de cette PR de version dans `preprod`. PR incluses : #114 (mode pré-bêta), #115 (recherches enregistrées), #116 (/bientot/mon-espace). Migrations : `20261127120000_flemme_v2_pre_beta` et `20261127130000_flemme_v2_recherches`, appliquées par Ben sur `flemme-preprod` le 27/11 ; en prod, à appliquer avant la fusion de la promotion avec les trois migrations du 18/11 (`20261118120000`, `20261118130000`, `20261118140000`). Flags : nouveau `espace.pre_beta` (« tous » en prod), `espace.refonte` allumé en prod par défaut, `espace.premium` éteint en prod par défaut ; à la promotion, régler « Mode pré-bêta » sur « Tout le monde » en prod dans /admin pour que la base suive l’écran.
