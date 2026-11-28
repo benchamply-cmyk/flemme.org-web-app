@@ -96,6 +96,25 @@ html.rg body.lp header#haut .g1-trait{width:min(var(--g1-trait-larg,75%),760px)!
 html.rg body.lp header#haut .vc-jeux-grille{margin-top:0!important}
 </style>
 <link rel="stylesheet" href="reglages-communs.css">
+<style>
+/* Salle d’attente (29/11/2026) : ticket et file d’attente, couleurs G1 de la page. */
+.sa-ticket { display: inline-grid; justify-items: center; gap: 2px; margin: 22px auto 6px; padding: 14px 30px 12px; background: #fff; color: var(--g1-texte, #101e2a);
+  box-shadow: 0 14px 28px -16px rgba(0,0,0,.45); border: 2px dashed var(--g1-accent, #4dbc7c); font-family: var(--g1-titre, 'IBM Plex Mono', monospace); transform: rotate(-2deg); }
+.sa-ticket-tete { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--g1-doux, #4c6157); }
+.sa-ticket-num { font-size: clamp(38px, 7vw, 56px); line-height: 1; color: var(--g1-accent, #4dbc7c); }
+.sa-ticket-pied { font-size: 12px; color: var(--g1-doux, #4c6157); }
+.vc-fm-hero { text-align: center; }
+.sa-file { min-height: 1.6em; margin: 10px auto 0; font-size: 14px; color: var(--g1-doux, #4c6157); font-style: italic; transition: opacity .4s; }
+.sa-file.cache { opacity: 0; }
+.sa-inscription, .sa-jeux { text-align: center; scroll-margin-top: 70px; }
+.sa-inscription .vc-contact-form { text-align: left; max-width: 720px; margin: 26px auto 0; }
+.sa-inscription .lp-intro, .sa-jeux .lp-intro { margin-inline: auto; max-width: 62ch; }
+.sa-inscription .vc-contact-tete { justify-content: space-between; align-items: baseline; }
+.sa-inscription .vc-contact-tete h3 { margin: 0; }
+.vc-fm-hero.flemme-chrome-home { min-height: 0; padding-bottom: 36px; }
+.vc-nav-faq { font-weight: 700; min-width: 38px; justify-content: center; }
+@media (prefers-reduced-motion: reduce) { .sa-ticket { transform: none; } .sa-file { transition: none; } }
+</style>
 </head>
 <body class="lp lp-accueil" data-menu="6" data-variante="c">
 <canvas class="g1-grain-scroll" id="g1Grain" aria-hidden="true"></canvas>
@@ -103,18 +122,55 @@ html.rg body.lp header#haut .vc-jeux-grille{margin-top:0!important}
 <nav class="vc-nav" aria-label="Navigation">
   <span class="vc-logo-bloc"><a class="vc-logo" href="./" aria-label="FLEMME, accueil">FLEMME.</a><span class="vc-badge"><i></i>À bientôt…</span></span>
   <div class="vc-nav-liens"><a href="./#essai">Démo</a></div>
-  <a class="vc-nav-jeu" href="#haut" aria-current="page"><span>Patienter</span></a>
-  <div class="vc-nav-liens vc-nav-liens-fin"><a href="./#faq">Questions</a></div>
-  <a class="vc-nav-cta" href="/bientot/mon-espace">S’inscrire</a>
+  <a class="vc-nav-cta" href="#inscription" aria-current="page">S’inscrire</a>
+  <div class="vc-nav-liens vc-nav-liens-fin"><a class="vc-nav-faq" href="./#faq" aria-label="Questions fréquentes" title="Questions fréquentes">?</a></div>
   <button type="button" class="vc-menu-btn" id="vcMenuBtn" aria-expanded="false" aria-controls="vcMenu" aria-label="Menu"><span class="vc-carres" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
-  <div class="vc-menu-liste" id="vcMenu" hidden><a href="./#essai">Démo</a><a href="#haut">Patienter</a><a href="./#faq">Questions</a><a class="vc-menu-cta" href="/bientot/mon-espace">S’inscrire</a></div>
+  <div class="vc-menu-liste" id="vcMenu" hidden><a href="./#essai">Démo</a><a href="#jeux">Les jeux</a><a href="./#faq">Questions fréquentes</a><a class="vc-menu-cta" href="#inscription">S’inscrire</a></div>
 </nav>
 
+<!-- Salle d’attente (demande de Ben du 29/11/2026) : en prod, aucun compte ne se crée. S’inscrire = rejoindre la liste
+     des avant-premiers par e-mail (formulaire de contact de /bientot, prérempli), puis patienter avec les jeux. -->
 <header class="lp-section vc-fm-hero fond-flemme flemme-chrome-home" data-fond="lumiere" id="haut">
+  <p class="lp-etiquette">Salle d’attente · bêta en janvier 2027</p>
+  <h1 class="lp-titre titre-p">Prenez un ticket, <em>on s’occupe du reste.</em></h1>
+  <p class="lp-intro">Flemme ouvre bientôt. Pour passer devant tout le monde sans vous lever, rejoignez la liste des avant-premiers&#8239;: un e-mail suffit, aucun compte à créer. Ensuite, six jeux pour patienter. Ou beaucoup, on ne juge pas.</p>
+  <div class="sa-ticket revele" aria-label="Votre ticket d’attente">
+    <span class="sa-ticket-tete">Ticket</span>
+    <b class="sa-ticket-num" id="saTicket">J-…</b>
+    <span class="sa-ticket-pied" id="saTicketPied">avant l’ouverture de la bêta</span>
+  </div>
+  <p class="sa-file" id="saFile" aria-hidden="true">Un Brigadier imaginaire vient de passer devant vous. Pardon.</p>
+  <div class="g1-trait" aria-hidden="true"></div>
+</header>
+
+<main>
+<section class="lp-section sa-inscription" id="inscription" aria-labelledby="saTitre">
+  <p class="lp-etiquette">Liste des avant-premiers</p>
+  <h2 class="lp-titre titre-p" id="saTitre">Devenez membre <em>avant-premier.</em></h2>
+  <p class="lp-intro">Prévenu en priorité de l’ouverture, des avantages réservés aux premiers membres et les coulisses du lancement. Le message est déjà écrit&#8239;: il ne reste qu’à l’envoyer.</p>
+  <form class="lp-contact-boite revele vc-contact-form" id="formContact" novalidate>
+    <div class="vc-contact-tete">
+      <h3>Votre place, en un envoi.</h3>
+      <p class="vc-contact-mail-ligne"><b class="lp-contact-mail" id="contactMail">bonjour@flemme.org</b> <button type="button" class="vc-lien-copier" id="copier">Copier l’adresse</button><span class="vc-copie-note" id="copieNote" aria-live="polite"></span></p>
+    </div>
+    <div class="vc-ligne2">
+      <div class="vc-champ"><label for="kNom">Prénom</label><input class="vc-input" id="kNom" autocomplete="given-name" maxlength="40"></div>
+      <div class="vc-champ"><label for="kMail">Votre e-mail</label><input class="vc-input" id="kMail" type="email" autocomplete="email" placeholder="prenom@exemple.fr"></div>
+    </div>
+    <div class="vc-champ"><label for="kObjet">Objet</label><input class="vc-input" id="kObjet" maxlength="120"></div>
+    <div class="vc-champ"><label for="kMsg">Votre message <small>(prérempli, modifiable)</small></label><textarea class="vc-textarea" id="kMsg" rows="12" maxlength="1500"></textarea></div>
+    <p class="vc-erreur" id="kErreur" aria-live="polite"></p>
+    <div class="vc-contact-envoi">
+      <button type="submit" class="lp-bouton noir">Envoyer ma demande<span class="lp-fleche" aria-hidden="true"><svg viewBox="0 0 20 12" width="18" height="11"><path d="M1 6h17M13 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+      <p class="vc-contact-note">L’envoi ouvre votre messagerie avec le message prêt, adressé à bonjour@flemme.org. Votre adresse ne sert qu’à vous répondre et à vous prévenir du lancement&#8239;; un simple e-mail suffit pour quitter la liste (<a href="/confidentialite">confidentialité</a>).</p>
+    </div>
+  </form>
+</section>
+
+<section class="lp-section sa-jeux" id="jeux" aria-labelledby="saJeux">
   <p class="lp-etiquette">Je patiente</p>
-  <h1 class="lp-titre titre-p">Six façons de mesurer votre flemme, <em>sans vous fatiguer.</em></h1>
-  <p class="lp-intro">Pendant qu’on termine le chantier, voici de quoi s’occuper un peu. Ou beaucoup, on ne juge pas.</p>
-    <div class="g1-trait" aria-hidden="true"></div>
+  <h2 class="lp-titre titre-p" id="saJeux">En attendant votre tour, <em>six façons de mesurer votre flemme.</em></h2>
+  <div class="g1-trait" aria-hidden="true"></div>
   <nav class="vc-jeux-grille vc-jeux-6" aria-label="Les jeux">
     <a class="vc-jeu-carte" href="#canape"><svg class="vc-jeu-ico" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false"><defs><linearGradient id="jxcanape" x1="0" y1="0" x2="1" y2="1"><stop offset="0.00" stop-color="#d7f5e4"/><stop offset="1.00" stop-color="#57d68d"/></linearGradient><linearGradient id="jxcanapeb" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="64" height="64" fill="url(#jxcanape)"/><rect x="13" y="24" width="38" height="16" rx="6" fill="#3a8f5e"/><rect x="8" y="31" width="10" height="16" rx="4" fill="#225337"/><rect x="46" y="31" width="10" height="16" rx="4" fill="#225337"/><rect x="16" y="36" width="32" height="10" rx="3" fill="#57d68d"/><path d="M14 47v5M50 47v5" stroke="#121212" stroke-width="3" stroke-linecap="round"/><text x="46" y="20" font-family="Space Grotesk, system-ui, sans-serif" font-weight="700" font-size="12" fill="#121212">z</text><text x="51" y="13" font-family="Space Grotesk, system-ui, sans-serif" font-weight="700" font-size="9" fill="#225337">z</text><rect width="64" height="64" fill="url(#jxcanapeb)"/></svg><span class="vc-jeu-texte"><span class="vc-meta">Immobilité · record</span><b>Le défi du canapé</b><small>Ne touche plus à rien.</small></span></a>
     <a class="vc-jeu-carte" href="#marche"><svg class="vc-jeu-ico" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false"><defs><linearGradient id="jxmarche" x1="0" y1="0" x2="1" y2="1"><stop offset="0.00" stop-color="#17251d"/><stop offset="1.00" stop-color="#121212"/></linearGradient><linearGradient id="jxmarcheb" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="64" height="64" fill="url(#jxmarche)"/><path d="M26 64L30 26h4l4 38z" fill="#225337"/><path d="M32 30v5M32 41v6M32 53v8" stroke="#d7f5e4" stroke-width="1.6" stroke-linecap="round"/><circle cx="47" cy="17" r="5" fill="#57d68d" opacity=".9"/><path d="M12 44c0-4 3-7 6-7 2 0 3 2 5 3l7 3c3 1 5 2 5 5v2H12z" fill="#fff"/><path d="M12 49h23v3H12z" fill="#57d68d"/><path d="M19 41l2 3M23 42l1.6 2.6" stroke="#121212" stroke-width="1.4" stroke-linecap="round"/><rect width="64" height="64" fill="url(#jxmarcheb)"/></svg><span class="vc-jeu-texte"><span class="vc-meta">Course · sans fin</span><b>La grande marche</b><small>Chaque question vous ralentit… ou pas.</small></span></a>
@@ -123,9 +179,8 @@ html.rg body.lp header#haut .vc-jeux-grille{margin-top:0!important}
     <a class="vc-jeu-carte" href="#serpent"><svg class="vc-jeu-ico" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false"><defs><linearGradient id="jxserpent" x1="0" y1="0" x2="1" y2="1"><stop offset="0.00" stop-color="#17251d"/><stop offset="1.00" stop-color="#121212"/></linearGradient><linearGradient id="jxserpentb" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="64" height="64" fill="url(#jxserpent)"/><path d="M8 21h48M8 32h48M8 43h48M21 8v48M32 8v48M43 8v48" stroke="#225337" stroke-width=".8" opacity=".7"/><path d="M14 48h12a6 6 0 0 0 0-12H38a6 6 0 0 0 0-12H44" fill="none" stroke="#57d68d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="46" cy="24" r="5.5" fill="#57d68d"/><path d="M44 23.5h2.5M47.5 23.5h1.6" stroke="#121212" stroke-width="1.3" stroke-linecap="round"/><rect x="13" y="13" width="7" height="7" rx="2" fill="#d7f5e4"/><text x="50" y="14" font-family="Space Grotesk, system-ui, sans-serif" font-weight="700" font-size="9" fill="#a3e8c0">z</text><rect width="64" height="64" fill="url(#jxserpentb)"/></svg><span class="vc-jeu-texte"><span class="vc-meta">Classique revisité</span><b>Le serpent paresseux</b><small>Il avance lentement, très lentement.</small></span></a>
     <a class="vc-jeu-carte" href="#demineur"><svg class="vc-jeu-ico" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false"><defs><linearGradient id="jxdemineur" x1="0" y1="0" x2="1" y2="1"><stop offset="0.00" stop-color="#d7f5e4"/><stop offset="1.00" stop-color="#57d68d"/></linearGradient><linearGradient id="jxdemineurb" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="64" height="64" fill="url(#jxdemineur)"/><rect x="11" y="11" width="42" height="42" rx="7" fill="#fff"/><path d="M25 11v42M39 11v42M11 25h42M11 39h42" stroke="#d7f5e4" stroke-width="1.6"/><rect x="12" y="12" width="12" height="12" rx="3" fill="#a3e8c0"/><rect x="40" y="40" width="12" height="12" rx="3" fill="#a3e8c0"/><rect x="26" y="40" width="12" height="12" rx="3" fill="#a3e8c0"/><text x="32" y="36.5" text-anchor="middle" font-family="Space Grotesk, system-ui, sans-serif" font-weight="700" font-size="11" fill="#3a8f5e">2</text><text x="18" y="50.5" text-anchor="middle" font-family="Space Grotesk, system-ui, sans-serif" font-weight="700" font-size="11" fill="#225337">1</text><circle cx="46" cy="18" r="6" fill="#121212"/><path d="M46 9.5v3M46 23.5v3M37.5 18h3M51.5 18h3M40 12l2 2M50 22l2 2M52 12l-2 2M42 22l-2 2" stroke="#121212" stroke-width="1.8" stroke-linecap="round"/><circle cx="44" cy="16" r="1.6" fill="#57d68d"/><rect width="64" height="64" fill="url(#jxdemineurb)"/></svg><span class="vc-jeu-texte"><span class="vc-meta">Classique revisité</span><b>Le démineur de corvées</b><small>Évitez les corvées cachées.</small></span></a>
   </nav>
-</header>
+</section>
 
-<main>
   <!-- Test express et défi du canapé (déplacés de l’accueil), avec le cadran commun. -->
   <section class="lp-section" id="test"><span id="canape" class="vc-ancre"></span>
     <p class="lp-etiquette">Immobilité</p>
@@ -159,7 +214,7 @@ html.rg body.lp header#haut .vc-jeux-grille{margin-top:0!important}
             <h3 id="resNom"></h3>
             <p id="resTexte"></p>
             <div class="vc-actions">
-              <a class="lp-bouton noir" href="/bientot/mon-espace" id="resCta">Me prévenir au lancement de la bêta</a>
+              <a class="lp-bouton noir" href="#inscription" id="resCta">Me prévenir au lancement de la bêta</a>
               <button type="button" class="lp-bouton contour" id="quizRejouer">Refaire le test</button>
             </div>
           </div>
@@ -195,10 +250,10 @@ html.rg body.lp header#haut .vc-jeux-grille{margin-top:0!important}
     </div>
   </section>
 
-  <!-- Attrape les corvées : les corvées tombent, on clique pour les déléguer. -->
+  <!-- Attrapez les corvées : les corvées tombent, on clique pour les déléguer. -->
   <section class="lp-section" id="corvees">
     <p class="lp-etiquette">Réflexes · 30 secondes</p>
-    <h2 class="lp-titre titre-p">Attrape <em>les corvées.</em></h2>
+    <h2 class="lp-titre titre-p">Attrapez <em>les corvées.</em></h2>
     <p class="lp-intro">Elles tombent du ciel. Cliquez dessus pour les déléguer avant qu’elles s’empilent sur votre canapé.</p>
     <div class="g1-trait" aria-hidden="true"></div>
     <div class="vc-jeu-cadre">
@@ -225,7 +280,7 @@ html.rg body.lp header#haut .vc-jeux-grille{margin-top:0!important}
       <div class="vc-actions">
         <button type="button" class="lp-bouton noir" id="excuseGo">Une autre excuse</button>
         <button type="button" class="lp-bouton contour" id="excuseCopier">Copier</button>
-        <a class="lp-lien vc-lien" href="/bientot/mon-espace">Ou alors, déléguez-la →</a>
+        <a class="lp-lien vc-lien" href="#inscription">Ou alors, déléguez-la au lancement →</a>
       </div>
     </div>
   </section>
@@ -272,9 +327,9 @@ html.rg body.lp header#haut .vc-jeux-grille{margin-top:0!important}
     <div class="ff-decor" aria-hidden="true"></div>
     <div class="lp-collines" aria-hidden="true"><i></i><i></i><i></i></div>
     <p class="lp-etiquette">Fin de la récré</p>
-    <h2 class="lp-titre titre-p">Assez joué, <em>on vous prévient au lancement de la bêta&#8239;?</em></h2>
+    <h2 class="lp-titre titre-p">Assez joué, <em>votre ticket vous attend.</em></h2>
     <div class="g1-trait" aria-hidden="true"></div>
-    <a class="lp-bouton noir" href="/bientot/mon-espace">Garder ma place<span class="lp-fleche" aria-hidden="true"><svg viewBox="0 0 20 12" width="18" height="11"><path d="M1 6h17M13 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+    <a class="lp-bouton noir" href="#inscription">Garder ma place<span class="lp-fleche" aria-hidden="true"><svg viewBox="0 0 20 12" width="18" height="11"><path d="M1 6h17M13 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
   </section>
 
 </main>
@@ -296,13 +351,55 @@ html.rg body.lp header#haut .vc-jeux-grille{margin-top:0!important}
   let tm = 0;
   const toast = txt => { const t = $('toast'); t.textContent = txt; t.classList.add('vu'); clearTimeout(tm); tm = setTimeout(() => t.classList.remove('vu'), 2400); };
 
+  /* ---- Salle d’attente (29/11/2026) : ticket J-n, file d’attente, liste des avant-premiers ---- */
+  let profilTest = '';
+  const jours = Math.max(0, Math.ceil((new Date('2027-01-04T09:00:00+01:00') - new Date()) / 864e5));
+  $('saTicket').textContent = jours ? 'J-' + jours : 'Jour J';
+  $('saTicketPied').textContent = jours ? (jours > 1 ? 'jours' : 'jour') + ' avant l’ouverture de la bêta' : 'la bêta ouvre aujourd’hui';
+  const file = ['Un Brigadier imaginaire vient de passer devant vous. Pardon.', 'Votre canapé confirme&#8239;: vous êtes bien installé.',
+    'Musique d’attente&#8239;: imaginez quelque chose de très calme.', 'Le guichet est fermé, mais les jeux sont ouverts.',
+    'Temps d’attente estimé&#8239;: largement de quoi faire une sieste.', 'Un koala vient de prendre un ticket. Il est derrière vous.'];
+  let fi = 0;
+  if (!reduit) setInterval(() => { const el = $('saFile'); el.classList.add('cache'); setTimeout(() => { fi = (fi + 1) % file.length; el.innerHTML = file[fi]; el.classList.remove('cache'); }, 400); }, 5000);
+  const OBJET = 'Devenir membre avant-premier, informez-moi';
+  const corps = (prenom = '') => ['Bonjour l’équipe Flemme,', '',
+    'Je souhaite faire partie des premiers membres de Flemme.org dès son lancement.', '',
+    'Merci de m’inscrire sur la liste des avant-premiers pour :',
+    '– être prévenu(e) en priorité de l’ouverture de la bêta, en janvier 2027 ;',
+    '– profiter des avantages réservés aux premiers membres ;',
+    '– recevoir les informations privilégiées sur le lancement de la plateforme.', '',
+    'Ce qui m’intéresse surtout : déléguer mes flemmes / résoudre celles des autres / les deux (rayez la mention inutile, ou pas).',
+    ...(profilTest ? ['Mon profil de flemme (test de Je patiente) : ' + profilTest + '.'] : []), '',
+    'À bientôt,', prenom || '[Votre prénom]'].join('\n');
+  let touche = false;
+  $('kObjet').value = OBJET; $('kMsg').value = corps();
+  $('kMsg').addEventListener('input', () => { touche = true; });
+  $('kNom').addEventListener('input', () => { if (!touche) $('kMsg').value = corps($('kNom').value.trim()); });
+  // Les boutons des jeux mènent au formulaire : le message reprend le profil du test tant qu’il n’a pas été modifié.
+  document.querySelectorAll('a[href="#inscription"]').forEach(a => a.addEventListener('click', () => { if (!touche) $('kMsg').value = corps($('kNom').value.trim()); setTimeout(() => $('kNom').focus({ preventScroll: true }), 500); }));
+  $('formContact').addEventListener('submit', e => {
+    e.preventDefault();
+    const err = $('kErreur'), nom = $('kNom').value.trim(), mail = $('kMail').value.trim(), msg = $('kMsg').value.trim(), objet = $('kObjet').value.trim() || OBJET;
+    err.textContent = '';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) { err.textContent = 'Il manque une adresse e-mail valide pour vous prévenir.'; $('kMail').focus(); return; }
+    if (msg.length < 5) { err.textContent = 'Votre message est un peu court, même pour un flemmard.'; $('kMsg').focus(); return; }
+    location.href = 'mailto:bonjour@flemme.org?subject=' + encodeURIComponent(objet) + '&body=' + encodeURIComponent(msg + '\n\n' + (nom || '') + ' <' + mail + '>');
+    toast('Ticket validé&#8239;! Votre messagerie s’ouvre, il ne reste qu’à envoyer. En attendant votre tour, un petit jeu&#8239;?'.replace(/&#8239;/g, '\u202f'));
+    setTimeout(() => $('jeux').scrollIntoView({ behavior: reduit ? 'auto' : 'smooth' }), 1600);
+  });
+  $('copier').addEventListener('click', () => {
+    const fait = () => { $('copieNote').textContent = 'Adresse copiée.'; };
+    if (navigator.clipboard) navigator.clipboard.writeText('bonjour@flemme.org').then(fait, () => { $('copieNote').textContent = 'Copie impossible : bonjour@flemme.org'; });
+    else $('copieNote').textContent = 'bonjour@flemme.org';
+  });
+
   /* ---- « Je patiente » : test express et défi du canapé ---- */
   const aiguille = v => { $('aiguille').style.transform = `rotate(${(Math.max(0, Math.min(100, v)) - 50) * 1.8}deg)`; };
   const fmOnglets = [$('fmOngletQuiz'), $('fmOngletDefi')], fmVolets = [$('fmQuiz'), $('fmDefi')];
   fmOnglets.forEach((o, k) => o.addEventListener('click', () => fmOnglets.forEach((x, j) => { x.setAttribute('aria-selected', String(j === k)); fmVolets[j].hidden = j !== k; })));
 
   const questions = [
-    ['Votre réveil sonne. Vous…', [['Vous vous levez au premier bip.', 0], ['Repousses trois fois, par principe.', 10], ['Négocies avec lui comme avec un syndic de copropriété.', 18], ['Quel réveil\u202f? Vous vous levez quand le soleil insiste.', 25]]],
+    ['Votre réveil sonne. Vous…', [['Vous vous levez au premier bip.', 0], ['Repoussez trois fois, par principe.', 10], ['Négociez avec lui comme avec un syndic de copropriété.', 18], ['Quel réveil\u202f? Vous vous levez quand le soleil insiste.', 25]]],
     ['Le panier de linge déborde. Votre stratégie\u202f:', [['Lessive, séchage, pliage. Dans la foulée.', 0], ['Acheter des chaussettes neuves.', 14], ['L’appeler « installation artistique ».', 20], ['Attendre qu’il se plie tout seul. La science avance.', 25]]],
     ['Un courrier administratif arrive.', [['Ouvert, lu, classé.', 0], ['Ouvert. Reposé. Fixé du regard pendant une semaine.', 12], ['Rangé dans la pile « plus tard », qui a désormais son propre code postal.', 20], ['Vous faites semblant de ne pas l’avoir vu. Lui aussi.', 25]]],
     ['La télécommande est à deux mètres.', [['Vous vous levez.', 0], ['Vous tentez avec le pied.', 12], ['Finalement, ce qui passe à la télé, c’est très bien.', 20], ['Vous demandez au chat.', 25]]],
@@ -342,6 +439,7 @@ html.rg body.lp header#haut .vc-jeux-grille{margin-top:0!important}
     $('quizQuestion').hidden = true; $('quizResultat').hidden = false;
     $('resScore').textContent = score; $('resNom').textContent = nom; $('resTexte').innerHTML = texte; $('resCta').textContent = cta;
     $('cadranLegende').innerHTML = `Verdict&#8239;: <b>${nom}</b>`;
+    profilTest = `${nom} (${score}/100)`;
   };
   $('quizRejouer').addEventListener('click', () => { qi = 0; total = 0; aiguille(0); $('cadranLegende').textContent = 'Répondez au test, l’aiguille fait le reste.'; $('quizResultat').hidden = true; $('quizQuestion').hidden = false; montrerQuestion(); });
   montrerQuestion();

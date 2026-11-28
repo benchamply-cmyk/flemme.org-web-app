@@ -62,6 +62,11 @@ export const FLAGS = {
   // Revérifié en base par flemme_v2.flag_guard (migration 20261127120000) quand la ligne prod est réglée sur « tous » dans /admin.
   'espace.pre_beta': { domaine: 'Mon espace', libelle: 'Mode pré-bêta', type: 'lancement', defaut: { local: 'off', beta: 'off', preprod: 'off', prod: 'tous' }, creeLe: '2026-11-27', retraitPrevu: '2027-01-31',
     description: 'Allumé : demandes enregistrées pour la bêta sans être publiées, liste des demandes fermée, propositions et accords refusés par la base. Éteint : parcours complet.' },
+  // Création de compte (29/11/2026, demande de Ben) : éteinte en prod tant que les CGU définitives (infos réelles de la SASU)
+  // ne sont pas publiées. Masque les boutons « Créer un compte » de Mon espace ; la connexion reste possible.
+  // Ce flag masque l’interface : pour refuser aussi les inscriptions côté serveur, couper « Allow new users to sign up » dans Supabase prod.
+  'compte.creation': { domaine: 'Mon espace', libelle: 'Création de compte', type: 'coupe-circuit', defaut: { local: 'tous', beta: 'tous', preprod: 'tous', prod: 'off' }, creeLe: '2026-11-29',
+    description: 'Éteint : plus de bouton « Créer un compte » (seule la connexion reste). À allumer en prod avec les CGU définitives.' },
   // Premium gelé jusqu’après la bêta (A-03, 26/11/2026) : liens masqués en prod par défaut.
   'espace.premium': { domaine: 'Mon espace', libelle: 'Liens Premium', type: 'lancement', defaut: { local: 'tous', beta: 'tous', preprod: 'tous', prod: 'off' }, creeLe: '2026-11-16',
     description: 'Éteint : masque les liens vers la page Premium (gelée jusqu’à 10 clients payants).' },

@@ -7,6 +7,7 @@ import { supabaseConfigProblem } from './src/supabaseConfig.ts';
 import { estAdresseApp } from '../../packages/shared/src/adresses.ts';
 import { htmlCatalogue, htmlMoments, htmlPoints, remplacerPrix } from './src/site/catalogue.ts';
 import { htmlConditionsAbonnement, htmlFormules } from './src/site/abonnements.ts';
+import { PAGES_VITRINE } from './scripts/mode-bientot.mjs';
 
 // La vitrine (index.html et ses pages intérieures, maquette V0.3 ; chaque fichier porte le nom de son adresse : concept.html → /concept),
 // le parcours de l’app (app.html),
@@ -18,11 +19,19 @@ const morceau = (nom: string) => readFileSync(fileURLToPath(new URL(`./src/site/
 // Depuis le 27/11/2026 (RGPD) : polices hébergées sur flemme.org (public/fonts/polices.css), plus aucun appel à Google Fonts.
 const policesG1 = '<link rel="stylesheet" href="/fonts/polices.css">';
 const avecPolicesG1 = (html: string) => html.includes('/fonts/polices.css') ? html : html.replace('</head>', policesG1 + '\n</head>');
-const habillage = { name: 'flemme-habillage', transformIndexHtml: (html: string) => remplacerPrix(avecPolicesG1(html).replace('<!--#entete-->', morceau('entete')).replace('<!--#pied-->', morceau('pied'))
+// Mode /bientot (FLEMME_MODE_BIENTOT=1, production seulement, 28/11/2026) : en plus des renvois Netlify (scripts/mode-bientot.mjs),
+// chaque page de la vitrine part vers /bientot/ avant tout affichage, au cas où une règle ne s’appliquerait pas (cache, nouvelle page).
+const modeBientot = process.env.FLEMME_MODE_BIENTOT === '1';
+const vitrine = new Set(PAGES_VITRINE);
+const gardeBientot = (html: string, fichier = '') => {
+  const nom = fichier.split(/[\\/]/).pop()?.replace(/\.html$/, '') ?? '';
+  return modeBientot && vitrine.has(nom) ? html.replace(/<head>/i, '<head>\n<script>location.replace(\'/bientot/\')</script>') : html;
+};
+const habillage = { name: 'flemme-habillage', transformIndexHtml: (html: string, ctx?: { filename?: string }) => gardeBientot(remplacerPrix(avecPolicesG1(html).replace('<!--#entete-->', morceau('entete')).replace('<!--#pied-->', morceau('pied'))
   // Catalogue des services (src/site/catalogue.ts, seule source des prix) : complet sur /services, une carte par famille sur l’accueil.
   .replace('<!--#catalogue-->', htmlCatalogue()).replace('<!--#catalogue-moments-->', htmlMoments()).replace('<!--#catalogue-points-->', htmlPoints())
   // Formules d'abonnement (packages/shared/src/abonnements.ts) : page /premium.
-  .replace('<!--#formules-->', htmlFormules()).replace('<!--#conditions-abonnement-->', htmlConditionsAbonnement())) };
+  .replace('<!--#formules-->', htmlFormules()).replace('<!--#conditions-abonnement-->', htmlConditionsAbonnement())), ctx?.filename) };
 // Adresses de l’espace connecté (/mon-espace, /flemme/123…) : app.html, comme les règles de netlify.toml en ligne.
 type Requete = { url?: string };
 const versApp = (req: Requete, _res: unknown, next: () => void) => {
@@ -42,7 +51,7 @@ export default defineConfig(({ command, mode }) => {
     plugins: [react(), habillage, adresses],
     // Environnement des feature flags (packages/shared/src/flags.ts) : la colonne lue dans flemme_v2.feature_flags.
     // BRANCH = branche construite par Netlify (prod, preprod) ; un aperçu de PR lit preprod, le poste local lit « local ».
-    define: { __FLEMME_ENV__: JSON.stringify(environnementDepuis(process.env.BRANCH, process.env.CONTEXT)) },
+    define: { __FLEMME_ENV__: JSON.stringify(environnementDepuis(process.env.BRANCH, process.env.CONTEXT)), __FLEMME_BIENTOT__: JSON.stringify(modeBientot) },
     // Toujours la config TypeScript du site, y compris pour les fichiers de packages/shared.
     tsconfig: './tsconfig.json',
     server: { fs: { allow: ['../..'] } },
