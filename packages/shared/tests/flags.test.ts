@@ -72,5 +72,8 @@ test('mode pré-bêta (27/11/2026) : actif en prod seulement, nouveau Mon espace
   assert.equal(resoudreFlags('prod', [{ key: 'espace.pre_beta', state: 'off', value: null }], false)['espace.pre_beta'].actif, false, 'ouverture de la bêta depuis /admin');
   assert.equal(resoudreFlags('prod', null, false)['espace.refonte'].actif, true);
   assert.equal(resoudreFlags('prod', null, false)['espace.premium'].actif, false);
+  // Création de compte éteinte en prod par défaut (29/11/2026), allumée ailleurs.
+  assert.equal(resoudreFlags('prod', null, false)['compte.creation'].actif, false);
+  for (const env of ['local', 'beta', 'preprod'] as const) assert.equal(resoudreFlags(env, null, false)['compte.creation'].actif, true, env);
   assert.equal(resoudreFlags('preprod', null, false)['espace.premium'].actif, true);
 });
