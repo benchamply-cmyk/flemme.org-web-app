@@ -2,3 +2,7 @@
 import type { Environnement } from '../../../../packages/shared/src/flags.ts';
 declare const __FLEMME_ENV__: Environnement;
 export const ENV: Environnement = typeof __FLEMME_ENV__ === 'string' ? __FLEMME_ENV__ : 'local';
+// Mode /bientot (FLEMME_MODE_BIENTOT=1 au build, production seulement, 28/11/2026) : seule la page /bientot est publique,
+// Mon espace s’ouvre toujours en version bêta (compte bêta, menu de /bientot) et garde l’adresse /bientot/mon-espace.
+declare const __FLEMME_BIENTOT__: boolean;
+export const MODE_BIENTOT: boolean = typeof __FLEMME_BIENTOT__ === 'boolean' ? __FLEMME_BIENTOT__ : false;

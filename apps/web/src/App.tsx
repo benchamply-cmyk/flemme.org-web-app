@@ -4,6 +4,7 @@ import { ADRESSE_BETA, adresse, backLabel, contractFields, footer, lireAdresse, 
 import type { Adresse, Command, Input, Option, Screen, Task } from '../../../packages/shared/src/index.ts';
 import { onlinePayment, session, useSession } from './session.ts';
 import { Action } from './ui.tsx';
+import { MODE_BIENTOT } from './flags/env.ts';
 import pied from './site/pied.html?raw';
 import './site/site.css';
 import './site/reglages.css';
@@ -46,7 +47,8 @@ function retenirCategorie(category: string | undefined) {
   if (category) try { sessionStorage.setItem('flemme.filtre', JSON.stringify({ category })); } catch { /* stockage bloqué */ }
 }
 // Arrivée par /bientot/mon-espace (boutons de /bientot) : l’accueil de l’espace garde cette adresse, et l’écran passe en version bêta.
-const entreeBeta = location.pathname.replace(/\/+$/, '') === ADRESSE_BETA;
+// En mode /bientot (production, 28/11/2026), toute arrivée dans l’app est traitée ainsi, même par /app.html ou une adresse tapée.
+const entreeBeta = MODE_BIENTOT || location.pathname.replace(/\/+$/, '') === ADRESSE_BETA;
 const adresseDe = (p: Place) => entreeBeta && p.screen === 'home' ? ADRESSE_BETA : adresse(p);
 // Écrans ouverts depuis la fiche d’une flemme : combien de pas pour y revenir.
 const aboveDetail: Partial<Record<Screen, number>> = { offer: 1, review: 2, report: 1, edit: 1, contract: 1 };
