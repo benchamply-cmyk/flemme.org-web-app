@@ -4,6 +4,10 @@ Numérotation `vMAJEUR.MINEUR.CORRECTIF` (voir `docs/organisation-git.md`). La s
 
 Chaque PR ajoute une ligne sous « À venir ». Au gel de preprod, « À venir » devient « vX.Y.Z (candidate) » ; à la fusion de la PR de promotion `preprod` → `prod`, la section prend sa date et la version finale.
 
+
+## Production réduite à /bientot (brouillon, 29 nov. 2026)
+
+Branche isolée `chore/prod-bientot-seule`, partie de `prod` (v1.5.2) sur choix de Ben du 29/11/2026, au lieu d’une promotion de `preprod` : seule la page /bientot et le verrou entrent en production. Contenu : `apps/web/public/bientot/` (version des PR #121 et #122 : salle d’attente Je patiente, liste des avant-premiers par e-mail, titres et aperçu de partage), polices hébergées sur flemme.org (`apps/web/public/fonts/`, reprises de la PR #120 ; aucun appel à Google Fonts depuis /bientot), `apps/web/scripts/mode-bientot.mjs` appelé à la fin du build, `FLEMME_MODE_BIENTOT=1` en contexte Production. Tout le reste du site v1.5.2 reste dans le dépôt mais n’est plus servi : `/` et toute autre adresse renvoient vers /bientot (302), l’espace connecté vers Je patiente, seules /mentions et /confidentialite restent ouvertes. Aucune migration, aucun flag.
 ## À venir
 
 ## v1.5.1 (candidate) — gel de preprod le 17 nov. 2026

@@ -13,6 +13,13 @@
   # (Environment variables, par contexte de déploiement), pas ici. Sans elles : démo locale.
   # Voir docs/supabase-mise-en-service.md.
 
+# Production seulement (demandes de Ben des 21, 28 et 29/11/2026) : flemme.org n'affiche que /bientot/ et Je patiente.
+# Toute autre adresse, même tapée à la main, y renvoie (302), sauf les pages légales et les outils de l'équipe ;
+# aucun compte ne se crée (l'espace connecté renvoie vers Je patiente). Liste dans apps/web/scripts/mode-bientot.mjs.
+# Mettre "0" ici (ou FLEMME_MODE_BIENTOT=0 dans Netlify, contexte Production, qui l'emporte sur ce fichier) pour rouvrir le site.
+[context.production.environment]
+  FLEMME_MODE_BIENTOT = "1"
+
 [[headers]]
   for = "/*"
   [headers.values]
