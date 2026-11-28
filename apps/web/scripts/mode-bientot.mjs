@@ -34,7 +34,8 @@ export function reglesBientot(pages = PAGES_VITRINE) {
   const fermees = [...new Set([...PAGES_VITRINE, ...pages])].filter((p) => !PAGES_OUVERTES.includes(p)).sort();
   return [
     '# 1. Ouvert : pages légales, outils de l’équipe (réécritures avant le reste).',
-    ...PAGES_LEGALES.map((p) => ligne(`/${p}`, `/${p}.html`, '200')),
+    // Seulement les pages légales construites (la branche prod v1.5.2 n'a ni /cgu ni /cgv : elles tombent dans le renvoi général).
+    ...PAGES_LEGALES.filter((p) => pages.includes(p)).map((p) => ligne(`/${p}`, `/${p}.html`, '200')),
     ligne('/admin', '/admin.html', '200'),
     ligne('/beta/testprod', 'https://flemme.org/beta', '302!'),
     ligne('/beta/testpreprod', 'https://preprod--flemmeorg.netlify.app/beta', '302!'),
