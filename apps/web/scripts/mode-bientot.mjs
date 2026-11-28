@@ -5,7 +5,8 @@
 // Depuis le 28/11/2026 c'est une liste blanche : tout ce qui n'y figure pas renvoie vers /bientot/ (302),
 // y compris une adresse tapée à la main. Restent ouverts :
 //   - /bientot/ et ses fichiers (Je patiente, feuilles de style, images) ;
-//   - les pages légales (/mentions, /cgu, /cgv, /confidentialite), liées depuis le pied de /bientot ;
+//   - les pages légales de la page d'attente (/bientot/mentions-legales.html, /bientot/confidentialite.html, 29/11/2026) ;
+//     les anciennes adresses /mentions et /confidentialite y renvoient ; /cgu et /cgv (sans objet sans compte) vont vers /bientot/ ;
 //   - les outils de l'équipe, jamais indexés : /admin, /beta ;
 //   - les fichiers du build (/assets/…), les fonctions Netlify (/.netlify/functions/…, /api/alerte).
 // Aucun compte ne se crée en production (décision de Ben du 29/11/2026) : l'espace connecté (app.html, /mon-espace-bientot,
@@ -17,9 +18,10 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 /** Pages construites (fichiers .html à la racine de dist) qui restent ouvertes. */
-export const PAGES_OUVERTES = ['admin', 'beta', 'mentions', 'cgu', 'cgv', 'confidentialite'];
-/** Pages légales, servies à leur adresse courte. */
-export const PAGES_LEGALES = ['mentions', 'cgu', 'cgv', 'confidentialite'];
+export const PAGES_OUVERTES = ['admin', 'beta'];
+/** Minimum légal d'une page d'attente sans compte ni vente (décision de Ben du 29/11/2026) : mentions légales (LCEN)
+ *  et confidentialité (RGPD, contact par e-mail), servies dans /bientot/. Les anciennes adresses y renvoient. */
+export const PAGES_LEGALES = { '/mentions': '/bientot/mentions-legales.html', '/confidentialite': '/bientot/confidentialite.html' };
 /** Page où mène toute adresse de l'espace connecté : la liste des avant-premiers. */
 export const INSCRIPTION = '/bientot/je-patiente.html';
 /** Adresses de l'espace connecté (packages/shared/src/adresses.ts, PREFIXES_APP), anciennes adresses comprises. */
@@ -33,9 +35,8 @@ const ligne = (de, vers, code) => `${de.padEnd(28)} ${vers.padEnd(36)} ${code}`;
 export function reglesBientot(pages = PAGES_VITRINE) {
   const fermees = [...new Set([...PAGES_VITRINE, ...pages])].filter((p) => !PAGES_OUVERTES.includes(p)).sort();
   return [
-    '# 1. Ouvert : pages légales, outils de l’équipe (réécritures avant le reste).',
-    // Seulement les pages légales construites (la branche prod v1.5.2 n'a ni /cgu ni /cgv : elles tombent dans le renvoi général).
-    ...PAGES_LEGALES.filter((p) => pages.includes(p)).map((p) => ligne(`/${p}`, `/${p}.html`, '200')),
+    '# 1. Pages légales de la page d’attente, outils de l’équipe (avant le reste).',
+    ...Object.entries(PAGES_LEGALES).flatMap(([de, vers]) => [ligne(de, vers, '302!'), ligne(`${de}.html`, vers, '302!')]),
     ligne('/admin', '/admin.html', '200'),
     ligne('/beta/testprod', 'https://flemme.org/beta', '302!'),
     ligne('/beta/testpreprod', 'https://preprod--flemmeorg.netlify.app/beta', '302!'),
