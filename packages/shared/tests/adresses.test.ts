@@ -89,10 +89,12 @@ test('adresses : mêmes écrans dans l’app mobile (liens profonds)', () => {
     assert.equal(lireLien(u), null, String(u));
 });
 
-test('adresses : /bientot/mon-espace ouvre Mon espace en version bêta (27/11/2026)', () => {
-  assert.deepEqual(lireAdresse('/bientot/mon-espace'), { screen: 'home' });
-  assert.deepEqual(lireAdresse('/bientot/mon-espace/'), { screen: 'home' });
+test('adresses : /mon-espace-bientot ouvre Mon espace en version bêta (29/11/2026), /bientot/mon-espace n’est plus une adresse de l’app', () => {
+  assert.deepEqual(lireAdresse('/mon-espace-bientot'), { screen: 'home' });
+  assert.deepEqual(lireAdresse('/mon-espace-bientot/'), { screen: 'home' });
+  assert.equal(lireAdresse('/bientot/mon-espace'), null);
+  assert.equal(estAdresseApp('/bientot/mon-espace'), false);
   assert.equal(lireAdresse('/bientot/'), null, '/bientot reste la page statique');
   assert.equal(lireAdresse('/bientot/je-patiente.html'), null);
-  assert.equal(estAdresseApp('/bientot/mon-espace'), true);
+  assert.equal(estAdresseApp('/mon-espace-bientot'), true);
 });

@@ -46,7 +46,7 @@ function placeDe(a: Adresse, from: Place): Place {
 function retenirCategorie(category: string | undefined) {
   if (category) try { sessionStorage.setItem('flemme.filtre', JSON.stringify({ category })); } catch { /* stockage bloqué */ }
 }
-// Arrivée par /bientot/mon-espace (boutons de /bientot) : l’accueil de l’espace garde cette adresse, et l’écran passe en version bêta.
+// Arrivée par /mon-espace-bientot (version bêta de Mon espace) : l’accueil de l’espace garde cette adresse, et l’écran passe en version bêta.
 // En mode /bientot (production, 28/11/2026), toute arrivée dans l’app est traitée ainsi, même par /app.html ou une adresse tapée.
 const entreeBeta = MODE_BIENTOT || location.pathname.replace(/\/+$/, '') === ADRESSE_BETA;
 const adresseDe = (p: Place) => entreeBeta && p.screen === 'home' ? ADRESSE_BETA : adresse(p);

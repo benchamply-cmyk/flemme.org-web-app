@@ -14,8 +14,8 @@
   # Voir docs/supabase-mise-en-service.md.
 
 # Production seulement (demande de Ben du 21/11/2026, durci le 28/11/2026) : flemme.org n'affiche que la page
-# « site en construction » /bientot/ ; toute autre adresse, même tapée à la main, y renvoie (302), sauf le compte bêta
-# /bientot/mon-espace, les pages légales et les outils de l'équipe (liste dans apps/web/scripts/mode-bientot.mjs).
+# « site en construction » /bientot/ et Je patiente ; toute autre adresse, même tapée à la main, y renvoie (302), sauf les
+# pages légales et les outils de l'équipe (liste dans apps/web/scripts/mode-bientot.mjs). Aucun compte ne se crée en prod.
 # Mettre "0" ici (ou FLEMME_MODE_BIENTOT=0 dans Netlify, contexte Production, qui l'emporte sur ce fichier) pour rouvrir le site.
 # Preprod et aperçus de PR ne sont pas concernés : la variable n'est posée que pour le contexte « production ».
 [context.production.environment]
@@ -45,7 +45,7 @@
     X-Robots-Tag = "noindex, nofollow"
 
 [[headers]]
-  for = "/bientot/mon-espace"
+  for = "/mon-espace-bientot"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
 
@@ -160,12 +160,17 @@
 # Espace connecté : une adresse par écran, la même sur le site et dans l'app mobile
 # (plan d'adresses validé par Ben le 14/11/2026, table dans packages/shared/src/adresses.ts).
 # Netlify sert app.html sans changer l'adresse ; l'app lit le chemin et ouvre le bon écran.
-# Mon espace ouvert depuis /bientot (boutons S’inscrire, Créer mon compte, Se connecter) : version bêta de l’écran
-# (demande de Ben du 27/11/2026). Pas de fichier à cette adresse : la règle sert app.html.
+# Mon espace en version bêta (demande de Ben du 27/11/2026), à l’adresse /mon-espace-bientot depuis le 29/11/2026.
+# /bientot ne mène plus au compte : l’ancienne adresse /bientot/mon-espace renvoie vers Je patiente (liste des avant-premiers).
 [[redirects]]
-  from = "/bientot/mon-espace"
+  from = "/mon-espace-bientot"
   to = "/app.html"
   status = 200
+
+[[redirects]]
+  from = "/bientot/mon-espace"
+  to = "/bientot/je-patiente.html"
+  status = 302
 
 [[redirects]]
   from = "/mon-espace"
