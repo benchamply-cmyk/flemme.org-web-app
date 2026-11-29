@@ -20,12 +20,12 @@ const morceau = (nom: string) => readFileSync(fileURLToPath(new URL(`./src/site/
 const policesG1 = '<link rel="stylesheet" href="/fonts/polices.css">';
 const avecPolicesG1 = (html: string) => html.includes('/fonts/polices.css') ? html : html.replace('</head>', policesG1 + '\n</head>');
 // Mode /bientot (FLEMME_MODE_BIENTOT=1, production seulement, 28/11/2026) : en plus des renvois Netlify (scripts/mode-bientot.mjs),
-// chaque page de la vitrine part vers /bientot/ avant tout affichage, au cas où une règle ne s’appliquerait pas (cache, nouvelle page).
+// chaque page de la vitrine part vers / (la page d’attente, recopiée à la racine le 29/11/2026) avant tout affichage, au cas où une règle ne s’appliquerait pas.
 const modeBientot = process.env.FLEMME_MODE_BIENTOT === '1';
 const vitrine = new Set(PAGES_VITRINE);
 const gardeBientot = (html: string, fichier = '') => {
   const nom = fichier.split(/[\\/]/).pop()?.replace(/\.html$/, '') ?? '';
-  return modeBientot && vitrine.has(nom) ? html.replace(/<head>/i, '<head>\n<script>location.replace(\'/bientot/\')</script>') : html;
+  return modeBientot && vitrine.has(nom) ? html.replace(/<head>/i, '<head>\n<script>location.replace(\'/\')</script>') : html;
 };
 const habillage = { name: 'flemme-habillage', transformIndexHtml: (html: string, ctx?: { filename?: string }) => gardeBientot(remplacerPrix(avecPolicesG1(html).replace('<!--#entete-->', morceau('entete')).replace('<!--#pied-->', morceau('pied'))
   // Catalogue des services (src/site/catalogue.ts, seule source des prix) : complet sur /services, une carte par famille sur l’accueil.
