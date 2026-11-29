@@ -13,9 +13,10 @@
   # (Environment variables, par contexte de déploiement), pas ici. Sans elles : démo locale.
   # Voir docs/supabase-mise-en-service.md.
 
-# Production seulement (demande de Ben du 21/11/2026, durci le 28/11/2026) : flemme.org n'affiche que la page
-# « site en construction » /bientot/ et Je patiente ; toute autre adresse, même tapée à la main, y renvoie (302), sauf les
-# pages légales et les outils de l'équipe (liste dans apps/web/scripts/mode-bientot.mjs). Aucun compte ne se crée en prod.
+# Production seulement (demande de Ben du 21/11/2026, durci les 28 et 29/11/2026) : flemme.org n'affiche que la page
+# d'attente, servie à la racine (/), Je patiente (/je-patiente), /mentions et /confidentialite ; toute autre adresse, même
+# tapée à la main, y renvoie (302), sauf les outils de l'équipe (liste dans apps/web/scripts/mode-bientot.mjs).
+# Aucun compte ne se crée en prod.
 # Mettre "0" ici (ou FLEMME_MODE_BIENTOT=0 dans Netlify, contexte Production, qui l'emporte sur ce fichier) pour rouvrir le site.
 # Preprod et aperçus de PR ne sont pas concernés : la variable n'est posée que pour le contexte « production ».
 [context.production.environment]
