@@ -83,13 +83,13 @@
 <!-- 1. Hero : fond chromé menthe et logo en relief de l’accueil preprod ; titre tournant ; jauge du chantier (suggestion). -->
 <header class="lp-hero fond-flemme flemme-chrome-home" data-fond="lumiere" id="haut">
   <div class="lp-hero-contenu">
-    <h1 class="lp-hero-titre" id="titreHero" aria-label="Une flemme, une annonce, une mission, des solutions (bientôt…)">
-      <span class="lp-rotation g1-rotation" aria-hidden="true"><span class="actif">Une flemme,</span><span>Une annonce,</span><span>Une mission,</span></span>
-      <em aria-hidden="true">des solutions, (bientôt…)</em>
+    <h1 class="lp-hero-titre" id="titreHero" aria-label="La flemme ? Des tâches, des missions : des solutions, flemme.org">
+      <span class="lp-rotation g1-rotation" aria-hidden="true"><span class="actif">La flemme&#8239;?</span><span>Des tâches</span><span>Des missions</span></span>
+      <em aria-hidden="true">des solutions, flemme.org</em>
     </h1>
     <div class="lp-hero-bas">
       <div>
-        <p class="lp-hero-accroche">Flemme ajuste ses derniers réglages pour vous mettre en relation. Publiez ce que vous repoussez, proposez votre aide, <span class="lp-souligne">fixez le prix avec votre Brigadier</span>&#8239;: tout ça arrive bientôt.</p>
+        <p class="lp-hero-accroche">Une tâche que vous repoussez&#8239;? Publiez votre annonce. Une mission à réaliser&#8239;? Postulez aux annonces. <span class="lp-souligne">Fixez le prix ensemble et signez un contrat.</span></p>
         <div class="lp-hero-actions">
           <!-- « Suivre l’avancement » retiré le 29/11/2026 (demande de Ben). -->
           <a class="lp-bouton contour" href="#essai">Essayer la démo<span class="lp-fleche" aria-hidden="true"><svg viewBox="0 0 20 12" width="18" height="11"><path d="M1 6h17M13 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
@@ -940,7 +940,7 @@
 </script>
 <script>/* G1 : compte à rebours */(function(){var j=Math.max(0,Math.ceil((new Date('2027-01-04T09:00:00+01:00')-new Date())/864e5));var a=document.getElementById('g1Jours'),b=document.getElementById('g1Semaines');if(a)a.textContent=j;if(b)b.textContent=Math.ceil(j/7);})();</script>
 <script>
-/* Titre de la landing : « UNE FLEMME, » → « UNE ANNONCE, » → « UNE MISSION, » se remplacent ; « DES SOLUTIONS, (BIENTÔT…) » reste figé dessous.
+/* Titre de la landing : « LA FLEMME ? » → « DES TÂCHES » → « DES MISSIONS » se remplacent ; « DES SOLUTIONS, FLEMME.ORG » reste figé dessous.
    Effet choisi par html[data-hero-anim] : glissement (par défaut), fondu, flou, machine à écrire, figé. */
 (() => {
   const r = document.querySelector('.g1-rotation'); if (!r) return;

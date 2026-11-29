@@ -955,3 +955,69 @@ body[data-variante="c"][data-menu="6"] .vc-nav-cta:hover, body[data-variante="c"
 
 /* Bouton « Je patiente » centré sous la grille, aussi sur ordinateur (retour de Ben, 21/11/2026). */
 #je-patiente > a.lp-bouton { display: flex; width: fit-content; margin-left: auto !important; margin-right: auto !important; }
+
+/* Barre du menu (29/11/2026, retour de Ben) : tous les boutons ont par défaut le style blanc de « Démo »,
+   passent au vert #4dbc7c (texte blanc) au survol et au focus clavier, et s’enfoncent légèrement au clic. */
+body[data-menu="6"] .vc-nav :is(.vc-nav-liens a, .vc-nav-jeu, .vc-nav-cta),
+body[data-variante="c"][data-menu="6"] .vc-nav :is(.vc-nav-liens a, .vc-nav-jeu, .vc-nav-cta) {
+  height: 42px; padding: 0 16px; background: rgba(255,255,255,.4); color: var(--vc-encre, #101e2a); font-weight: 500;
+  -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.85), inset 0 1px 0 #fff, 6px 8px 18px -8px rgba(58,143,94,.55);
+  transition: background .2s, color .2s, box-shadow .2s, transform .15s var(--pp-ease);
+}
+body[data-menu="6"] .vc-nav .vc-nav-faq { min-width: 42px; padding: 0 14px; font-weight: 700; }
+body[data-menu="6"] .vc-nav :is(.vc-nav-liens a, .vc-nav-jeu, .vc-nav-cta):is(:hover, :focus-visible, :active),
+body[data-variante="c"][data-menu="6"] .vc-nav :is(.vc-nav-liens a, .vc-nav-jeu, .vc-nav-cta):is(:hover, :focus-visible, :active) {
+  background: #4dbc7c; color: #fff; animation: none;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 8px 12px 20px -8px rgba(77,188,124,.75);
+}
+body[data-menu="6"] .vc-nav :is(.vc-nav-liens a, .vc-nav-jeu, .vc-nav-cta):active,
+body[data-variante="c"][data-menu="6"] .vc-nav :is(.vc-nav-liens a, .vc-nav-jeu, .vc-nav-cta):active {
+  transform: translateY(2px) scale(.97); box-shadow: inset 0 2px 4px rgba(0,0,0,.18);
+}
+body[data-menu="6"] .vc-nav:has(.vc-nav-liens a:hover, .vc-nav-jeu:hover, .vc-nav-cta:hover) :is(.vc-nav-liens a, .vc-nav-jeu, .vc-nav-cta):not(:hover) { opacity: 1; filter: none; }
+/* Menu mobile : même règle pour les liens de la liste. */
+.vc-menu-liste a, .vc-menu-liste a.vc-menu-cta { background: #fff; color: var(--vc-encre, #101e2a); font-weight: 500; box-shadow: inset 0 0 0 1px rgba(18,18,18,.08); transition: background .2s, color .2s, transform .15s; }
+.vc-menu-liste a:is(:hover, :focus-visible, :active), .vc-menu-liste a.vc-menu-cta:is(:hover, :focus-visible, :active) { background: #4dbc7c; color: #fff; box-shadow: none; }
+.vc-menu-liste a:active, .vc-menu-liste a.vc-menu-cta:active { transform: translateY(2px) scale(.98); box-shadow: inset 0 2px 4px rgba(0,0,0,.18); }
+
+/* Bouton du menu mobile (29/11/2026, retour de Ben) : blanc par défaut, vert #4dbc7c au survol et au focus, enfoncé au clic. */
+@media (max-width: 760px) {
+  .vc-menu-btn { transition: background .2s, box-shadow .2s, transform .15s; }
+  .vc-menu-btn:is(:hover, :focus-visible, :active, [aria-expanded="true"]) { background: #4dbc7c; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 8px 12px 20px -8px rgba(77,188,124,.75); }
+  .vc-menu-btn:is(:hover, :focus-visible, :active, [aria-expanded="true"]) .vc-carres i { background: #fff; }
+  .vc-menu-btn:active { transform: translateY(2px) scale(.96); box-shadow: inset 0 2px 4px rgba(0,0,0,.18); }
+}
+
+/* Logo au défilement (29/11/2026, retour de Ben) : quand le menu se replie et que le logo reste seul, il ne bouge pas
+   (les boutons s'effacent sans libérer leur place) et il se réduit. Le menu revient en remontant ou au survol. */
+@media (min-width: 761px) {
+  body[data-menu="6"] .vc-nav.replie:not(:hover) > :not(.vc-logo-bloc):not(.vc-progres-page):not(.vc-menu-btn):not(.vc-menu-liste) {
+    max-width: 400px; overflow: visible; margin: 0; opacity: 0; visibility: hidden; pointer-events: none;
+  }
+  body[data-menu="6"] .vc-nav.replie:not(:hover) .vc-nav-liens a,
+  body[data-menu="6"] .vc-nav.replie:not(:hover) > .vc-nav-cta { padding: 0 16px !important; }
+  body[data-menu="6"] .vc-nav.replie:not(:hover) .vc-nav-faq { padding: 0 14px !important; }
+  body[data-menu="6"] .vc-nav.replie:not(:hover),
+  body[data-variante="c"][data-menu="6"] .vc-nav.replie:not(:hover) { top: calc(14px + env(safe-area-inset-top, 0px)); padding: 6px 6px 6px 12px; gap: 8px; }
+  body[data-menu="6"] .vc-nav > .vc-logo-bloc { transform-origin: left center; transition: transform .35s var(--pp-ease), opacity .25s; }
+  body[data-menu="6"] .vc-nav.replie:not(:hover) > .vc-logo-bloc { transform: scale(.72); }
+  body[data-menu="6"] .vc-nav > * { transition: opacity .25s, visibility .25s, transform .35s var(--pp-ease); }
+}
+@media (prefers-reduced-motion: reduce) { body[data-menu="6"] .vc-nav > .vc-logo-bloc { transition: none; } }
+
+/* Les réglages de couleurs « perso » (reglages-communs.css / reglages-g1.css) passaient INSCRIPTION en vert plein :
+   dans le menu, INSCRIPTION reprend le blanc de DEMO, puis le vert #4dbc7c au survol, au focus et au clic. */
+html.rg[data-couleurs] body[data-menu="6"] .vc-nav a.vc-nav-cta,
+html.rg[data-couleurs] body .vc-nav .vc-menu-liste a.vc-menu-cta {
+  background: rgba(255,255,255,.4) !important; color: var(--vc-encre, #101e2a) !important; border: 0 !important; font-weight: 500 !important;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.85), inset 0 1px 0 #fff, 6px 8px 18px -8px rgba(58,143,94,.55) !important;
+}
+html.rg[data-couleurs] body .vc-nav .vc-menu-liste a.vc-menu-cta { background: #fff !important; box-shadow: inset 0 0 0 1px rgba(18,18,18,.08) !important; }
+html.rg[data-couleurs] body[data-menu="6"] .vc-nav a.vc-nav-cta:is(:hover, :focus-visible, :active),
+html.rg[data-couleurs] body .vc-nav .vc-menu-liste a.vc-menu-cta:is(:hover, :focus-visible, :active) {
+  background: #4dbc7c !important; color: #fff !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 8px 12px 20px -8px rgba(77,188,124,.75) !important;
+}
+html.rg[data-couleurs] body[data-menu="6"] .vc-nav a.vc-nav-cta:active,
+html.rg[data-couleurs] body .vc-nav .vc-menu-liste a.vc-menu-cta:active { box-shadow: inset 0 2px 4px rgba(0,0,0,.18) !important; }

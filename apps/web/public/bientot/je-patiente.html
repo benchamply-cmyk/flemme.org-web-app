@@ -126,7 +126,7 @@ html.rg body.lp header#haut .vc-jeux-grille{margin-top:0!important}
   <a class="vc-nav-cta" href="#inscription" aria-current="page">INSCRIPTION</a>
   <div class="vc-nav-liens vc-nav-liens-fin"><a class="vc-nav-faq" href="./#faq" aria-label="Questions fréquentes" title="Questions fréquentes">?</a></div>
   <button type="button" class="vc-menu-btn" id="vcMenuBtn" aria-expanded="false" aria-controls="vcMenu" aria-label="Menu"><span class="vc-carres" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
-  <div class="vc-menu-liste" id="vcMenu" hidden><a href="./#essai">DEMO</a><a href="#jeux">Les jeux</a><a href="./#faq">Questions fréquentes</a><a class="vc-menu-cta" href="#inscription">S’inscrire</a></div>
+  <div class="vc-menu-liste" id="vcMenu" hidden><a href="./#essai">DEMO</a><a href="#jeux">Les jeux</a><a href="./#faq">Questions fréquentes</a><a class="vc-menu-cta" href="#inscription">INSCRIPTION</a></div>
 </nav>
 
 <!-- Salle d’attente (demande de Ben du 29/11/2026) : en prod, aucun compte ne se crée. S’inscrire = devenir membre
@@ -752,6 +752,16 @@ html.rg body.lp header#haut .vc-jeux-grille{margin-top:0!important}
 })();
 </script>
 <script src="commun-g1.js"></script>
+<script>
+/* Menu replié au défilement, comme sur la page d’attente : seul le logo reste, réduit. */
+(() => {
+  const nav = document.querySelector('.vc-nav'); if (!nav) return;
+  let avant = scrollY;
+  addEventListener('scroll', () => {
+    const y = scrollY; nav.classList.toggle('replie', y > 240 && y > avant); if (y < avant - 4 || y < 240) nav.classList.remove('replie'); avant = y;
+  }, { passive: true });
+})();
+</script>
 
 </body>
 </html>
