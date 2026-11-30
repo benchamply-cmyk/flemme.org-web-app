@@ -1,0 +1,115 @@
+#jeux-app {
+  --jx-encre: #102d24;
+  --jx-menthe: #d7f5e4;
+  --jx-vert: #4dbc7c;
+  --jx-papier: #f4fbf7;
+  --jx-mono: 'IBM Plex Mono', monospace;
+  color: var(--jx-encre);
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  max-width: 62rem;
+  margin: clamp(1.25rem, 3vw, 2.5rem) auto 0;
+  text-align: left;
+}
+#jeux-app :focus-visible { outline: 3px solid #228556; outline-offset: 3px; }
+.jx-grille { display: grid; gap: .75rem; }
+.jx-carte {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .8rem;
+  min-height: 5.4rem;
+  padding: .8rem;
+  color: var(--jx-encre);
+  text-decoration: none;
+  border: 1px solid #cce5d6;
+  background: #fff;
+  box-shadow: 0 8px 18px -15px #102d24;
+}
+.jx-carte:first-child { background: var(--jx-encre); color: #fff; }
+.jx-carte:hover, .jx-carte:focus-visible { box-shadow: inset 0 0 0 2px var(--jx-vert); }
+.jx-carte strong { display: block; font-size: clamp(1.05rem, 3vw, 1.3rem); line-height: 1.2; }
+.jx-carte small { display: block; margin-top: .2rem; }
+.jx-icone {
+  display: grid;
+  place-items: center;
+  width: 2.8rem;
+  aspect-ratio: 1;
+  background: var(--jx-menthe);
+  color: var(--jx-encre);
+  font-size: 1.45rem;
+}
+.jx-ecran {
+  max-width: 42rem;
+  margin: auto;
+  padding: clamp(.85rem, 4vw, 2rem);
+  scroll-margin-top: calc(4.5rem + env(safe-area-inset-top));
+  background: #fff;
+  border: 1px solid #cce5d6;
+}
+.jx-ecran h3 { margin: .55rem 0; font-size: clamp(1.55rem, 6vw, 2.6rem); line-height: 1.04; }
+.jx-retour { display: inline-flex; min-height: 44px; align-items: center; color: inherit; }
+.jx-contenu > p { margin: .75rem 0; }
+.jx-actions, .jx-reglages { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; }
+.jx-reglages > label { display: grid; gap: .3rem; flex: 1 1 9rem; min-width: 0; }
+.jx-reglages select, #jeux-app button, #jeux-app [download] {
+  font: inherit;
+  min-height: 44px;
+  padding: .5rem .72rem;
+  border: 1px solid #317951;
+  border-radius: 0;
+}
+.jx-reglages select { width: 100%; color: var(--jx-encre); background: #fff; }
+#jeux-app button, #jeux-app [download] {
+  display: inline-flex;
+  align-items: center;
+  background: var(--jx-encre);
+  color: #fff;
+  text-decoration: none;
+  cursor: pointer;
+}
+#jeux-app button:not(:disabled):hover, #jeux-app [download]:hover { background: #245c40; }
+#jeux-app button:disabled { opacity: .65; cursor: default; }
+.jx-hud { display: flex; justify-content: space-between; gap: .35rem; max-width: 24rem; margin: .85rem auto .3rem; font: 600 .75rem var(--jx-mono); }
+.jx-arene {
+  display: block;
+  width: min(100%, 24rem, max(13rem, 46svh));
+  height: auto;
+  aspect-ratio: 360 / 492;
+  margin-inline: auto;
+  touch-action: none;
+  user-select: none;
+}
+.jx-certificat, .jx-panneau { margin-block: 1rem; padding: clamp(.9rem, 4vw, 1.7rem); background: var(--jx-papier); }
+.jx-certificat { border: double 4px var(--jx-vert); }
+.jx-certificat.jx-nuit { background: var(--jx-encre); color: #fff; }
+.jx-certificat small, .jx-certificat strong { display: block; font-family: var(--jx-mono); }
+.jx-certificat h4 { margin: .65rem 0; font-size: clamp(1.25rem, 4vw, 2rem); }
+.jx-certificat blockquote { margin: 1rem 0; font: clamp(1.45rem, 5vw, 2.3rem)/1.13 'Instrument Serif', Georgia, serif; }
+.jx-roue { position: relative; width: min(100%, 17rem); margin: 1.3rem auto; }
+.jx-roue::before {
+  content: '▼';
+  position: absolute;
+  z-index: 1;
+  top: -.8rem;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--jx-encre);
+}
+.jx-roue div {
+  position: relative;
+  aspect-ratio: 1;
+  border: 3px solid var(--jx-encre);
+  border-radius: 50%;
+  background: conic-gradient(from -30deg, #a9efc8 0 60deg, #f8dfaf 60deg 120deg, #a9efc8 120deg 180deg, #f8dfaf 180deg 240deg, #a9efc8 240deg 300deg, #f8dfaf 300deg);
+  transition: transform 1.2s cubic-bezier(.15,.7,.2,1);
+}
+.jx-roue span { position: absolute; inset: .6rem 45% 50%; text-align: center; transform-origin: 50% 100%; transform: rotate(var(--tour)); font: 700 1rem var(--jx-mono); }
+.jx-flemmi, .jx-machine { text-align: center; }
+.jx-flemmi span, .jx-machine span { display: block; font-size: clamp(4rem, 20vw, 7rem); line-height: 1.2; }
+.jx-machine.jx-active span { animation: jx-flotte 6s ease-in-out infinite alternate; }
+@keyframes jx-flotte { to { transform: translateY(-.55rem); } }
+@media (min-width: 43rem) { .jx-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) {
+  .jx-machine.jx-active span { animation: none; }
+  .jx-roue div { transition: none; }
+}
