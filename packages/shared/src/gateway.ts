@@ -1,10 +1,11 @@
 import { applyCommand, createTask, visibleTask } from './domain.ts';
 import type { Actor, Command, Input, Task } from './domain.ts';
-import type { SavedDraft, SearchFilter, SearchPage } from './parcours.ts';
+import type { SavedDraft, SavedSearch, SearchFilter, SearchPage } from './parcours.ts';
 import { searchTasks } from './parcours.ts';
 import type { Profile } from './accord.ts';
 import type { FileItem, HelpRequest, Upload } from './aide.ts';
 import { fileInput } from './aide.ts';
+import type { Abonnement, FormuleServeur } from './abonnements.ts';
 
 // Identifiants de ressources/idempotence uniquement : jamais utilisés comme secrets.
 export const newId = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
@@ -24,6 +25,10 @@ export interface Gateway {
   drafts(): Promise<SavedDraft[]>;
   saveDraft(draft: Omit<SavedDraft, 'updatedAt'>): Promise<SavedDraft>;
   deleteDraft(id: string): Promise<void>;
+  /** Recherches enregistrées sur le compte (alertes de l’onglet Trouver), cinq au plus. */
+  searches(): Promise<SavedSearch[]>;
+  saveSearch(search: Omit<SavedSearch, 'createdAt'>): Promise<SavedSearch>;
+  deleteSearch(id: string): Promise<void>;
   /** Profil public d’un membre (le sien si `userId` est absent) : présentation, compétences, missions et avis. */
   profile(userId?: string): Promise<Profile>;
   saveProfile(data: Input): Promise<Profile>;
@@ -42,11 +47,14 @@ export function seed(): Task[] {
   const at = '2026-10-28T08:00:00.000Z';
   const a = createTask('demo-colis', demoActors[0], { title: 'Faire mes retours de colis', details: 'Deux colis à déposer au point relais. Étiquettes imprimées, déplacement compris dans le forfait proposé.', place: 'Aix-en-Provence', budget: 2000 }, at);
   return [applyCommand(a, demoActors[1], 'offer', { id: 'demo-offer', amount: 2000, slot: 'Samedi matin', scope: 'Récupération à domicile et dépôt des deux colis, déplacement compris.' }, at),
-    createTask('demo-meuble', demoActors[2], { title: 'Monter mon meuble IKEA', details: 'Un petit meuble à monter. Outils disponibles. Sans fixation au mur.', place: 'Aix-en-Provence', budget: 3500 }, at),
+    // Question publique d’exemple (recommandation 1 du comparatif Airtasker / TaskRabbit, 18/11/2026).
+    applyCommand(applyCommand(createTask('demo-meuble', demoActors[2], { title: 'Monter mon meuble IKEA', details: 'Un petit meuble à monter. Outils disponibles. Sans fixation au mur.', place: 'Aix-en-Provence', budget: 3500 }, at),
+      demoActors[1], 'ask', { id: 'demo-question', text: 'C’est quel modèle de meuble, et à quel étage ?' }, at),
+      demoActors[2], 'answer', { questionId: 'demo-question', text: 'Une commode MALM à 3 tiroirs, au 2e étage avec ascenseur.' }, at),
     createTask('demo-cv', demoActors[1], { title: 'Remettre mon CV au propre', details: 'Une page à remettre en forme. Le contenu est déjà rédigé.', place: 'À distance', budget: null }, at)];
 }
 export type DemoProfile = { bio: string | null; skills: string[]; experience: string | null };
-export type DemoState = { version: 1; tasks: Task[]; requests: Record<string, Task>; drafts?: (SavedDraft & { ownerId: string })[]; profiles?: Record<string, DemoProfile>;
+export type DemoState = { version: 1; tasks: Task[]; requests: Record<string, Task>; drafts?: (SavedDraft & { ownerId: string })[]; searches?: (SavedSearch & { ownerId: string })[]; profiles?: Record<string, DemoProfile>;
   help?: (HelpRequest & { ownerId: string })[] };
 export class DemoGateway implements Gateway {
   actor = demoActors[0];
@@ -71,7 +79,8 @@ export class DemoGateway implements Gateway {
   async create(data: Input, request: string) {
     const prior = this.state.requests[this.actor.id + ':' + request];
     if (prior) return visibleTask(prior, this.actor);
-    const task = await this.commit(createTask(newId(), this.actor, data, new Date().toISOString()), request);
+    // Démo locale : parcours v2.0.0 (paiement via Flemme simulé) pour les nouvelles demandes.
+    const task = await this.commit(createTask(newId(), this.actor, data, new Date().toISOString(), 'simulation'), request);
     if (typeof data.draftId === 'string') await this.deleteDraft(data.draftId);
     return task;
   }
@@ -97,6 +106,23 @@ export class DemoGateway implements Gateway {
   async deleteDraft(id: string) {
     await this.saveDrafts((this.state.drafts || []).filter(x => x.id !== id || x.ownerId !== this.actor.id));
   }
+  async searches(): Promise<SavedSearch[]> {
+    return (this.state.searches || []).filter(s => s.ownerId === this.actor.id).map(({ ownerId: _, ...s }) => s).reverse();
+  }
+  private async saveSearches(searches: DemoState['searches']) {
+    const next: DemoState = { ...this.state, searches };
+    await this.persist(next); this.state = next;
+  }
+  async saveSearch(s: Omit<SavedSearch, 'createdAt'>): Promise<SavedSearch> {
+    const all = this.state.searches || [], old = all.find(x => x.id === s.id && x.ownerId === this.actor.id);
+    if (!old && all.filter(x => x.ownerId === this.actor.id).length >= 5) throw new Error('Cinq recherches au plus : supprimez-en une avant d’en créer une autre');
+    const saved: SavedSearch = { ...s, filter: { ...s.filter, sort: undefined }, createdAt: old?.createdAt || new Date().toISOString() };
+    await this.saveSearches([...all.filter(x => x !== old), { ...saved, ownerId: this.actor.id }]);
+    return saved;
+  }
+  async deleteSearch(id: string) {
+    await this.saveSearches((this.state.searches || []).filter(x => x.id !== id || x.ownerId !== this.actor.id));
+  }
   async profile(userId = this.actor.id): Promise<Profile> {
     const who = demoActors.find(a => a.id === userId);
     if (!who) throw new Error('Profil introuvable');
@@ -107,6 +133,8 @@ export class DemoGateway implements Gateway {
       .sort((a, b) => b.at.localeCompare(a.at));
     return { id: who.id, name: who.name, ...p, avatar: this.avatars[userId] || null, since: '2026-10-28T08:00:00.000Z',
       missions: done.filter(t => t.agreement?.brigadier.id === userId).length,
+      ongoing: this.state.tasks.filter(t => t.status === 'assigned' && t.agreement?.brigadier.id === userId).length,
+      requests: done.filter(t => t.owner.id === userId).length,
       rating: reviews.length ? Math.round(reviews.reduce((n, r) => n + r.rating, 0) / reviews.length * 10) / 10 : null, reviews };
   }
   async saveProfile(data: Input): Promise<Profile> {
@@ -142,7 +170,7 @@ export class DemoGateway implements Gateway {
     if (prior) return visibleTask(prior, this.actor);
     const task = this.state.tasks.find(t => t.id === taskId);
     if (!task) throw new Error('Flemme introuvable.');
-    const next = await this.commit(applyCommand(task, this.actor, action, action === 'offer' || action === 'apply' ? { ...data, id: newId() } : data, new Date().toISOString()), request);
+    const next = await this.commit(applyCommand(task, this.actor, action, action === 'offer' || action === 'apply' || action === 'ask' ? { ...data, id: newId() } : data, new Date().toISOString()), request);
     if (action === 'apply' && typeof data.draftId === 'string') await this.deleteDraft(data.draftId);
     return next;
   }
@@ -153,15 +181,15 @@ type Session = { access_token: string; refresh_token: string; expires_in: number
 // Codes d’erreur stables de Supabase Auth, traduits pour l’utilisateur.
 const authErrors: Record<string, string> = {
   invalid_credentials: 'E-mail ou mot de passe incorrect.',
-  email_not_confirmed: 'Confirme d’abord ton adresse avec le lien reçu par e-mail.',
-  user_already_exists: 'Un compte existe déjà avec cette adresse : connecte-toi, ou choisis « Mot de passe oublié ? ».',
+  email_not_confirmed: 'Confirmez d’abord votre adresse avec le lien reçu par e-mail.',
+  user_already_exists: 'Un compte existe déjà avec cette adresse : connectez-vous, ou choisissez « Mot de passe oublié ? ».',
   email_address_invalid: 'Cette adresse e-mail n’est pas valide.',
-  weak_password: 'Mot de passe trop faible : choisis-en un plus long.',
-  same_password: 'C’est déjà ton mot de passe actuel.',
-  over_email_send_rate_limit: 'Trop d’e-mails envoyés pour l’instant. Réessaie un peu plus tard ou utilise le dernier e-mail reçu.',
-  over_request_rate_limit: 'Trop de tentatives. Patiente une minute avant de réessayer.',
-  otp_expired: 'Ce lien a expiré ou a déjà servi. Demande-en un nouveau.',
-  flow_state_expired: 'Ce lien a expiré. Demande-en un nouveau.',
+  weak_password: 'Mot de passe trop faible : choisissez-en un plus long.',
+  same_password: 'C’est déjà votre mot de passe actuel.',
+  over_email_send_rate_limit: 'Trop d’e-mails envoyés pour l’instant. Réessayez un peu plus tard ou utilisez le dernier e-mail reçu.',
+  over_request_rate_limit: 'Trop de tentatives. Patientez une minute avant de réessayer.',
+  otp_expired: 'Ce lien a expiré ou a déjà servi. Demandez-en un nouveau.',
+  flow_state_expired: 'Ce lien a expiré. Demandez-en un nouveau.',
   flow_state_not_found: 'Ce lien a été ouvert dans un autre navigateur que celui de la demande. Redemande-le depuis ce navigateur.',
   access_denied: 'Connexion annulée.',
 };
@@ -186,19 +214,19 @@ export class RemoteGateway implements Gateway {
   constructor(url: string, key: string, tokens: TokenStorage, transport: typeof fetch = (input, init) => fetch(input, init)) {
     this.url = url; this.key = key; this.tokens = tokens; this.transport = transport;
     if (!/^https:\/\//.test(url)) throw new Error('La connexion Supabase doit utiliser HTTPS.');
-    if (!key || isSecretKey(key)) throw new Error('Utilise uniquement une clé Supabase publique.');
+    if (!key || isSecretKey(key)) throw new Error('Utilisez uniquement une clé Supabase publique.');
   }
   private async request(path: string, body: unknown, token = '', method = 'POST') {
     const controller = new AbortController(); const timeout = setTimeout(() => controller.abort(), 15000);
     let response: Response;
     try { response = await this.transport(this.url.replace(/\/$/, '') + path, { method, headers: { apikey: this.key, 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify(body), signal: controller.signal }); }
-    catch { throw new Error('Connexion interrompue. Réessaie : ton action ne sera pas dupliquée.'); }
+    catch { throw new Error('Connexion interrompue. Réessayez : votre action ne sera pas dupliquée.'); }
     finally { clearTimeout(timeout); }
     // Certaines réponses sont vides (déconnexion : 204) : ne pas les prendre pour une erreur.
     let result: any = {};
     try { const text = await response.text(); if (text) result = JSON.parse(text); } catch { if (response.ok) throw new Error('Réponse illisible du service.'); }
     if (!response.ok) {
-      if (response.status === 401 || response.status === 403) throw new Error('Session ou accès refusé. Reconnecte-toi si nécessaire.');
+      if (response.status === 401 || response.status === 403) throw new Error('Session ou accès refusé. Reconnectez-vous si nécessaire.');
       throw new Error(authMessage(result.error_code || result.code, result.message || result.msg || 'Le service est indisponible.'));
     }
     return result;
@@ -226,9 +254,16 @@ export class RemoteGateway implements Gateway {
   }
   async restore() { if (!(await this.tokens.get())) return false; await this.refresh(); await this.loadMe(); return true; }
   async updateProfile(displayName: string) { this.actor = (await this.rpc('update_profile', null, { displayName }, null)).profile; }
+  /** Supprime le compte et ses données (migration 20261127140000) : fichiers du bucket d’abord, puis le compte ; la session locale est effacée. */
+  async deleteAccount(confirmation: string) {
+    const { paths } = await this.call('flemme_compte_fichiers', {}) as { paths: string[] };
+    for (const path of paths) await this.storage('DELETE', 'object/flemme-fichiers/' + path).catch(() => {});
+    await this.call('flemme_supprimer_compte', { p_confirmation: confirmation });
+    await this.tokens.clear(); this.access = ''; this.expires = 0; this.actor = { id: '', name: '' };
+  }
   private async refresh() {
     if (!this.refreshing) this.refreshing = (async () => {
-      const token = await this.tokens.get(); if (!token) throw new Error('Connecte-toi pour continuer.');
+      const token = await this.tokens.get(); if (!token) throw new Error('Connectez-vous pour continuer.');
       await this.session(await this.request('/auth/v1/token?grant_type=refresh_token', { refresh_token: token }));
     })().finally(() => { this.refreshing = null; });
     return this.refreshing;
@@ -262,12 +297,29 @@ export class RemoteGateway implements Gateway {
     return response.ok && (await response.json()).allowed === true;
   }
   // Paiement en ligne (Stripe Connect) via les fonctions Edge : renvoie l'adresse Stripe à ouvrir.
-  // 'onboarding' : le Brigadier active ses paiements. 'checkout' : le déposant paie une tâche terminée.
-  async paymentLink(kind: 'onboarding' | 'checkout', taskId?: string): Promise<string> {
+  // 'onboarding' : le membre active ses paiements. 'checkout' : le déposant paie une tâche terminée.
+  // stage « signature » (v2.0.0) : le déposant paie la mission dès la double signature de l'accord.
+  async paymentLink(kind: 'onboarding' | 'checkout', taskId?: string, stage?: 'signature'): Promise<string> {
     if (Date.now() > this.expires - 60000) await this.refresh();
-    const { url } = await this.request('/functions/v1/stripe-' + kind, kind === 'checkout' ? { taskId } : {}, this.access);
+    const { url } = await this.request('/functions/v1/stripe-' + kind, kind === 'checkout' ? { taskId, ...(stage ? { stage } : {}) } : {}, this.access);
     if (typeof url !== 'string' || !/^https:\/\/(checkout|connect)\.stripe\.com\//.test(url)) throw new Error('Lien de paiement invalide.');
     return url;
+  }
+  /** Abonnements : formules ouvertes (vide tant que le flag et la formule ne sont pas ouverts) et abonnements du membre. */
+  async subscriptions(): Promise<{ open: boolean; plans: FormuleServeur[]; mine: Abonnement[] }> {
+    return this.rpc('subscriptions', null, {}, null);
+  }
+  /** Page Stripe de souscription (planId) ou portail client pour gérer ou résilier (portal). */
+  async subscriptionLink(target: { planId: string; period: 'month' | 'year' } | 'portal'): Promise<string> {
+    if (Date.now() > this.expires - 60000) await this.refresh();
+    const { url } = await this.request('/functions/v1/stripe-subscribe', target === 'portal' ? { action: 'portal' } : target, this.access);
+    if (typeof url !== 'string' || !/^https:\/\/(checkout|billing)\.stripe\.com\//.test(url)) throw new Error('Lien d’abonnement invalide.');
+    return url;
+  }
+  /** v2.0.0, mode stripe : versement de la part du membre (fonction Edge stripe-payout), une seule fois par mission. */
+  async payout(taskId: string): Promise<void> {
+    if (Date.now() > this.expires - 60000) await this.refresh();
+    await this.request('/functions/v1/stripe-payout', { taskId }, this.access);
   }
   async search(filter: SearchFilter, cursor: string | null = null): Promise<SearchPage> {
     const clean = Object.fromEntries(Object.entries(filter).filter(([, v]) => v));
@@ -277,6 +329,9 @@ export class RemoteGateway implements Gateway {
   async drafts(): Promise<SavedDraft[]> { return (await this.rpc('drafts', null, {}, null)).drafts; }
   async saveDraft(d: Omit<SavedDraft, 'updatedAt'>): Promise<SavedDraft> { return (await this.rpc('draft_save', null, d, null)).draft; }
   async deleteDraft(id: string) { await this.rpc('draft_delete', null, { id }, null); }
+  async searches(): Promise<SavedSearch[]> { return (await this.rpc('searches', null, {}, null)).searches; }
+  async saveSearch(s: Omit<SavedSearch, 'createdAt'>): Promise<SavedSearch> { return (await this.rpc('search_save', null, s, null)).search; }
+  async deleteSearch(id: string) { await this.rpc('search_delete', null, { id }, null); }
   async profile(userId?: string): Promise<Profile> { return (await this.rpc('profile_get', null, userId ? { userId } : {}, null)).profile; }
   async saveProfile(data: Input): Promise<Profile> {
     const p: Profile = (await this.rpc('profile_save', null, data, null)).profile;
@@ -308,7 +363,7 @@ export class RemoteGateway implements Gateway {
     let response: Response;
     try { response = await this.transport(this.url.replace(/\/$/, '') + '/storage/v1/' + path.split('/').map(encodeURIComponent).join('/'), { method, body,
       headers: { apikey: this.key, Authorization: 'Bearer ' + this.access, ...(type ? { 'Content-Type': type } : {}), 'x-upsert': 'false' } }); }
-    catch { throw new Error('Connexion interrompue pendant l’envoi du fichier. Réessaie.'); }
+    catch { throw new Error('Connexion interrompue pendant l’envoi du fichier. Réessayez.'); }
     const text = await response.text().catch(() => '');
     if (!response.ok) throw new Error(response.status === 413 ? 'Fichier trop lourd : 10 Mo au plus.' : 'Fichier refusé ou introuvable.');
     try { return text ? JSON.parse(text) : {}; } catch { return {}; }

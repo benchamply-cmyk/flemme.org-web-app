@@ -32,16 +32,43 @@ const partout = (etat: EtatFlag): Record<Environnement, EtatFlag> => ({ local: e
 
 // Clé = domaine.fonction, en minuscules. Ajouter un flag = une ligne ici, dans une PR.
 export const FLAGS = {
-  // Modèle économique affiché (décision de Ben du 17/11/2026) : « hybride » = catalogue à prix fixes (preprod, v1.5.0),
-  // « ouvert » = mise en relation ouverte (prod actuelle, future v2.0.0). Les blocs propres à un modèle portent data-modele.
+  // Modèle économique affiché (décision de Ben du 17/11/2026) : « hybride » = catalogue à prix fixes (v1.5.x),
+  // « ouvert » = mise en relation ouverte (v2.0.0, marketplace ouverte). Depuis le 18/11/2026 (choix de Ben) : ouvert partout,
+  // y compris preprod et les aperçus de PR. L’hybride reste visible en le choisissant dans /admin › Fonctionnalités.
   'modele.version': { domaine: 'Modèle', libelle: 'Modèle affiché', type: 'variante', defaut: partout('tous'), valeurs: ['ouvert', 'hybride'],
-    valeurDefaut: { local: 'hybride', beta: 'hybride', preprod: 'hybride', prod: 'ouvert' }, creeLe: '2026-11-17',
+    valeurDefaut: { local: 'ouvert', beta: 'ouvert', preprod: 'ouvert', prod: 'ouvert' }, creeLe: '2026-11-17',
     description: 'Hybride : catalogue à prix fixes, formules et Devenir Brigadier. Ouvert : ces blocs sont masqués (mise en relation ouverte).' },
   'espace.mon_espace': { domaine: 'Mon espace', libelle: 'Mon espace', type: 'coupe-circuit', defaut: partout('tous'), creeLe: '2026-11-16',
     description: 'Éteint : la connexion et Mon espace affichent « bientôt disponible ».' },
+  // Refonte de Mon espace (v2.1.0, 18/11/2026) : barre d’onglets, accueil « À faire maintenant », frise, comparaison des offres,
+  // messagerie en bulles, filtres rapides et alertes, profil et réglages. Allumée hors prod ; éteinte = ancien Mon espace.
+  'espace.refonte': { domaine: 'Mon espace', libelle: 'Nouveau Mon espace', type: 'lancement', defaut: partout('tous'), creeLe: '2026-11-18',
+    // 27/11/2026 (Ben, mode pré-bêta) : allumé aussi en prod, l’ancien Mon espace ne sert plus que de repli.
+    description: 'Allumé : nouveau Mon espace (onglets, À faire, frise, offres comparées, messagerie, alertes). Éteint : ancien Mon espace.' },
   'espace.aide': { domaine: 'Mon espace', libelle: 'Aide dans l’app', type: 'lancement', defaut: partout('tous'), creeLe: '2026-11-16', retraitPrevu: '2026-12-31',
     description: 'Éteint : masque les accès à l’aide humaine dans l’app.' },
-  'espace.premium': { domaine: 'Mon espace', libelle: 'Liens Premium', type: 'lancement', defaut: partout('tous'), creeLe: '2026-11-16',
+  // Abonnements (v2.0.0, 18/11/2026) : code de souscription prêt, éteint partout. La base exige en plus une ligne « tous » ou « testeurs »
+  // et une formule « open » avec un prix Stripe (supabase/migrations/20261118130000_flemme_v2_abonnements.sql).
+  'abonnements.souscription': { domaine: 'Mon espace', libelle: 'Souscription aux abonnements', type: 'lancement', defaut: partout('off'), creeLe: '2026-11-18',
+    description: 'Allumé : Mon espace propose les formules ouvertes et la page Premium affiche « S’abonner ». Éteint : « Bientôt ».' },
+  // Confiance (v2.1.0, 18/11/2026, recommandations 1 à 4 du comparatif Airtasker / TaskRabbit) : questions publiques et livraison avec
+  // libération du paiement. Demande la migration 20261118140000_flemme_v2_confiance.sql : allumer preprod dans /admin une fois
+  // la migration appliquée sur flemme-preprod. Le masquage des coordonnées et les repères du profil ne dépendent pas de ce flag.
+  'espace.confiance': { domaine: 'Mon espace', libelle: 'Questions publiques et livraison', type: 'lancement',
+    defaut: { local: 'tous', beta: 'off', preprod: 'off', prod: 'off' }, creeLe: '2026-11-18', retraitPrevu: '2027-01-31',
+    description: 'Allumé : questions publiques sous les demandes, bouton « mission livrée » et libération automatique après 7 jours. Éteint : masqués.' },
+  // Pré-bêta (27/11/2026, choix de Ben) : jusqu’à la bêta de janvier 2027, rien n’est public. On crée son compte, son profil,
+  // ses demandes (gardées en brouillon côté serveur) et ses recherches ; publier, proposer son aide et signer attendent la bêta.
+  // Revérifié en base par flemme_v2.flag_guard (migration 20261127120000) quand la ligne prod est réglée sur « tous » dans /admin.
+  'espace.pre_beta': { domaine: 'Mon espace', libelle: 'Mode pré-bêta', type: 'lancement', defaut: { local: 'off', beta: 'off', preprod: 'off', prod: 'tous' }, creeLe: '2026-11-27', retraitPrevu: '2027-01-31',
+    description: 'Allumé : demandes enregistrées pour la bêta sans être publiées, liste des demandes fermée, propositions et accords refusés par la base. Éteint : parcours complet.' },
+  // Création de compte (29/11/2026, demande de Ben) : éteinte en prod tant que les CGU définitives (infos réelles de la SASU)
+  // ne sont pas publiées. Masque les boutons « Créer un compte » de Mon espace ; la connexion reste possible.
+  // Ce flag masque l’interface : pour refuser aussi les inscriptions côté serveur, couper « Allow new users to sign up » dans Supabase prod.
+  'compte.creation': { domaine: 'Mon espace', libelle: 'Création de compte', type: 'coupe-circuit', defaut: { local: 'tous', beta: 'tous', preprod: 'tous', prod: 'off' }, creeLe: '2026-11-29',
+    description: 'Éteint : plus de bouton « Créer un compte » (seule la connexion reste). À allumer en prod avec les CGU définitives.' },
+  // Premium gelé jusqu’après la bêta (A-03, 26/11/2026) : liens masqués en prod par défaut.
+  'espace.premium': { domaine: 'Mon espace', libelle: 'Liens Premium', type: 'lancement', defaut: { local: 'tous', beta: 'tous', preprod: 'tous', prod: 'off' }, creeLe: '2026-11-16',
     description: 'Éteint : masque les liens vers la page Premium (gelée jusqu’à 10 clients payants).' },
   'design.theme': { domaine: 'Design et visuel', libelle: 'Thème du site', type: 'variante', defaut: partout('tous'), valeurs: ['clair', 'nuit', 'papier'], creeLe: '2026-11-16',
     description: 'Thème appliqué à tous les visiteurs. Un testeur peut encore le changer pour lui dans /beta.' },

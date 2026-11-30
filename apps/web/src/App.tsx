@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { adresse, backLabel, contractFields, footer, lireAdresse, money, rights, taskFields } from '../../../packages/shared/src/index.ts';
+import { ADRESSE_BETA, adresse, backLabel, contractFields, footer, lireAdresse, money, rights, taskFields } from '../../../packages/shared/src/index.ts';
 import type { Adresse, Command, Input, Option, Screen, Task } from '../../../packages/shared/src/index.ts';
 import { onlinePayment, session, useSession } from './session.ts';
 import { Action } from './ui.tsx';
+import { MODE_BIENTOT } from './flags/env.ts';
 import pied from './site/pied.html?raw';
 import './site/site.css';
 import './site/reglages.css';
@@ -23,6 +24,9 @@ import { Offre } from './ecrans/Offre.tsx';
 import { Profil } from './ecrans/Profil.tsx';
 import { Signalement } from './ecrans/Signalement.tsx';
 import { BientotDisponible, useFlag } from './flags/useFlag.tsx';
+import { NavBientot } from './site/NavBientot.tsx';
+import { AccueilEspace, Messages, Onglets, Reglages, reprendreAlertesLocales, useNonLus } from './ecrans/Espace.tsx';
+import { PRE_BETA } from '../../../packages/shared/src/espace.ts';
 
 // Coque web de l’app : navigation, formulaire en cours et choix de l’écran.
 // Règles, état et textes partagés : packages/shared. Écrans : src/ecrans. Pendant mobile : apps/mobile/App.tsx.
@@ -42,7 +46,10 @@ function placeDe(a: Adresse, from: Place): Place {
 function retenirCategorie(category: string | undefined) {
   if (category) try { sessionStorage.setItem('flemme.filtre', JSON.stringify({ category })); } catch { /* stockage bloqué */ }
 }
-const adresseDe = (p: Place) => adresse(p);
+// Arrivée par /mon-espace-bientot (version bêta de Mon espace) : l’accueil de l’espace garde cette adresse, et l’écran passe en version bêta.
+// En mode /bientot (production, 28/11/2026), toute arrivée dans l’app est traitée ainsi, même par /app.html ou une adresse tapée.
+const entreeBeta = MODE_BIENTOT || location.pathname.replace(/\/+$/, '') === ADRESSE_BETA;
+const adresseDe = (p: Place) => entreeBeta && p.screen === 'home' ? ADRESSE_BETA : adresse(p);
 // Écrans ouverts depuis la fiche d’une flemme : combien de pas pour y revenir.
 const aboveDetail: Partial<Record<Screen, number>> = { offer: 1, review: 2, report: 1, edit: 1, contract: 1 };
 // Formulaire prérempli à l’ouverture d’un écran : modification d’une demande ou reprise d’un brouillon.
@@ -53,11 +60,11 @@ function initialDraft(next: Place): Draft {
   // /deleguer/nouvelle?formule=autre|devis : formulaire ouvert sur la formule « Autres services » ou « Demande de devis ».
   if (next.screen === 'new' && !next.draftId && next.formule) return next.formule === 'autre' ? { formule: next.formule, category: 'autre' } : { formule: next.formule };
   if ((next.screen === 'new' || next.screen === 'detail') && next.draftId) return { ...drafts.find(d => d.id === next.draftId)?.fields };
-  // Candidature à corriger : le Brigadier repart de sa proposition.
+  // Candidature à corriger : le membre repart de sa proposition.
   const o = next.screen === 'offer' ? t?.offers.find(v => v.id === next.offerId && v.brigadier.id === actorId) : undefined;
   if (o) return { amount: (o.amount / 100).toFixed(2).replace('.', ','), slot: o.slot, scope: o.scope, result: o.result || '' };
   // Accord écrit : version enregistrée, sinon reprise de la candidature retenue.
-  if (next.screen === 'contract' && t) return t.contract ? contractFields(t.contract) : { scope: t.agreement?.scope || '', deadline: t.agreement?.slot || '' };
+  if (next.screen === 'contract' && t) return t.contract ? contractFields(t.contract, t.agreement?.amount) : { ...contractFields(null, t.agreement?.amount), scope: t.agreement?.scope || '', deadline: t.agreement?.slot || '' };
   return {};
 }
 
@@ -120,6 +127,10 @@ export default function App() {
   function keepDraft(id: string) { const next = { ...place, draftId: id }; history.replaceState(next, '', adresseDe(next)); setPlace(next); }
   // Feature flags (src/flags) : Mon espace et le formulaire « Déléguer » peuvent être éteints depuis /admin.
   const monEspace = useFlag('espace.mon_espace'), deleguer = useFlag('formulaires.deleguer');
+  // Refonte de Mon espace (v2.1.0) : onglets, accueil « À faire maintenant », messagerie, profil et réglages (src/ecrans/Espace.tsx).
+  const refonte = useFlag('espace.refonte').actif, nonLus = useNonLus(tasks, actorId), preBeta = useFlag('espace.pre_beta').actif;
+  // Version bêta de l’écran (entrée par /bientot ou mode pré-bêta) : textes du compte bêta, sans le pied de page de la vitrine.
+  const beta = entreeBeta || preBeta;
   const ctx: Ctx = {
     state, place, draft, task, offer, can: rights(task, actorId), field, choice, go, mutate, keepDraft,
     fill: values => setDraft(d => ({ ...d, ...values })),
@@ -130,15 +141,16 @@ export default function App() {
   let content: ReactNode;
   if (!monEspace.actif) content = <BientotDisponible titre="Mon espace"/>;
   else if (!ready) content = <p className="muted" role="status">Chargement…</p>;
-  else if (session.remote && (!gateway || !actorId)) content = <Connexion {...ctx}/>;
+  else if (session.remote && (!gateway || !actorId)) content = <Connexion {...ctx} beta={beta}/>;
   else if (!gateway) content = <><h1 className="heading">Chargement interrompu</h1><Action onClick={() => session.initialize()}>Réessayer sans effacer mes données</Action></>;
   else if (recovering && session.remote) content = <MotDePasse {...ctx}/>;
-  else if (screen === 'account') content = <Compte {...ctx}/>;
+  else if (screen === 'account') content = refonte ? <Reglages {...ctx}><Compte {...ctx}/></Reglages> : <Compte {...ctx}/>;
   else if (screen === 'profile') content = <Profil key={visit} {...ctx}/>;
   else if (screen === 'help') content = <Aide key={visit} {...ctx}/>;
-  else if (screen === 'home') content = <Accueil {...ctx}/>;
+  else if (screen === 'home') content = refonte ? <AccueilEspace {...ctx}/> : <Accueil {...ctx}/>;
   else if (screen === 'new' && !deleguer.actif) content = <BientotDisponible titre="Déléguer une flemme"/>;
   else if (screen === 'new') content = <NouvelleFlemme key={visit} {...ctx}/>;
+  else if (screen === 'list' && refonte && place.tab === 'messages') content = <Messages {...ctx}/>;
   else if (screen === 'list') content = <Listes key={visit} {...ctx}/>;
   else if (!task) content = <><h1 className="heading">Demande indisponible</h1><Action secondary onClick={() => go('list')}>Revenir à la liste</Action></>;
   else if (screen === 'report') content = <Signalement {...ctx}/>;
@@ -148,6 +160,10 @@ export default function App() {
   else content = <Fiche key={visit} {...ctx}/>;
 
   const connecte = actorId !== '';
+  // Version bêta : le menu de /bientot remplace la barre de navigation du site (demande de Ben du 27/11/2026).
+  useEffect(() => { document.body.classList.toggle('mode-beta', beta); }, [beta]);
+  // Alertes gardées dans ce navigateur avant le 27/11/2026 : reprises une fois sur le compte après connexion.
+  useEffect(() => { if (connecte && ready) void reprendreAlertesLocales(state.searches); }, [connecte, ready]);
   // Barre de navigation commune au site (src/site/entete.html, insérée dans app.html) : « Connexion » devient « Mon espace ».
   useEffect(() => {
     // Ne remplace que le mot (pas l’icône ni la pastille du mot qui glisse, comme sur les autres pages).
@@ -158,14 +174,19 @@ export default function App() {
     });
   }, [connecte]);
   return <>
-    <main ref={main} tabIndex={-1} className={'app ecran-' + screen} aria-busy={busy}>
-      {connecte && <div className="app-nav">{screen !== 'home' && <Action secondary onClick={back}>{backLabel(screen)}</Action>}{screen !== 'account' && <button type="button" className="btn small secondary" onClick={() => go('account')}>Mon compte</button>}{screen !== 'help' && <button type="button" className="btn small secondary" data-beta-feature="aide" onClick={() => go('help')}>Aide en ligne</button>}</div>}
+    {beta && <NavBientot connecte={connecte}/>}
+    <main ref={main} tabIndex={-1} className={'app ecran-' + screen + (refonte && connecte ? ' refonte' : '')} aria-busy={busy}>
+      {connecte && refonte && <Onglets place={place} go={go} nonLus={nonLus}/>}
+      {connecte && refonte && ['detail', 'offer', 'review', 'edit', 'contract', 'report', 'profile', 'help', 'new'].includes(screen) && <div className="app-nav"><Action secondary onClick={back}>{backLabel(screen)}</Action></div>}
+      {connecte && !refonte && <div className="app-nav">{screen !== 'home' && <Action secondary onClick={back}>{backLabel(screen)}</Action>}{screen !== 'account' && <button type="button" className="btn small secondary" onClick={() => go('account')}>Mon compte</button>}{screen !== 'help' && <button type="button" className="btn small secondary" data-beta-feature="aide" onClick={() => go('help')}>Aide en ligne</button>}</div>}
+      {connecte && preBeta && <p className="bandeau-pre-beta" role="note">{PRE_BETA.bandeau}</p>}
       {!!error && <div role="alert" className="alert">{error}</div>}
       {!!notice && <p aria-live="polite" className="notice">{notice}</p>}
       {content}
       {busy && <p className="muted" role="status">En cours…</p>}
     </main>
-    <p className="foot">{footer(session.remote, onlinePayment)}</p>
-    <div dangerouslySetInnerHTML={{ __html: pied }}/>
+    {!beta && <p className="foot">{footer(session.remote, onlinePayment)}</p>}
+    {/* Nouveau Mon espace : le grand pied de page de la vitrine laisse la place à la barre d’onglets. Version bêta : pas de pied (27/11/2026, Ben). */}
+    {!(refonte && connecte) && !beta && <div dangerouslySetInnerHTML={{ __html: pied }}/>}
   </>;
 }

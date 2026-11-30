@@ -15,10 +15,14 @@ Proposition validée par Ben le 16/11/2026 (première version sur l'ancienne bra
 Flag « variante » ajouté le 17/11/2026 (décision de Ben : garder le modèle hybride en preprod derrière un flag).
 
 - Valeurs : `hybride` (catalogue à prix fixes, formules de « Déléguer », section Devenir Brigadier) et `ouvert` (mise en relation ouverte, future v2.0.0).
-- Défaut sans réglage : `hybride` en preprod et en local, `ouvert` en prod. Réglable par environnement dans /admin.
+- Défaut sans réglage : `ouvert` partout (local, beta, preprod et aperçus de PR, prod) depuis le 18/11/2026, choix de Ben ; avant, `hybride` hors prod. Un réglage enregistré dans /admin reste prioritaire sur ce défaut.
 - Un bloc propre à un modèle porte `data-modele="hybride"` ou `data-modele="ouvert"` ; il est masqué dans l'autre modèle (`apps/web/src/flags/flags.css`, attribut `data-modele` posé sur `<html>`).
 - Blocs marqués `hybride` : accueil `#modele`, `#services` et la garantie « Un prix fixe » ; liens Services de l'en-tête et du pied ; `/deleguer#formules` ; `/resoudre#devenir-brigadier`.
 - Limite : les textes qui parlent de prix fixe ailleurs (titres, descriptions, page `/services`) ne sont pas encore séparés. La v2.0.0 (modèle ouvert) les réécrira derrière ce flag.
+
+## Confiance : `espace.confiance`
+
+Flag de lancement ajouté le 18/11/2026 : questions publiques sous les demandes, bouton « J’ai terminé la mission » du membre retenu et clôture par le membre 7 jours après la livraison. Allumé en local (démo), éteint en beta, preprod et prod. À allumer dans /admin une fois la migration `20261118140000_flemme_v2_confiance.sql` appliquée sur la base de l’environnement. Le masquage des coordonnées (côté serveur dès la migration) et les repères du profil public ne dépendent pas du flag.
 
 ## Lecture
 
@@ -37,3 +41,21 @@ Branche courte depuis `preprod`, code derrière un flag `off` par défaut en pro
 1. Appliquer la migration `20261116120000_flemme_v2_feature_flags.sql` sur `flemme-preprod`, puis sur la production avant la promotion qui contient cette PR (action de Ben). Sans la migration, le site applique les valeurs par défaut du registre.
 2. Sur `flemme-preprod`, régler l'environnement serveur sur `preprod` dans /admin, onglet « Fonctionnalités ».
 3. Vérifier dans /admin, onglet « Fonctionnalités », puis l'environnement serveur.
+
+## Flag `espace.refonte` (v2.1.0)
+
+Ajouté le 18/11/2026 pour la refonte de Mon espace (barre d’onglets, accueil « À faire maintenant », frise, comparaison des offres, messagerie, alertes, profil et réglages). Allumé en local, beta et preprod, éteint en prod : la promotion de la v2.1.0 n’affiche le nouveau Mon espace en production que si Ben l’allume dans /admin › Fonctionnalités. Éteint, l’ancien Mon espace reste en place. Code : `apps/web/src/ecrans/Espace.tsx`, logique partagée `packages/shared/src/espace.ts`.
+
+Le 27/11/2026 (mode pré-bêta, choix de Ben), le défaut passe à « tous » en prod aussi : le nouveau Mon espace est celui qu’on ouvre en production depuis /bientot.
+
+## Flag `espace.pre_beta` (27/11/2026)
+
+Ajouté le 27/11/2026, quand Ben a choisi le mode pré-bêta pour Mon espace en production : jusqu’à la bêta de janvier 2027, rien n’est public. Défaut : « tous » en prod, « off » en local, beta et preprod (le parcours complet reste testable en preprod ; on peut y allumer le flag dans /admin pour voir la prod).
+
+- Écran (allumé) : bandeau « Bêta en janvier 2027 », « Enregistrer pour la bêta » remplace « Envoyer ma demande » (la demande est gardée en brouillon sur le compte, `flemme_v2.drafts`), l’onglet Trouver n’affiche plus de liste mais les filtres et les alertes, « Prêtes pour la bêta » dans Demandes.
+- Base : la migration `20261127120000_flemme_v2_pre_beta.sql` complète `flemme_v2.flag_guard`. Quand la ligne `espace.pre_beta` de l’environnement serveur vaut « tous », la base refuse `create`, `apply`, `apply_edit`, `ask`, `agreement_save`, `agreement_submit`, `agreement_sign` et `pay` aux membres (pas à l’équipe). Sans ligne, la base ne bloque rien : **à la promotion, Ben règle le flag sur « Tout le monde » en prod dans /admin**, pour que la base suive l’écran.
+- Ouvrir la bêta : /admin › Fonctionnalités › « Mode pré-bêta » → Éteint en prod. Retrait du flag prévu après la bêta (31/01/2027).
+
+## Flag `compte.creation` (29/11/2026)
+
+Demande de Ben du 29/11/2026 : pas de création de compte en production tant que les CGU définitives (infos réelles de la SASU) ne sont pas publiées. Défaut : éteint en prod, « tous » ailleurs. Éteint, Mon espace n’affiche plus « Créer un compte » / « Créer mon compte bêta » ; la connexion reste. Un flag masque l’interface sans rien interdire : pour refuser aussi les inscriptions côté serveur, Ben coupe « Allow new users to sign up » dans Supabase prod (Authentication › Sign In / Providers). En production, le mode /bientot (`FLEMME_MODE_BIENTOT=1`) ne sert de toute façon pas l’espace connecté.

@@ -5,46 +5,44 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>Flemmes à résoudre — Flemme.org</title>
-<meta name="description" content="Flemmes à résoudre : trouve une tâche près de chez toi ou à distance, ouvre la demande et propose ton aide avec ton forfait.">
+<meta name="description" content="Flemmes à résoudre : trouvez une tâche près de chez vous ou à distance, ouvrez la demande et proposez votre aide avec votre forfait.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="FLEMME">
 <meta property="og:title" content="Flemmes à résoudre — Flemme.org">
-<meta property="og:description" content="Flemmes à résoudre : trouve une tâche près de chez toi ou à distance, ouvre la demande et propose ton aide avec ton forfait.">
+<meta property="og:description" content="Flemmes à résoudre : trouvez une tâche près de chez vous ou à distance, ouvrez la demande et proposez votre aide avec votre forfait.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/flemme-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/fonts/polices.css">
 </head>
 <body data-page="resoudre">
 <section class="flemme-chrome-home bandeau">
 <!--#entete-->
   <div class="titre-page">
     <h1>Flemmes à résoudre</h1>
-    <p>Trouve une demande disponible près de chez toi ou à distance, et propose ton aide.</p>
+    <p>Trouvez une demande disponible près de chez vous ou à distance, et proposez votre aide.</p>
   </div>
 </section>
 <main>
 <section class="bloc" style="padding-bottom:0">
     <form role="search" class="barre" id="rechercheForm">
-      <label style="flex:1;display:flex;min-width:0"><span class="sr">Rechercher une demande</span><input id="rechercheQ" type="search" placeholder="Une tâche, une compétence, une ville… Ex. CV, étagère, devis" maxlength="100" autocomplete="off" enterkeyhint="search"></label>
+      <label style="flex:1;display:flex;min-width:0"><span class="sr">Rechercher une demande</span><input id="rechercheQ" type="search" placeholder="Une tâche, une compétence, une ville… Ex. CV, étagère, annonce" maxlength="100" autocomplete="off" enterkeyhint="search"></label>
       <button type="submit">Voir les demandes</button>
     </form>
     <div class="filtres" id="filtres"><b>Filtres :</b></div>
   </section>
   <section class="bloc serre" id="liste">
-    <p class="surtitre">Pour te donner une idée</p>
+    <p class="surtitre">Pour vous donner une idée</p>
     <h2 class="titre">Les flemmes disponibles</h2>
     <!-- Mêmes exemples que le carrousel de l’accueil (tableur « Flemme – Exemples du carrousel », lignes « En ligne »). -->
     <div class="grille large">
-      <a class="exemple-carte" href="flemmes?categorie=maison" data-filtre-categorie="maison"><span class="etiquette" style="background:var(--vert-tendre)"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M5 11l7-6 7 6v8H5z"/></g></svg> Maison</span><b>Monter mes nouveaux meubles Ikea…</b><span>Lyon · Croix-Rousse · dans la semaine</span><span class="lien-fort">Voir la demande →</span></a>
-      <a class="exemple-carte" href="flemmes?categorie=numerique" data-filtre-categorie="numerique"><span class="etiquette" style="background:var(--peche)"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><rect x="5" y="6" width="14" height="10"/><path d="M9 19h6"/></g></svg> Numérique</span><b>S’occuper de mon annonce LeBonCoin</b><span>À distance · dans le mois</span><span class="lien-fort">Voir la demande →</span></a>
-      <a class="exemple-carte" href="flemmes?categorie=administratif" data-filtre-categorie="administratif"><span class="etiquette" style="background:var(--glacier-clair)"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M6 4h9l3 3v13H6z"/><path d="M9 11h6M9 15h4"/></g></svg> Démarches</span><b>Ce dossier de la CAF qui me fait peur…</b><span>À distance · environ 1 semaine</span><span class="lien-fort">Voir la demande →</span></a>
-      <a class="exemple-carte" href="flemmes?categorie=organisation" data-filtre-categorie="organisation"><span class="etiquette" style="background:var(--lavande)"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><circle cx="12" cy="12" r="7"/><path d="M12 8v4h3"/></g></svg> Organisation</span><b>L’anniversaire de Léa dans dix jours…</b><span>Paris · 11e · environ 1 mois</span><span class="lien-fort">Voir la demande →</span></a>
-      <a class="exemple-carte" href="flemmes?categorie=maison" data-filtre-categorie="maison"><span class="etiquette" style="background:var(--lagon)"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M12 5v14M5 12h14M7.5 7.5l9 9M16.5 7.5l-9 9"/></g></svg> Quotidien</span><b>Ces cartons du déménagement…</b><span>Nantes · Centre · ce week-end</span><span class="lien-fort">Voir la demande →</span></a>
+      <a class="exemple-carte" href="flemmes?categorie=administratif" data-filtre-categorie="administratif"><span class="etiquette" style="background:var(--vert-tendre)"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M5 11l7-6 7 6v8H5z"/></g></svg> Récupérer de l’argent</span><b>Me faire rembourser un colis perdu…</b><span>À distance · dans la semaine</span><span class="lien-fort">Voir la demande →</span></a>
+      <a class="exemple-carte" href="flemmes?categorie=numerique" data-filtre-categorie="numerique"><span class="etiquette" style="background:var(--peche)"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><rect x="5" y="6" width="14" height="10"/><path d="M9 19h6"/></g></svg> Occasion</span><b>Vendre mon vélo sur Leboncoin</b><span>À distance · dans le mois</span><span class="lien-fort">Voir la demande →</span></a>
+      <a class="exemple-carte" href="flemmes?categorie=administratif" data-filtre-categorie="administratif"><span class="etiquette" style="background:var(--glacier-clair)"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M6 4h9l3 3v13H6z"/><path d="M9 11h6M9 15h4"/></g></svg> Papiers</span><b>Ce dossier de la CAF qui me fait peur…</b><span>À distance · environ 1 semaine</span><span class="lien-fort">Voir la demande →</span></a>
+      <a class="exemple-carte" href="flemmes?categorie=organisation" data-filtre-categorie="organisation"><span class="etiquette" style="background:var(--lavande)"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><circle cx="12" cy="12" r="7"/><path d="M12 8v4h3"/></g></svg> Coups de fil</span><b>Appeler ma box à ma place…</b><span>À distance · dans la semaine</span><span class="lien-fort">Voir la demande →</span></a>
+      <a class="exemple-carte" href="flemmes?categorie=numerique" data-filtre-categorie="numerique"><span class="etiquette" style="background:var(--lagon)"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M12 5v14M5 12h14M7.5 7.5l9 9M16.5 7.5l-9 9"/></g></svg> Chercher une annonce</span><b>Trouver des T2 à louer à Lyon…</b><span>À distance · dans le mois</span><span class="lien-fort">Voir la demande →</span></a>
     </div>
-    <p class="doux" style="font-size:13px">Ces cartes sont des exemples. Les vraies demandes, relues par l’équipe, s’ouvrent avec «&#8239;Voir les demandes&#8239;».</p>
+    <p class="doux" style="font-size:13px">Ces cartes sont des exemples. Les vraies demandes, vérifiées par Flemme, s’ouvrent avec «&#8239;Voir les demandes&#8239;».</p>
   </section>
   <section class="bloc" id="devenir-brigadier" data-modele="hybride">
     <p class="surtitre">Devenir Brigadier</p>
@@ -52,22 +50,23 @@
     <!-- Modèle hybride A + B (11 nov. 2026) : Brigadiers indépendants, liés à Flemme par les seules CGU. Rémunération et conditions à valider par Ben ; paiement aux Brigadiers non activé pendant la bêta. -->
     <p class="doux">Pendant la bêta, l’équipe Flemme réalise elle-même les services du catalogue. Les Brigadiers prendront ensuite le relais, depuis toute la France, à distance.</p>
     <div class="grille">
-      <div class="carte"><b>Tu choisis tes missions</b><p class="doux">Aucun horaire, aucun minimum, aucune exclusivité. Tu acceptes ou tu refuses sans pénalité.</p></div>
-      <div class="carte"><b>Un prix connu d’avance</b><p class="doux">Chaque mission affiche son prix et le livrable attendu. Tu touches 78&#8239;% du prix affiché.</p></div>
-      <div class="carte"><b>Indépendant, sans contrat de travail</b><p class="doux">Tu interviens en micro-entrepreneur&#8239;: un SIRET est demandé avant ton premier versement. Ni salaire, ni sous-traitance.</p></div>
+      <div class="carte"><b>Vous choisissez vos missions</b><p class="doux">Aucun horaire, aucun minimum, aucune exclusivité. Vous acceptez ou vous refusez sans pénalité.</p></div>
+      <div class="carte"><b>Un prix connu d’avance</b><p class="doux">Chaque mission affiche son prix et le livrable attendu. Vous touchez 78&#8239;% du prix affiché.</p></div>
+      <div class="carte"><b>Indépendant, sans contrat de travail</b><p class="doux">Vous intervenez en micro-entrepreneur&#8239;: un SIRET est demandé avant votre premier versement. Ni salaire, ni sous-traitance.</p></div>
       <div class="carte"><b>Vérifié avant la première mission</b><p class="doux">Identité vérifiée, charte de qualité et de confidentialité, et une mission test relue par l’équipe.</p></div>
     </div>
     <div class="boutons"><a class="bouton vert" href="contact">Poser ma candidature</a></div>
   </section>
 
-  <section class="bloc">
-    <p class="surtitre">Proposer ton aide</p>
-    <h2 class="titre">En trois étapes</h2>
-    <p class="doux">Les Brigadiers sont les personnes qui proposent leur aide sur Flemme. Avec ton compte, tu peux en faire partie dès ta première proposition.</p>
+  <section class="bloc" id="aider" data-modele="ouvert">
+    <p class="surtitre">Proposer votre aide</p>
+    <h2 class="titre">Tout le monde peut devenir Brigadier</h2>
+    <p class="doux">Pas de statut à obtenir pour commencer&#8239;: avec votre compte, vous pouvez proposer votre aide dès aujourd’hui. Vous restez libre d’accepter ou de refuser chaque mission, sans horaire, sans minimum et sans exclusivité. Certaines activités sont interdites ou réservées aux professionnels&#8239;: <a class="lien-fort" href="concept#interdit">voir la liste</a>.</p>
     <div class="grille">
-      <div class="carte"><b>1 · Trouve une demande disponible</b><p class="doux">À distance ou près de chez toi. Ouvre la fiche pour voir ce qui est attendu.</p></div>
-      <div class="carte"><b>2 · Envoie ta proposition de prestation</b><p class="doux">Le résultat que tu peux livrer, ton délai et ton forfait.</p></div>
-      <div class="carte"><b>3 · Mettez-vous d’accord</b><p class="doux">Si ta proposition est retenue, vous signez l’accord écrit avant de commencer.</p></div>
+      <div class="carte"><b>1 · Trouvez une demande</b><p class="doux">À distance ou près de chez vous. Les annonces restent en ligne tant que personne n’a été choisi.</p></div>
+      <div class="carte"><b>2 · Proposez votre prix</b><p class="doux">Le résultat que vous pouvez livrer, vos disponibilités et votre forfait. Proposer est gratuit.</p></div>
+      <div class="carte"><b>3 · Négociez, puis signez</b><p class="doux">Vous discutez en privé et ajustez le prix si besoin. L’accord écrit est vérifié par Flemme, puis signé par vous deux.</p></div>
+      <div class="carte"><b>4 · Réalisez, et soyez payé via Flemme</b><p class="doux">Votre prix vous est versé en entier quand la mission est validée&#8239;: les frais de plateforme sont payés par le déposant. Pendant la bêta, en crédits fondateurs. Les avis construisent votre profil.</p></div>
     </div>
     <div class="boutons"><a class="bouton vert" href="flemmes">Voir les demandes disponibles</a><a class="bouton clair" href="concept#aider">Comment ça marche</a></div>
   </section>

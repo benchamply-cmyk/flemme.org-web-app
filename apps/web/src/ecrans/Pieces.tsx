@@ -4,7 +4,7 @@ import type { FileItem, Task } from '../../../../packages/shared/src/index.ts';
 import { session } from '../session.ts';
 import { Action } from '../ui.tsx';
 
-// Pièces jointes d’une flemme (lot 4) : PDF, JPEG, PNG ou Word, 10 Mo au plus, visibles du déposant et du Brigadier retenu.
+// Pièces jointes d’une flemme (lot 4) : PDF, JPEG, PNG ou Word, 10 Mo au plus, visibles du déposant et du membre retenu.
 export function Pieces({ task, actorId, files, busy }: { task: Task; actorId: string; files: FileItem[] | undefined; busy: boolean }) {
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => { void session.loadFiles(task.id); }, [task.id]);

@@ -8,6 +8,7 @@ import type { Adresse } from '../src/adresses.ts';
 const TABLE: [string, Adresse][] = [
   ['/mon-espace', { screen: 'home' }],
   ['/mes-demandes', { screen: 'list', tab: 'mine' }],
+  ['/messages', { screen: 'list', tab: 'messages' }],
   ['/flemmes', { screen: 'list', tab: 'find', categorie: undefined }],
   ['/flemmes?categorie=administratif', { screen: 'list', tab: 'find', categorie: 'administratif' }],
   ['/deleguer/nouvelle', { screen: 'new', tab: 'mine', formule: undefined }],
@@ -86,4 +87,14 @@ test('adresses : mêmes écrans dans l’app mobile (liens profonds)', () => {
   // Le lien e-mail de connexion, un autre site ou une page de la vitrine n’ouvrent aucun écran.
   for (const u of ['flemme-mobile://lien?code=abc', 'https://exemple.org/mes-demandes', 'http://flemme.org/mes-demandes', 'https://flemme.org/faq', '', null])
     assert.equal(lireLien(u), null, String(u));
+});
+
+test('adresses : /mon-espace-bientot ouvre Mon espace en version bêta (29/11/2026), /bientot/mon-espace n’est plus une adresse de l’app', () => {
+  assert.deepEqual(lireAdresse('/mon-espace-bientot'), { screen: 'home' });
+  assert.deepEqual(lireAdresse('/mon-espace-bientot/'), { screen: 'home' });
+  assert.equal(lireAdresse('/bientot/mon-espace'), null);
+  assert.equal(estAdresseApp('/bientot/mon-espace'), false);
+  assert.equal(lireAdresse('/bientot/'), null, '/bientot reste la page statique');
+  assert.equal(lireAdresse('/bientot/je-patiente.html'), null);
+  assert.equal(estAdresseApp('/mon-espace-bientot'), true);
 });
