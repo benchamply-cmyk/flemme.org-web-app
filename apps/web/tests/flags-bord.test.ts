@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { decider, styleSections } from '../src/flags/bord.ts';
 import flagsPages, { config, viderCache } from '../netlify/edge-functions/flags-pages/flags-pages.ts';
 import { PAGES_FLAG, resoudreFlags, type LigneFlag } from '../../../packages/shared/src/flags.ts';
-import { contenuCible } from '../scripts/flags-pages.mjs';
+import { readFileSync } from 'node:fs';
+import { COPIES, contenuCible, contenuCopies } from '../scripts/flags-pages.mjs';
 
 const etat = (env: 'preprod' | 'prod', lignes: LigneFlag[] = []) => resoudreFlags(env, lignes, false);
 const off = (key: string): LigneFlag => ({ key, state: 'off', value: null });
@@ -67,4 +68,11 @@ test('cible.ts : clé publiable seulement, environnement et verrou', () => {
   assert.match(c, /"modeBientot":false/);
   assert.match(contenuCible({ BRANCH: 'prod', CONTEXT: 'production', FLEMME_MODE_BIENTOT: '1' }), /"environnement":"prod".*"modeBientot":true/);
   assert.throws(() => contenuCible({ VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_secret_x' }));
+});
+
+test('copies de la fonction de bord à jour (sinon : node --experimental-strip-types scripts/flags-pages.mjs --copies)', () => {
+  const c = contenuCopies();
+  assert.equal(readFileSync(COPIES.registre, 'utf8'), c.registre);
+  assert.equal(readFileSync(COPIES.bord, 'utf8'), c.bord);
+  assert.doesNotMatch(c.bord, /packages\/shared/);
 });

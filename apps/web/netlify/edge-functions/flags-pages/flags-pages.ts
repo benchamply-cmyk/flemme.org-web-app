@@ -1,10 +1,12 @@
 // Fonction de bord Netlify (demande de Ben du 01/12/2026, v2.5.0) : applique à chaque requête les flags des pages (« page.* »)
 // et des sections de la page d’attente (« attente.* ») lus dans la base de l’environnement (public.flemme_flags, lecture
 // publique). Une bascule dans /admin › Fonctionnalités s’applique sans redéploiement, au plus tard après DUREE_CACHE.
-// Logique : src/flags/bord.ts. Supabase injoignable : défauts du registre. Erreur de la fonction : la page est servie telle
+// Logique : src/flags/bord.ts (copiée ici). Supabase injoignable : défauts du registre. Erreur de la fonction : la page est servie telle
 // quelle (onError « bypass ») et le navigateur applique quand même les flags (src/flags/runtime.ts).
-import { lireLignes, resoudreFlags, type EtatFlags } from '../../../../../packages/shared/src/flags.ts';
-import { decider } from '../../../src/flags/bord.ts';
+// copie-*.ts : copies de packages/shared/src/flags.ts et src/flags/bord.ts, réécrites à chaque build (scripts/flags-pages.mjs),
+// car le regroupeur de Netlify ne suit pas les imports hors de apps/web.
+import { lireLignes, resoudreFlags, type EtatFlags } from './copie-flags.ts';
+import { decider } from './copie-bord.ts';
 import { CIBLE } from './cible.ts';
 
 /** Durée pendant laquelle une instance garde l’état lu en base (ms). */

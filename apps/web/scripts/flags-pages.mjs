@@ -8,11 +8,29 @@
 // environnement du déploiement (BRANCH, CONTEXT), VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY (clé publiable, déjà
 // publique dans le site, jamais une clé secrète) et le verrou FLEMME_MODE_BIENTOT. Netlify regroupe les fonctions de bord
 // après la commande de build : elles partent avec ces valeurs. Sur un poste local, le fichier du dépôt reste inchangé.
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { FLAGS, environnementDepuis, lireLignes, resoudreFlags } from '../../../packages/shared/src/flags.ts';
 
 export const FICHIER_CIBLE = new URL('../netlify/edge-functions/flags-pages/cible.ts', import.meta.url);
+
+// Copies du registre et de la logique dans le dossier de la fonction : le regroupeur des fonctions de bord de Netlify
+// ne suit pas les imports qui sortent du dossier de base (apps/web), donc pas packages/shared. Recopiées à chaque build ;
+// tests/flags-bord.test.ts vérifie que les copies du dépôt sont à jour (sinon : node scripts/flags-pages.mjs --copies).
+const SOURCES = { registre: new URL('../../../packages/shared/src/flags.ts', import.meta.url), bord: new URL('../src/flags/bord.ts', import.meta.url) };
+export const COPIES = { registre: new URL('../netlify/edge-functions/flags-pages/copie-flags.ts', import.meta.url), bord: new URL('../netlify/edge-functions/flags-pages/copie-bord.ts', import.meta.url) };
+const ENTETE = '// Copie générée par scripts/flags-pages.mjs, ne pas modifier : la source est ';
+export function contenuCopies() {
+  return {
+    registre: ENTETE + 'packages/shared/src/flags.ts.\n' + readFileSync(SOURCES.registre, 'utf8'),
+    bord: ENTETE + 'apps/web/src/flags/bord.ts.\n' + readFileSync(SOURCES.bord, 'utf8').replace("'../../../../packages/shared/src/flags.ts'", "'./copie-flags.ts'"),
+  };
+}
+export function ecrireCopies() {
+  const c = contenuCopies();
+  writeFileSync(COPIES.registre, c.registre);
+  writeFileSync(COPIES.bord, c.bord);
+}
 
 /** Contenu de cible.ts pour ces variables d’environnement. */
 export function contenuCible(env = process.env) {
@@ -30,6 +48,8 @@ export function contenuCible(env = process.env) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const env = process.env;
   const cible = environnementDepuis(env.BRANCH, env.CONTEXT);
+  ecrireCopies();
+  if (process.argv.includes('--copies')) process.exit(0);
   if (env.NETLIFY === 'true') writeFileSync(FICHIER_CIBLE, contenuCible(env));
   // Information seulement : état lu au moment du build (la fonction de bord relit la base à chaque requête).
   const lignes = await lireLignes(env.VITE_SUPABASE_URL || '', env.VITE_SUPABASE_PUBLISHABLE_KEY || '', cible);
