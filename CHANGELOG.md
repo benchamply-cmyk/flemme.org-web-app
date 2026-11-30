@@ -6,6 +6,8 @@ Chaque PR ajoute une ligne sous « À venir ». Au gel de preprod, « À venir �
 
 ## À venir
 
+- Flags de pages sans redéploiement (1er déc. 2026, demande de Ben) : le renvoi des pages `page.*` éteintes et le masquage des sections `attente.*` passent du build à une fonction de bord Netlify (`apps/web/netlify/edge-functions/flags-pages`) qui lit les flags de l’environnement à chaque requête (cache de 30 s) ; une bascule dans /admin s’applique sans redéploiement. Le build n’écrit plus de règles `_redirects` de flags ; il écrit la cible de la fonction (environnement, URL Supabase, clé publiable, verrou de prod). Production verrouillée inchangée (`FLEMME_MODE_BIENTOT=1` : seule la liste blanche renvoie). Aucune migration, aucun réglage Netlify.
+
 ## v2.5.0 (candidate) — gel de preprod le 1er déc. 2026
 
 Version mineure construite sur la v2.4.0 (en production) : chaque page, section de la page d’attente et fonction de Mon espace devient paramétrable par feature flag, par environnement (bêta / preprod / prod), d’après la référence validée par Ben (Google Sheet « FLEMME — Référence feature flags » du Drive, onglet « 01/12/2026 (en vigueur) »). Gelée le 1er déc. 2026 à la demande de Ben : le tag `v2.5.0-rc.1` et la pré-release sont posés par Ben sur le merge commit de cette PR de version dans `preprod`. PR incluses : #128 (ouverture du cycle), #130 (flags). Aucune migration. Réglages en base alignés sur la référence par Claude le 1er déc. 2026 à la demande de Ben : preprod `espace.premium` = tous, `espace.pre_beta` = off ; prod `espace.mon_espace` = off. En production, rien ne change à l’écran tant que le verrou `FLEMME_MODE_BIENTOT=1` est posé.
