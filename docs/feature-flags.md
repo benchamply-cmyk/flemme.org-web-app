@@ -2,6 +2,17 @@
 
 Proposition validée par Ben le 16/11/2026 (première version sur l'ancienne branche beta, PR #81), reprise depuis preprod le 17/11/2026 dans le nouveau modèle Git (`docs/organisation-git.md`).
 
+## Référence et v2.5.0 (30/11/2026)
+
+**Référence** (décision de Ben du 30/11/2026) : Google Sheet « FLEMME — Référence feature flags (v2.5.0, 30/11/2026) », onglet le plus récent (« 01/12/2026 (en vigueur) » : mode pré-bêta éteint en preprod), à la racine du Drive REPO DRIVE FLEMME.ORG (https://docs.google.com/spreadsheets/d/1gSNmXGeK33Zi7FBxwmbsNSEAtCEfJxu7XTsDf6NnyHs). Une ligne par page ou fonction : flag, valeur bêta / preprod / prod, décision de Ben. Les défauts de `packages/shared/src/flags.ts` en sont la copie : changer l'un, c'est changer l'autre, dans la même PR. « Bêta » = réglage visé pour l'ouverture de la bêta publique (janvier 2027).
+
+- **Pages** (`page.*`) : accueil, concept, déléguer, résoudre, services, premium, FAQ, contact, aperçu, CGU, CGV, page d'attente, Je patiente, configurateur. Éteinte (« off »), une page renvoie vers l'accueil, ou vers la page d'attente si l'accueil est éteint : règle Netlify 302 écrite au build (`apps/web/scripts/flags-pages.mjs`, qui lit la base de l'environnement) et renvoi immédiat dans le navigateur (`src/flags/runtime.ts`). Les liens vers une page inactive sont masqués. En production verrouillée (`FLEMME_MODE_BIENTOT=1`), la liste blanche de `mode-bientot.mjs` reste la seule règle. « Testeurs » laisse la page servie et masque ses liens aux autres.
+- **Sections de la page d'attente** (`attente.demo`, `attente.jeux`, `attente.inscription`, `attente.faq`) : attribut `data-flag` sur les sections de `public/bientot`, masquées au build (style ajouté) avec leurs liens.
+- **Mon espace** : `espace.trouver`, `espace.recherches`, `espace.messages`, `espace.accord`, `paiement.checkout`, `espace.dictee`, `espace.pieces`, `espace.signalement` s'ajoutent aux flags existants ; éteints, l'onglet ou le bouton disparaît, l'écran affiche « bientôt disponible ».
+- **Sans flag** : mentions légales, confidentialité (obligations légales), admin (protégé par le rôle), suppression du compte (RGPD).
+- **Retirés** : `modele.version` (modèle ouvert figé ; les blocs `data-modele="hybride"`, dont le catalogue de la page Services, restent dans le code mais masqués), `design.theme` (clair) et `navigation.style` (burger) avec les variantes nuit, papier, visible et compacte du configurateur /beta (dans l'historique git), `catalogue.services` (remplacé par `page.services`). Une ligne restée en base pour ces clés est ignorée.
+- **Bascule** : /admin › Fonctionnalités agit tout de suite dans le navigateur ; pour une page ou une section, **relancer un déploiement Netlify** afin que le renvoi serveur suive.
+
 ## Principe
 
 - **Registre** : `packages/shared/src/flags.ts`. Liste officielle des flags (clé `domaine.fonction`, libellé, type, valeur par défaut par environnement). Ajouter un flag = une ligne, dans une PR.
@@ -10,7 +21,7 @@ Proposition validée par Ben le 16/11/2026 (première version sur l'ancienne bra
 - **Testeurs** : « testeurs » = visible seulement avec l'accès bêta vérifié par le serveur (`beta-auth`).
 - Un flag masque ou montre de l'interface, il ne donne aucun droit. La base refuse en plus une nouvelle demande (`formulaires.deleguer`) ou une candidature (`formulaires.resoudre`) quand le flag est `off` dans l'environnement serveur (`flemme_v2.settings.flag_environment`, `prod` par défaut, réglable dans l'onglet). L'état `testeurs` n'est pas vérifié côté base.
 
-## Modèle affiché : `modele.version`
+## Modèle affiché : `modele.version` (retiré le 30/11/2026, historique)
 
 Flag « variante » ajouté le 17/11/2026 (décision de Ben : garder le modèle hybride en preprod derrière un flag).
 

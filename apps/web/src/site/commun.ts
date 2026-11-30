@@ -12,7 +12,8 @@ import { ouvrirCatalogue } from './filtre.ts';
 // Comportements communs à toutes les pages de la vitrine : menu burger, liens vers le catalogue filtré.
 // V0.6 : deux menus dans l’en-tête (« Menu » et « ? » Aide). Un seul reste ouvert à la fois.
 const menus = [...document.querySelectorAll<HTMLDetailsElement>('.burger')];
-const navVisible = () => document.documentElement.dataset.betaNav === 'visible';
+// Menu « liens visibles » retiré le 30/11/2026 (menu burger figé) : le menu se referme toujours au clic ailleurs.
+const navVisible = () => false;
 menus.forEach(burger => {
   burger.addEventListener('toggle', () => { if (!navVisible() && burger.open) menus.forEach(m => { if (m !== burger) m.open = false; }); });
   // Un clic ailleurs ou Échap referme le menu.
