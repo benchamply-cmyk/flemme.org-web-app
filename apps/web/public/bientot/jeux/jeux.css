@@ -1,0 +1,215 @@
+#jeux-app {
+  --jx-encre: #102d24;
+  --jx-menthe: #d7f5e4;
+  --jx-vert: #4dbc7c;
+  --jx-papier: #f4fbf7;
+  --jx-mono: 'IBM Plex Mono', monospace;
+  color: var(--jx-encre);
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  max-width: 62rem;
+  margin: clamp(1.25rem, 3vw, 2.5rem) auto 0;
+  text-align: left;
+}
+#jeux-app :focus-visible { outline: 3px solid #228556; outline-offset: 3px; }
+.jx-grille { display: grid; gap: .75rem; }
+.jx-carte {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .8rem;
+  min-height: 5.4rem;
+  padding: .8rem;
+  color: var(--jx-encre);
+  text-decoration: none;
+  border: 1px solid #cce5d6;
+  background: #fff;
+  box-shadow: 0 8px 18px -15px #102d24;
+}
+.jx-carte:first-child { background: var(--jx-encre); color: #fff; }
+.jx-carte:hover, .jx-carte:focus-visible { box-shadow: inset 0 0 0 2px var(--jx-vert); }
+.jx-carte strong { display: block; font-size: clamp(1.05rem, 3vw, 1.3rem); line-height: 1.2; }
+.jx-carte small { display: block; margin-top: .2rem; }
+.jx-icone {
+  display: grid;
+  place-items: center;
+  width: 2.8rem;
+  aspect-ratio: 1;
+  background: var(--jx-menthe);
+  color: var(--jx-encre);
+  font-size: 1.45rem;
+}
+.jx-ecran {
+  max-width: 42rem;
+  margin: auto;
+  padding: clamp(.85rem, 4vw, 2rem);
+  scroll-margin-top: calc(4.5rem + env(safe-area-inset-top));
+  background: #fff;
+  border: 1px solid #cce5d6;
+}
+.jx-ecran h3 { margin: .55rem 0; font-size: clamp(1.55rem, 6vw, 2.6rem); line-height: 1.04; }
+.jx-retour { display: inline-flex; min-height: 44px; align-items: center; color: inherit; }
+.jx-contenu > p { margin: .75rem 0; }
+.jx-actions, .jx-reglages { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; }
+.jx-reglages > label { display: grid; gap: .3rem; flex: 1 1 9rem; min-width: 0; }
+.jx-reglages select, #jeux-app button, #jeux-app [download] {
+  font: inherit;
+  min-height: 44px;
+  padding: .5rem .72rem;
+  border: 1px solid #317951;
+  border-radius: 0;
+}
+.jx-reglages select { width: 100%; color: var(--jx-encre); background: #fff; }
+#jeux-app button, #jeux-app [download] {
+  display: inline-flex;
+  align-items: center;
+  background: var(--jx-encre);
+  color: #fff;
+  text-decoration: none;
+  cursor: pointer;
+}
+#jeux-app button:not(:disabled):hover, #jeux-app [download]:hover { background: #245c40; }
+#jeux-app button:disabled { opacity: .65; cursor: default; }
+.jx-hud { display: flex; justify-content: space-between; gap: .35rem; max-width: 24rem; margin: .85rem auto .3rem; font: 600 .75rem var(--jx-mono); }
+.jx-arene {
+  display: block;
+  width: min(100%, 24rem, max(13rem, 46svh));
+  height: auto;
+  aspect-ratio: 360 / 492;
+  margin-inline: auto;
+  touch-action: none;
+  user-select: none;
+}
+.jx-certificat, .jx-panneau { margin-block: 1rem; padding: clamp(.9rem, 4vw, 1.7rem); background: var(--jx-papier); }
+.jx-certificat { border: double 4px var(--jx-vert); }
+.jx-certificat.jx-nuit { background: var(--jx-encre); color: #fff; }
+.jx-certificat small, .jx-certificat strong { display: block; font-family: var(--jx-mono); }
+.jx-certificat h4 { margin: .65rem 0; font-size: clamp(1.25rem, 4vw, 2rem); }
+.jx-certificat blockquote { margin: 1rem 0; font: clamp(1.45rem, 5vw, 2.3rem)/1.13 'Instrument Serif', Georgia, serif; }
+.jx-roue { position: relative; width: min(100%, 17rem); margin: 1.3rem auto; }
+.jx-roue::before {
+  content: '▼';
+  position: absolute;
+  z-index: 1;
+  top: -.8rem;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--jx-encre);
+}
+.jx-roue div {
+  position: relative;
+  aspect-ratio: 1;
+  border: 3px solid var(--jx-encre);
+  border-radius: 50%;
+  background: conic-gradient(from -30deg, #a9efc8 0 60deg, #f8dfaf 60deg 120deg, #a9efc8 120deg 180deg, #f8dfaf 180deg 240deg, #a9efc8 240deg 300deg, #f8dfaf 300deg);
+  transition: transform 1.2s cubic-bezier(.15,.7,.2,1);
+}
+.jx-roue span { position: absolute; inset: .6rem 45% 50%; text-align: center; transform-origin: 50% 100%; transform: rotate(var(--tour)); font: 700 1rem var(--jx-mono); }
+.jx-flemmi, .jx-machine { text-align: center; }
+.jx-flemmi span, .jx-machine span { display: block; font-size: clamp(4rem, 20vw, 7rem); line-height: 1.2; }
+.jx-machine.jx-active span { animation: jx-flotte 6s ease-in-out infinite alternate; }
+@keyframes jx-flotte { to { transform: translateY(-.55rem); } }
+@media (min-width: 43rem) { .jx-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) {
+  .jx-machine.jx-active span { animation: none; }
+  .jx-roue div { transition: none; }
+}
+
+.jx-console {
+  box-sizing: border-box;
+  width: min(100%, 34rem);
+  margin-inline: auto;
+  padding: clamp(.55rem, 3vw, 1.15rem);
+  border: 1px solid #aeb8af;
+  border-radius: 1.1rem 1.1rem 4.5rem 1.1rem;
+  background: linear-gradient(155deg, #f8f6ed, #e1e4d8 80%);
+  box-shadow: inset 0 2px 3px #fff, inset 0 -7px 0 #bec6b8, 0 20px 34px -19px #132f22a8;
+}
+.jx-cadre {
+  padding: clamp(.4rem, 2vw, .9rem);
+  border-radius: .65rem .65rem 2rem .65rem;
+  background: #303e39;
+  box-shadow: inset 0 2px 5px #17211d, 0 1px 0 #fff;
+  scroll-margin-top: calc(3.75rem + env(safe-area-inset-top));
+}
+.jx-cadre-haut {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  margin: .15rem 0 .55rem;
+  color: #e3eee6;
+  font: 600 .68rem var(--jx-mono);
+  letter-spacing: .13em;
+}
+.jx-cadre-haut::after {
+  content: '';
+  flex: 1;
+  height: 5px;
+  border-block: 1px solid #86a694;
+}
+.jx-voyant { width: .43rem; aspect-ratio: 1; border-radius: 50%; background: #9af4aa; box-shadow: 0 0 6px #9af4aa; }
+.jx-lcd {
+  min-height: 15rem;
+  padding: clamp(.4rem, 2vw, .85rem);
+  border-radius: .3rem .3rem 1.35rem .3rem;
+  background: repeating-linear-gradient(0deg, #193c2409 0 1px, transparent 1px 4px), #d9e8ba;
+  box-shadow: inset 0 2px 8px #2c592f77;
+}
+.jx-lcd .jx-grille { gap: .35rem; }
+.jx-lcd .jx-carte {
+  min-height: 3.2rem;
+  gap: .4rem;
+  padding: .35rem;
+  background: #f0f7df;
+  border-color: #9bb38b;
+  box-shadow: none;
+}
+.jx-lcd .jx-carte:first-child { background: #193d2d; }
+.jx-lcd .jx-carte:focus { outline: 2px solid #22704b; outline-offset: -2px; }
+.jx-lcd .jx-carte strong { font-size: clamp(.88rem, 2.8vw, 1.06rem); }
+.jx-lcd .jx-carte small { font-size: .73rem; line-height: 1.15; }
+.jx-lcd .jx-icone { width: 1.6rem; font-size: 1rem; }
+.jx-lcd .jx-ecran { padding: .2rem; background: transparent; border: 0; }
+.jx-lcd .jx-ecran h3 { font-family: var(--jx-mono); }
+.jx-lcd .jx-contenu { overflow-wrap: anywhere; }
+.jx-lcd .jx-arene { width: min(100%, 22rem, max(12rem, 39svh)); }
+.jx-commandes { display: flex; justify-content: space-between; align-items: center; gap: .35rem; padding: 1rem .25rem .4rem; }
+.jx-croix { display: grid; grid-template: repeat(3, 44px) / repeat(3, 44px); }
+.jx-croix::before { content: ''; grid-area: 2 / 2; background: #263632; }
+#jeux-app .jx-croix button {
+  justify-content: center;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: #263632;
+  box-shadow: inset 0 2px 2px #ffffff18;
+}
+.jx-croix [data-direction="ArrowUp"] { grid-area: 1 / 2; }
+.jx-croix [data-direction="ArrowLeft"] { grid-area: 2 / 1; }
+.jx-croix [data-direction="ArrowRight"] { grid-area: 2 / 3; }
+.jx-croix [data-direction="ArrowDown"] { grid-area: 3 / 2; }
+.jx-ab { display: flex; gap: .45rem; align-items: center; }
+#jeux-app .jx-ab button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 50%;
+  border-color: #523142;
+  background: #743d58;
+  box-shadow: 0 4px 0 #4e293d, inset 0 2px 2px #ffffff33;
+  font: 700 1rem var(--jx-mono);
+}
+.jx-ab button:first-child { margin-top: 1.1rem; }
+#jeux-app .jx-commandes button:active { filter: brightness(1.35); }
+.jx-haut-parleur {
+  width: 3.3rem;
+  height: .65rem;
+  margin: .2rem 1.3rem .65rem auto;
+  background: repeating-linear-gradient(90deg, #64746a 0 3px, transparent 3px 8px);
+  transform: skewY(-12deg);
+  opacity: .8;
+}
+@media (min-width: 43rem) {
+  .jx-lcd .jx-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
