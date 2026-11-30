@@ -37,7 +37,13 @@
 <!-- Réglages communs figés (26/11/2026) : partagés avec je-patiente.html -->
 <link rel="stylesheet" href="reglages-communs.css">
 
-<style>.vc-nav-faq { font-weight: 700; min-width: 38px; justify-content: center; }</style>
+<style>.vc-nav-faq { font-weight: 700; min-width: 38px; justify-content: center; }
+/* Onglets de la démo (commentaire du 29/11/2026) : mêmes couleurs que le bouton « Essayer la démo ». */
+html.rg .vc-onglets .lp-bouton.vc-onglet-btn { background: var(--rg-b2, #4dbc7c) !important; color: var(--rg-b2t, #fff) !important; border: 1.5px solid var(--rg-b2b, #4dbc7c) !important; }
+html.rg .vc-onglets .lp-bouton.vc-onglet-btn[aria-selected="true"] { box-shadow: 0 12px 26px -10px #22533780 !important; }
+html.rg .vc-onglets .lp-bouton.vc-onglet-btn[aria-selected="false"] { box-shadow: none !important; }
+/* Bouton VALIDER de la démo (commentaire du 29/11/2026) : mêmes couleurs que « Essayer la démo » (fond vert, texte blanc, bordure verte). */
+html.rg body #btnPublier.lp-bouton { background: var(--rg-b2, #4dbc7c) !important; color: var(--rg-b2t, #fff) !important; border: 1.5px solid var(--rg-b2b, #4dbc7c) !important; box-shadow: none !important; }</style>
 </head>
 <body class="lp lp-accueil">
 <!-- Décor dynamique (commentaire du 26/11/2026) : le grain de points apparaît au défilement, de gauche à droite et de haut en bas. -->
@@ -76,20 +82,23 @@
   <a class="vc-nav-cta" href="je-patiente.html#inscription">INSCRIPTION</a>
   <div class="vc-nav-liens vc-nav-liens-fin"><a class="vc-nav-faq" href="#faq" aria-label="Questions fréquentes" title="Questions fréquentes">?</a></div>
   <button type="button" class="vc-menu-btn" id="vcMenuBtn" aria-expanded="false" aria-controls="vcMenu" aria-label="Menu"><span class="vc-carres" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
-  <div class="vc-menu-liste" id="vcMenu" hidden><a href="#essai">DEMO</a><a href="#faq">Questions fréquentes</a><a class="vc-menu-cta" href="je-patiente.html#inscription">INSCRIPTION</a></div>
+  <!-- Menu mobile aligné sur le menu ordinateur (commentaire du 29/11/2026) : DEMO, INSCRIPTION, QUESTIONS. -->
+  <div class="vc-menu-liste" id="vcMenu" hidden><a href="#essai">DEMO</a><a class="vc-menu-cta" href="je-patiente.html#inscription">INSCRIPTION</a><a href="#faq" aria-label="Questions fréquentes">QUESTIONS</a></div>
   <span class="vc-progres-page" aria-hidden="true"><i id="progresPage"></i></span>
 </nav>
 
 <!-- 1. Hero : fond chromé menthe et logo en relief de l’accueil preprod ; titre tournant ; jauge du chantier (suggestion). -->
 <header class="lp-hero fond-flemme flemme-chrome-home" data-fond="lumiere" id="haut">
   <div class="lp-hero-contenu">
-    <h1 class="lp-hero-titre" id="titreHero" aria-label="La flemme ? Des tâches, des missions : des solutions, flemme.org">
-      <span class="lp-rotation g1-rotation" aria-hidden="true"><span class="actif">La flemme&#8239;?</span><span>Des tâches</span><span>Des missions</span></span>
-      <em aria-hidden="true">des solutions, flemme.org</em>
+    <!-- Titre (commentaires du 29/11/2026) : « Des tâches / Des missions » en machine à écrire, puis « Des solutions. » fixe en vert. -->
+    <h1 class="lp-hero-titre" id="titreHero" aria-label="Des tâches, des missions : des solutions.">
+      <span class="lp-rotation g1-rotation" aria-hidden="true"><span class="actif">Des tâches</span><span>Des missions</span></span>
+      <em aria-hidden="true">Des solutions.</em>
     </h1>
     <div class="lp-hero-bas">
       <div>
-        <p class="lp-hero-accroche">Une tâche que vous repoussez&#8239;? Publiez votre annonce. Une mission à réaliser&#8239;? Postulez aux annonces. <span class="lp-souligne">Fixez le prix ensemble et signez un contrat.</span></p>
+        <!-- Accroche en 3 lignes, sans soulignage (commentaire du 29/11/2026). -->
+        <p class="lp-hero-accroche"><span style="display:block">Une tâche que vous repoussez&#8239;? Publiez votre annonce.</span><span style="display:block">Une mission à réaliser&#8239;? Postulez aux annonces.</span><span style="display:block">Fixez le prix ensemble et signez un contrat.</span></p>
         <div class="lp-hero-actions">
           <!-- « Suivre l’avancement » retiré le 29/11/2026 (demande de Ben). -->
           <a class="lp-bouton contour" href="#essai">Essayer la démo<span class="lp-fleche" aria-hidden="true"><svg viewBox="0 0 20 12" width="18" height="11"><path d="M1 6h17M13 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
@@ -217,7 +226,7 @@
                 </div>
                 <p class="vc-aide">Un repère, pas un engagement : les Brigadiers vous font une proposition et vous fixez le prix avec celui ou celle que vous choisissez.</p>
                 <div class="vc-actions">
-              <button type="submit" class="lp-bouton noir" id="btnPublier">Publier (démo)<span class="lp-fleche" aria-hidden="true"><svg viewBox="0 0 20 12" width="18" height="11"><path d="M1 6h17M13 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+              <button type="submit" class="lp-bouton noir" id="btnPublier">VALIDER<span class="lp-fleche" aria-hidden="true"><svg viewBox="0 0 20 12" width="18" height="11"><path d="M1 6h17M13 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
               <button type="button" class="lp-bouton contour" id="btnRecommencer" hidden>Recommencer</button>
               <button type="button" class="lp-bouton contour" id="btnExporter" hidden>Télécharger mon annonce</button>
             </div>
@@ -451,9 +460,10 @@
 </main>
 
 <footer class="vc-pied">
-  <div class="vc-pied-in">
-    <nav aria-label="Informations"><a href="mentions-legales.html">Mentions légales</a><a href="confidentialite.html">Confidentialité</a></nav>
-    <span>© FLEMME 2026</span>
+  <!-- Pied de page centré (commentaire du 29/11/2026), avec la mention de mise en relation. -->
+  <div class="vc-pied-in" style="flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px">
+    <nav aria-label="Informations" style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px"><a href="mentions-legales.html" style="margin-right:0">Mentions légales</a><a href="confidentialite.html" style="margin-right:0">Confidentialité</a></nav>
+    <span>© FLEMME.ORG · Service de mise en relation entre membres. Flemme ne réalise pas les tâches.</span>
   </div>
 </footer>
 
