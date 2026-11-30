@@ -91,7 +91,7 @@ Avant de supprimer une branche, un tag ou un dépôt, Claude vérifie que le der
 
 ## Feature flags
 
-Une fonctionnalité non terminée peut être fusionnée dans `preprod` derrière un flag (états `off`, `testeurs`, `tous`). Le flag `modele.version` choisit entre le modèle `hybride` (preprod actuelle) et le modèle `ouvert` (v2). Deux semaines après le passage à « tous », une PR retire le flag et l'ancien code ; le tag `archive/…` garde l'ancien code. Voir `docs/feature-flags.md`.
+Une fonctionnalité non terminée peut être fusionnée dans `preprod` derrière un flag (états `off`, `testeurs`, `tous`). Pages, sections de la page d’attente et fonctions de Mon espace ont chacune leur flag depuis la v2.5.0 ; la référence est le Google Sheet « FLEMME — Référence feature flags » du Drive (30/11/2026). Deux semaines après le passage à « tous », une PR retire le flag et l'ancien code ; le tag `archive/…` garde l'ancien code. Voir `docs/feature-flags.md`.
 
 ## Réglages GitHub (Ben)
 

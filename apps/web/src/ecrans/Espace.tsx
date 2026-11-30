@@ -66,13 +66,15 @@ const Ico = ({ d }: { d: ReactNode }) => <svg width="22" height="22" viewBox="0 
 /** Barre d’onglets fixe en bas de l’écran (en haut sur ordinateur). */
 export function Onglets({ place, go, nonLus }: { place: Place; go: Ctx['go']; nonLus: number }) {
   const { screen, tab } = place;
+  // Flags v2.5.0 (30/11/2026) : onglets Trouver et Messages masquables depuis /admin.
+  const trouver = useFlag('espace.trouver').actif, messages = useFlag('espace.messages').actif;
   const onglets: { label: string; ico: ReactNode; actif: boolean; aller: () => void; badge?: number }[] = [
     { label: 'Accueil', ico: I.accueil, actif: screen === 'home', aller: () => go('home', { taskId: '', offerId: '' }) },
     { label: 'Demandes', ico: I.demandes, actif: screen === 'list' && tab === 'mine' || ['detail', 'edit', 'contract', 'report', 'review', 'new'].includes(screen), aller: () => go('list', { tab: 'mine' }) },
     { label: 'Trouver', ico: I.trouver, actif: screen === 'list' && tab === 'find', aller: () => go('list', { tab: 'find' }) },
     { label: 'Messages', ico: I.messages, actif: screen === 'offer' || screen === 'list' && tab === 'messages', aller: () => go('list', { tab: 'messages' }), badge: nonLus },
     { label: 'Profil', ico: I.profil, actif: screen === 'account' || screen === 'profile' || screen === 'help', aller: () => go('account') },
-  ];
+  ].filter(o => (o.label !== 'Trouver' || trouver) && (o.label !== 'Messages' || messages));
   return <nav className="onglets" aria-label="Mon espace">{onglets.map(o =>
     <button type="button" key={o.label} className="onglet" aria-current={o.actif ? 'page' : undefined} onClick={o.aller}>
       <span className="onglet-ico"><Ico d={o.ico}/>{!!o.badge && <span className="onglet-badge">{o.badge}<span className="sr"> non lu(s)</span></span>}</span>{o.label}</button>)}</nav>;
@@ -114,7 +116,8 @@ export function AccueilEspace({ state: { gateway, tasks, actorId, found, searche
   const { own, helping, available } = partition(tasks, actorId);
   const aFaire = [...own, ...helping].map(t => ({ t, a: prochaineAction(t, actorId, { confiance }) })).filter(x => x.a);
   const enCours = [...own, ...helping].filter(t => t.status !== 'completed' && !aFaire.some(x => x.t.id === t.id));
-  const nouvelles = useNouvellesAlertes([...available, ...(found?.tasks || [])], actorId, searches);
+  const recherches = useFlag('espace.recherches').actif;
+  const nouvelles = useNouvellesAlertes([...available, ...(found?.tasks || [])], actorId, recherches ? searches : []);
   const prenom = (gateway?.actor.name || '').split(' ')[0];
   return <div className="espace-accueil">
     <header className="espace-entete"><div><p className="note">{new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</p><h1 className="espace-titre">Bonjour {prenom}</h1></div></header>
@@ -240,6 +243,7 @@ export function TrouverPreBeta() {
 /** Bandeau « Créer l’alerte » pour les filtres en cours, et liste des alertes. */
 export function Alertes({ f, run }: { f: SearchFilter; run: (next: SearchFilter) => void }) {
   const { searches: alertes, busy } = session.getState();
+  if (!useFlag('espace.recherches').actif) return null;
   const existe = alertes.some(a => memeFiltre(a.filter, f)), vide = !Object.entries(f).some(([k, v]) => v && k !== 'sort'), plein = alertes.length >= 5;
   const creer = () => session.saveSearch({ filter: { ...f, sort: undefined }, label: libelleFiltre(f) });
   return <>
@@ -261,7 +265,7 @@ function useNouvellesAlertes(tasks: Task[], actorId: string, alertes: SavedSearc
 // ——— Profil et réglages ———
 /** Onglet Profil : en-tête, taux de remplissage, chiffres et réglages ; la suite du compte (paiements, abonnement, démo) dessous. */
 export function Reglages({ state: { gateway, actorId, profile, tasks, searches }, go, children }: Ctx & { children: ReactNode }) {
-  const premium = useFlag('espace.premium');
+  const premium = useFlag('espace.premium'), recherches = useFlag('espace.recherches').actif;
   useEffect(() => { if (actorId && profile?.id !== actorId) void session.openProfile(actorId); }, [actorId]);
   if (!gateway) return null;
   const p = profile?.id === actorId ? profile : null, r = p && remplissageProfil(p);
@@ -280,7 +284,7 @@ export function Reglages({ state: { gateway, actorId, profile, tasks, searches }
       <div><span className="chiffre">{p?.rating != null ? String(p.rating).replace('.', ',') : '–'}</span><span className="note">note · {p?.reviews.length ?? 0} avis</span></div></section>
     <ul className="reglages">
       {ligne('Mon profil public', 'Nom, présentation, avis', () => go('profile', { userId: undefined }))}
-      {ligne('Mes alertes de demandes', String(searches.length || 'Aucune'), () => go('list', { tab: 'find' }))}
+      {recherches && ligne('Mes alertes de demandes', String(searches.length || 'Aucune'), () => go('list', { tab: 'find' }))}
       {premium.actif && <li><a className="reglage" href="premium"><span>Flemme Premium</span><span className="note">Découvrir ›</span></a></li>}
       {ligne('Aide et contact', '', () => go('help'))}
     </ul>

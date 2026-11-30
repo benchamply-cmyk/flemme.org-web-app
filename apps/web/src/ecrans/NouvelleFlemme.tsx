@@ -14,7 +14,7 @@ import { useFlag } from '../flags/useFlag.tsx';
 export function NouvelleFlemme({ state: { busy }, place, task, draft, field, choice, mutate, validated, keepDraft, fill }: Ctx) {
   const editing = place.screen === 'edit' && !!task;
   // Pré-bêta (flag espace.pre_beta) : la demande est gardée en brouillon sur le compte, publiée à la bêta.
-  const preBeta = useFlag('espace.pre_beta').actif && !editing;
+  const preBeta = useFlag('espace.pre_beta').actif && !editing, dictee = useFlag('espace.dictee').actif;
   // Demande commencée sans compte sur la page Déléguer de la vitrine : reprise une fois, à l’ouverture du formulaire
   // (après connexion ou création du compte). La formule de l’adresse (?formule=) est remise si la connexion l’a effacée.
   useEffect(() => {
@@ -42,7 +42,7 @@ export function NouvelleFlemme({ state: { busy }, place, task, draft, field, cho
     <p className="muted">{f ? f.intro : 'Pas besoin d’un brief parfait. Commencez avec vos mots.'}</p>
     {f && <ol className="note">{f.etapes.map(e => <li key={e}>{e}</li>)}</ol>}
     {field('Décrivez ce dont vous avez besoin', 'details', { multiline: true, hint: f ? f.aide : 'Exemple : « J’aimerais mettre mon CV à jour avant vendredi. » Le résultat attendu, ce qui vous bloque…' })}
-    <Dictee disabled={busy} current={draft.details || ''} onText={details => fill({ details })}/>
+    {dictee && <Dictee disabled={busy} current={draft.details || ''} onText={details => fill({ details })}/>}
     {field('Un titre court pour votre demande', 'title', { hint: 'Ex. Mettre mon CV à jour' })}
     {!draft.title && suggestion.length > 3 && <button type="button" className="btn small secondary" disabled={busy} onClick={() => fill({ title: suggestion[0].toUpperCase() + suggestion.slice(1) })}>Utiliser « {suggestion} » comme titre</button>}
     {choice('Catégorie', 'category', CATEGORIES, 'Choisir une catégorie')}

@@ -148,7 +148,7 @@ html.rg body.lp header#haut .vc-jeux-grille{margin-top:0!important}
 </header>
 
 <main>
-<section class="lp-section sa-inscription" id="inscription" aria-labelledby="saTitre">
+<section class="lp-section sa-inscription" id="inscription" data-flag="attente.inscription" aria-labelledby="saTitre">
   <p class="lp-etiquette">Membres fondateurs</p>
   <h2 class="lp-titre titre-p" id="saTitre">Devenez membre <em>fondateur.</em></h2>
   <p class="lp-intro">Prévenu en priorité de l’ouverture, des avantages réservés aux fondateurs et les coulisses du lancement. Le message est déjà écrit&#8239;: il ne reste qu’à l’envoyer.</p>
@@ -171,7 +171,7 @@ html.rg body.lp header#haut .vc-jeux-grille{margin-top:0!important}
   </form>
 </section>
 
-<section class="lp-section sa-jeux" id="jeux" aria-labelledby="saJeux">
+<section class="lp-section sa-jeux" id="jeux" data-flag="attente.jeux" aria-labelledby="saJeux">
   <p class="lp-etiquette">Je patiente</p>
   <h2 class="lp-titre titre-p" id="saJeux">En attendant la bêta, <em>six façons de mesurer votre flemme.</em></h2>
   <div class="g1-trait" aria-hidden="true"></div>
@@ -186,7 +186,7 @@ html.rg body.lp header#haut .vc-jeux-grille{margin-top:0!important}
 </section>
 
   <!-- Test express et défi du canapé (déplacés de l’accueil), avec le cadran commun. -->
-  <section class="lp-section" id="test"><span id="canape" class="vc-ancre"></span>
+  <section class="lp-section" id="test" data-flag="attente.jeux"><span id="canape" class="vc-ancre"></span>
     <p class="lp-etiquette">Immobilité</p>
     <h2 class="lp-titre titre-p">Le défi <em>du canapé.</em></h2>
     <p class="lp-intro">Le gagnant est celui qui en fait le moins. Démarre, puis ne bouge plus.</p>
@@ -236,7 +236,7 @@ html.rg body.lp header#haut .vc-jeux-grille{margin-top:0!important}
 
 
   <!-- La grande marche : course façon « dinosaure hors ligne », avec des questions de flemme qui ralentissent ou accélèrent. -->
-  <section class="lp-section lp-teinte" id="marche">
+  <section class="lp-section lp-teinte" id="marche" data-flag="attente.jeux">
     <p class="lp-etiquette">Course · sans fin</p>
     <h2 class="lp-titre titre-p">La grande <em>marche.</em></h2>
     <p class="lp-intro">Votre avatar part plein d’entrain, puis la flemme le rattrape. À chaque panneau, une question&#8239;: la réponse motivée l’accélère, la réponse tentante le ralentit. Quand il s’allonge, c’est fini. Saut&#8239;: espace, flèche du haut ou toucher l’écran, pour enjamber les chaussettes qui traînent.</p>
@@ -255,7 +255,7 @@ html.rg body.lp header#haut .vc-jeux-grille{margin-top:0!important}
   </section>
 
   <!-- Attrapez les corvées : les corvées tombent, on clique pour les déléguer. -->
-  <section class="lp-section" id="corvees">
+  <section class="lp-section" id="corvees" data-flag="attente.jeux">
     <p class="lp-etiquette">Réflexes · 30 secondes</p>
     <h2 class="lp-titre titre-p">Attrapez <em>les corvées.</em></h2>
     <p class="lp-intro">Elles tombent du ciel. Cliquez dessus pour les déléguer avant qu’elles s’empilent sur votre canapé.</p>
@@ -274,7 +274,7 @@ html.rg body.lp header#haut .vc-jeux-grille{margin-top:0!important}
   </section>
 
   <!-- Générateur d’excuses. -->
-  <section class="lp-section lp-teinte" id="excuses">
+  <section class="lp-section lp-teinte" id="excuses" data-flag="attente.jeux">
     <p class="lp-etiquette">Générateur</p>
     <h2 class="lp-titre titre-p">L’excuse <em>parfaite.</em></h2>
     <p class="lp-intro">Pour ne pas faire ce que vous deviez faire, avec un minimum d’élégance.</p>
@@ -290,7 +290,7 @@ html.rg body.lp header#haut .vc-jeux-grille{margin-top:0!important}
   </section>
 
   <!-- Classiques revisités : serpent et démineur. -->
-  <section class="lp-section" id="serpent">
+  <section class="lp-section" id="serpent" data-flag="attente.jeux">
     <p class="lp-etiquette">Classiques revisités</p>
     <h2 class="lp-titre titre-p">Le serpent <em>paresseux.</em></h2>
     <p class="lp-intro">Il avance lentement, très lentement, et grandit à chaque corvée déléguée. Flèches, ZQSD, boutons ou glissement du doigt.</p>
@@ -309,7 +309,7 @@ html.rg body.lp header#haut .vc-jeux-grille{margin-top:0!important}
     </div>
   </section>
 
-  <section class="lp-section lp-teinte" id="demineur">
+  <section class="lp-section lp-teinte" id="demineur" data-flag="attente.jeux">
     <p class="lp-etiquette">Classiques revisités</p>
     <h2 class="lp-titre titre-p">Le démineur <em>de corvées.</em></h2>
     <p class="lp-intro">Dix corvées se cachent dans la grille. Découvrez toutes les cases tranquilles sans tomber dessus. Les chiffres disent combien de corvées touchent la case. Clic droit, appui long ou mode « Plus tard » pour marquer une corvée.</p>
@@ -327,7 +327,7 @@ html.rg body.lp header#haut .vc-jeux-grille{margin-top:0!important}
   </section>
 
 
-  <section class="lp-fin fond-flemme" data-fond="clair">
+  <section class="lp-fin fond-flemme" data-fond="clair" data-flag="attente.jeux">
     <div class="ff-decor" aria-hidden="true"></div>
     <div class="lp-collines" aria-hidden="true"><i></i><i></i><i></i></div>
     <p class="lp-etiquette">Fin de la récré</p>
