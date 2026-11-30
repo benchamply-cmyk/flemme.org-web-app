@@ -6,7 +6,7 @@ Chaque PR ajoute une ligne sous « À venir ». Au gel de preprod, « À venir �
 
 ## À venir
 
-- Les Jeux de la Flemme (30 nov. 2026, demande de Ben) : portail mobile dans Je patiente, jeu de découpe Flemme Ninja, certificats du Bureau des Excuses, Olympiades, Roue, Flemmi et Machine à ne rien faire. Aucune migration.
+- Les Jeux de la Flemme (30 nov. 2026, demande de Ben) : portail mobile et six jeux dans l’écran d’une console portable dans Je patiente, jeu de découpe Flemme Ninja, certificats du Bureau des Excuses, Olympiades, Roue, Flemmi et Machine à ne rien faire. Aucune migration.
 
 - Version finale v2.4.0 (30 nov. 2026, demande de Ben) : section v2.4.0 datée et liée à la promotion #126, candidate `v2.3.0-rc.2` laissée telle quelle avec ses écarts, sections v2.0.0 à v2.3.0 marquées incluses dans la v2.4.0, registre des versions de `docs/organisation-git.md` à jour. Aucune migration.
 
