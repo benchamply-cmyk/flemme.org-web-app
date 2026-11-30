@@ -57,7 +57,8 @@ test('lecture : appel public sans session, repli null si erreur', async () => {
 test('référence du 30/11/2026 (Drive) : défauts bêta, preprod et prod', () => {
   for (const k of ['modele.version', 'design.theme', 'navigation.style', 'catalogue.services']) assert.ok(!(k in FLAGS), k + ' retiré');
   // Bêta : tout allumé ; preprod : tout allumé.
-  for (const env of ['beta', 'preprod', 'local'] as const) for (const k of CLES) assert.equal(resoudreFlags(env, null, false)[k].etat, 'tous', `${env} ${k}`);
+  for (const env of ['beta', 'preprod', 'local'] as const) for (const k of CLES)
+    assert.equal(resoudreFlags(env, null, false)[k].etat, env === 'preprod' && k === 'espace.pre_beta' ? 'off' : 'tous', `${env} ${k}`);
   const prod = resoudreFlags('prod', null, false);
   const allumesProd = ['page.attente', 'page.je_patiente', 'page.configurateur', 'attente.demo', 'attente.jeux', 'attente.inscription', 'attente.faq',
     'espace.refonte', 'espace.pre_beta', 'formulaires.deleguer', 'formulaires.resoudre'];
@@ -77,8 +78,9 @@ test('pages : adresse → flag, et repli vers l’accueil ou la page d’attente
   assert.equal(repliPage(resoudreFlags('prod', [{ key: 'page.attente', state: 'off', value: null }], false)), null);
 });
 
-test('mode pré-bêta : allumé partout (30/11/2026), éteint depuis la base pour ouvrir la bêta', () => {
-  for (const env of ['beta', 'preprod', 'prod'] as const) assert.equal(resoudreFlags(env, null, false)['espace.pre_beta'].actif, true, env);
+test('mode pré-bêta : allumé en bêta et en prod, éteint en preprod (01/12/2026), éteint depuis la base pour ouvrir la bêta', () => {
+  assert.equal(resoudreFlags('preprod', null, false)['espace.pre_beta'].actif, false);
+  for (const env of ['beta', 'prod'] as const) assert.equal(resoudreFlags(env, null, false)['espace.pre_beta'].actif, true, env);
   assert.equal(resoudreFlags('prod', [{ key: 'espace.pre_beta', state: 'off', value: null }], false)['espace.pre_beta'].actif, false, 'ouverture de la bêta depuis /admin');
   assert.equal(resoudreFlags('prod', null, false)['compte.creation'].actif, false);
   assert.equal(resoudreFlags('preprod', null, false)['compte.creation'].actif, true);

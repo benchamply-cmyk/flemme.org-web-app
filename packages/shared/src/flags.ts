@@ -71,8 +71,9 @@ export const FLAGS = {
   'espace.refonte': { domaine: 'Mon espace', libelle: 'Nouveau Mon espace', type: 'lancement', defaut: env('tous', 'tous', 'tous'), creeLe: '2026-11-18',
     description: 'Allumé : nouveau Mon espace (onglets, À faire, frise, offres comparées, messagerie, alertes). Éteint : ancien Mon espace.' },
   // Pré-bêta (27/11/2026) : rien n’est public. Revérifié en base par flemme_v2.flag_guard (migration 20261127120000) quand la ligne de
-  // l’environnement serveur vaut « tous ». Allumé aussi en preprod et en bêta (choix de Ben du 30/11/2026) : à éteindre pour ouvrir la bêta.
-  'espace.pre_beta': { domaine: 'Mon espace', libelle: 'Mode pré-bêta', type: 'lancement', defaut: env('tous', 'tous', 'tous'), creeLe: '2026-11-27', retraitPrevu: '2027-01-31',
+  // l’environnement serveur vaut « tous ». Allumé en bêta et en prod (choix de Ben du 30/11/2026) : à éteindre pour ouvrir la bêta.
+  // Éteint en preprod (choix de Ben du 01/12/2026) pour tester publier → proposer → signer de bout en bout.
+  'espace.pre_beta': { domaine: 'Mon espace', libelle: 'Mode pré-bêta', type: 'lancement', defaut: env('tous', 'off', 'tous'), creeLe: '2026-11-27', retraitPrevu: '2027-01-31',
     description: 'Allumé : demandes enregistrées pour la bêta sans être publiées, liste des demandes fermée, propositions et accords refusés par la base. Éteint : parcours complet.' },
   'espace.trouver': v250('Mon espace', 'Onglet Trouver', 'Éteint : l’onglet Trouver (liste des demandes, filtres et alertes) disparaît.', env('tous', 'tous', 'off')),
   'espace.recherches': v250('Mon espace', 'Recherches enregistrées', 'Éteint : plus d’alertes de demandes (création, liste, signal sur l’accueil).', env('tous', 'tous', 'off')),
