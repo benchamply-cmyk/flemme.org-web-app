@@ -53,7 +53,7 @@ export const config = {
   path: [
     '/', '/index.html', '/concept', '/concept.html', '/deleguer', '/deleguer.html', '/resoudre', '/resoudre.html',
     '/services', '/services.html', '/premium', '/premium.html', '/faq', '/faq.html', '/contact', '/contact.html',
-    '/apercu', '/apercu.html', '/cgu', '/cgu.html', '/cgv', '/cgv.html', '/beta', '/beta.html',
+    '/apercu', '/apercu.html', '/cgu', '/cgu.html', '/cgv', '/cgv.html', '/beta', '/beta.html', '/labo',
     '/bientot', '/bientot/', '/bientot/index.html', '/bientot/je-patiente', '/bientot/je-patiente.html',
     '/je-patiente', '/je-patiente.html',
   ],

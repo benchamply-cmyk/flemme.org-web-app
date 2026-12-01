@@ -289,23 +289,25 @@
   to = "/"
   status = 302
 
-# One project, two branches. Test aliases never select a Git ref themselves.
+# Configurateur des testeurs : à /labo depuis le 01/12/2026 (décision de Ben : en prod, /beta mène au site bêta,
+# voir scripts/mode-bientot.mjs). Hors prod, l’ancienne adresse /beta y renvoie.
 [[redirects]]
-  from = "/beta/testprod"
-  to = "https://flemme.org/beta"
-  status = 302
-  force = true
-
-[[redirects]]
-  from = "/beta/testpreprod"
-  to = "https://preprod--flemmeorg.netlify.app/beta"
-  status = 302
-  force = true
+  from = "/labo"
+  to = "/beta.html"
+  status = 200
 
 [[redirects]]
   from = "/beta"
-  to = "/beta.html"
-  status = 200
+  to = "/labo"
+  status = 301
+  force = true
+
+[[headers]]
+  for = "/labo"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
+    Referrer-Policy = "no-referrer"
 
 [[headers]]
   for = "/beta*"
