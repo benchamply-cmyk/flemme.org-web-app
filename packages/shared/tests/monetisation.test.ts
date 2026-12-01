@@ -31,7 +31,7 @@ test('v2 : rien n’est dû au choix de la proposition, les frais deviennent dus
   assert.equal(deux.contract!.status, 'signed');
   assert.equal(deux.contract!.feeDueAt, at);
   assert.equal(etapeArgent(deux), 'frais_dus');
-  assert.ok(deux.history.some(h => /Frais de plateforme dus : 4,00/.test(h.text.replace(/ | /g, ' '))));
+  assert.ok(deux.history.some(h => /Frais de plateforme dus : 5,50/.test(h.text.replace(/ | /g, ' '))));
 });
 
 test('v2 : le prix convenu change dans l’accord, avec le taux figé, et crée une nouvelle version', () => {
@@ -39,7 +39,7 @@ test('v2 : le prix convenu change dans l’accord, avec le taux figé, et crée 
   assert.equal(v1.contract!.version, 1);
   const v2 = run(v1, brigadier, 'agreement_save', { ...terms, amount: 5000 });
   assert.equal(v2.contract!.version, 2);
-  assert.deepEqual([v2.agreement!.amount, v2.agreement!.commission, v2.agreement!.total, v2.agreement!.payout], [5000, 500, 5500, 5000]);
+  assert.deepEqual([v2.agreement!.amount, v2.agreement!.commission, v2.agreement!.total, v2.agreement!.payout], [5000, 650, 5650, 5000]);
   assert.equal(v2.offers.find(o => o.id === 'o')!.amount, 5000);
   assert.deepEqual(contractInput({ ...terms, amount: '50' }), { template: '0.2', ...terms, amount: 5000 });
   assert.deepEqual(contractInput(terms), { template: '0.2', ...terms });
@@ -55,7 +55,7 @@ test('v2 : paiement via Flemme obligatoire, après signature et avant la fin ; p
   assert.throws(() => run(s, owner, 'complete'), /payée via Flemme/);
   assert.throws(() => run(s, brigadier, 'pay'), /indisponible/);
   const paye = run(s, owner, 'pay');
-  assert.deepEqual([paye.payment!.method, paye.payment!.status, paye.payment!.total, paye.payment!.commission, paye.payment!.payout], ['simulation', 'paid', 4400, 400, 4000]);
+  assert.deepEqual([paye.payment!.method, paye.payment!.status, paye.payment!.total, paye.payment!.commission, paye.payment!.payout], ['simulation', 'paid', 4550, 550, 4000]);
   assert.throws(() => run(paye, owner, 'pay'), /déjà payée/);
   assert.match(paymentStatus(paye, money), /Payé via Flemme \(simulation\)/);
   const fin = run(paye, owner, 'complete');

@@ -7,8 +7,8 @@
 // - Bêta de janvier 2027 sans argent réel : paiement en « crédits fondateurs » (1 crédit = 1 € fictif), jamais convertibles
 //   en euros ; au lancement, ils deviennent des réductions sur les frais Flemme.
 //
-// Ce module ne change pas encore le calcul du serveur (flemme_v2.settings.commission_bps, 10 % fixe) : la bascule du serveur
-// sur ce barème demande une migration, prévue dans une PR à part. Montants en centimes.
+// Le serveur applique le même calcul (flemme_v2.frais_bareme, migration 20261201120000, testée dans supabase/tests/bareme.test.mjs)
+// et domain.ts l'utilise par défaut (FRAIS). Montants en centimes.
 
 export type Tranche = { jusqua: number | null; tauxBps: number };
 /** Tranches en centimes (bornes hautes) et taux en points de base (1500 = 15 %). */

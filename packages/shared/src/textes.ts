@@ -1,5 +1,5 @@
 import type { Agreement, Offer, Task } from './domain.ts';
-import { COMMISSION, rateLabel } from './domain.ts';
+import { FRAIS, rateLabel } from './domain.ts';
 import { fraisDeposant, fraisIntervenant, statutPaiementLabel } from './monetisation.ts';
 import { budgetText } from './parcours.ts';
 
@@ -40,11 +40,11 @@ export const notices = {
 };
 export const footer = (remote: boolean, online = false) => remote ? (online ? 'Paiement en ligne sécurisé par Stripe' : 'Test accompagné · paiements directs') : 'Démo locale · données fictives · aucun paiement';
 
-// Frais de plateforme (v2.0.0, anciennement « commission ») : textes calculés à partir de COMMISSION (domain.ts), jamais « 10 % » en dur.
-export const commissionNote = () => COMMISSION.model === 'ajout'
-  ? fraisDeposant(COMMISSION) : `FLEMME garde ${rateLabel()} du prix payé.`;
-export const brigadierPitch = () => COMMISSION.model === 'ajout'
-  ? fraisIntervenant(COMMISSION) : `Proposez votre prix. FLEMME garde ${rateLabel()}, le reste est pour vous.`;
+// Frais de plateforme (v2.0.0, anciennement « commission ») : textes calculés à partir de FRAIS (domain.ts, barème dégressif), jamais « 10 % » en dur.
+export const commissionNote = () => FRAIS.model === 'ajout'
+  ? fraisDeposant(FRAIS) : `FLEMME garde ${rateLabel()} du prix payé.`;
+export const brigadierPitch = () => FRAIS.model === 'ajout'
+  ? fraisIntervenant(FRAIS) : `Proposez votre prix. FLEMME garde ${rateLabel()}, le reste est pour vous.`;
 /** Note sous l’accord : paiement via Flemme (v2.0.0, simulé), paiement en ligne (Stripe Connect) ou paiement direct déclaratif. */
 export function paymentNote(a: Agreement, online: boolean, money: (n: number) => string, viaFlemme = false, simulation = true) {
   if (viaFlemme) return `Paiement via Flemme, obligatoire, une fois l’accord signé par les deux : ${money(a.total)} au total, dont ${money(a.commission)} de frais de plateforme. ${money(a.payout ?? a.amount)} reviennent à ${a.brigadier.name}` + (simulation
