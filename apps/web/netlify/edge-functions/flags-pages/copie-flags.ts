@@ -94,6 +94,10 @@ export const FLAGS = {
   'espace.dictee': v250('Mon espace', 'Dictée vocale', 'Éteint : plus de bouton de dictée dans le formulaire de demande.', env('tous', 'tous', 'off')),
   'espace.pieces': v250('Mon espace', 'Pièces jointes', 'Éteint : plus de pièces jointes sur les demandes.', env('tous', 'tous', 'off')),
   'espace.signalement': v250('Mon espace', 'Signalement', 'Éteint : plus de bouton « Signaler un désaccord ».', env('tous', 'tous', 'off')),
+  // E-mails aux membres (01/12/2026, demande de Ben, recommandation n° 5) : migration 20261201150000, envoi par /api/alerte (Resend).
+  // Comme espace.pre_beta, la base n’écrit de notifications que sur une ligne explicite « tous » de l’environnement serveur.
+  'notifications.email': { domaine: 'Mon espace', libelle: 'E-mails aux membres', type: 'lancement', defaut: env('tous', 'tous', 'off'), creeLe: '2026-12-01',
+    description: 'Allumé (ligne « Tout le monde ») : e-mail au membre à chaque étape (proposition reçue ou retenue, accord à signer ou signé, mission livrée ou validée) et pour ses alertes de recherche. Éteint : aucun e-mail aux membres (les alertes de l’équipe continuent).' },
   // ——— Formulaires ———
   'formulaires.deleguer': { domaine: 'Formulaires', libelle: 'Formulaire « Déléguer »', type: 'coupe-circuit', defaut: env('tous', 'tous', 'tous'), creeLe: '2026-11-16',
     description: 'Éteint : le formulaire affiche « bientôt disponible » et la base refuse les nouvelles demandes.' },
