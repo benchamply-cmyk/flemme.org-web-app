@@ -69,12 +69,12 @@ t = (await api('agreement_save', t.id, { ...terms, access: 'Clés chez la gardie
 assert.equal(t.contract.terms.template, '0.2');
 assert.equal(t.contract.terms.access, 'Clés chez la gardienne');
 assert.equal(t.contract.terms.liability, undefined);
-assert.deepEqual([t.agreement.amount, t.agreement.commission, t.agreement.total, t.agreement.payout], [5000, 500, 5500, 5000]);
+assert.deepEqual([t.agreement.amount, t.agreement.commission, t.agreement.total, t.agreement.payout], [5000, 650, 5650, 5000]);
 assert.ok(t.history.some(h => h.text === 'Prix convenu modifié dans l’accord : 50 €'.replace('’', "'")));
 // Le membre choisi peut aussi proposer un autre prix ; chaque enregistrement crée une version.
 await as(member);
 t = (await api('agreement_save', t.id, { ...terms, amount: 4550 })).task;
-assert.deepEqual([t.contract.version, t.agreement.commission, t.agreement.total], [2, 455, 5005]);
+assert.deepEqual([t.contract.version, t.agreement.commission, t.agreement.total], [2, 605, 5155]);
 await as(other); await assert.rejects(api('agreement_save', t.id, { ...terms, amount: 1 }), /inaccessible/);
 
 // 3. Signature : les frais deviennent dus à la seconde signature ; fin et déclaration directe bloquées avant paiement.
@@ -82,7 +82,7 @@ await as(owner); await api('agreement_submit', t.id); await api('agreement_sign'
 await assert.rejects(api('pay', t.id), /accord signé/);
 await as(member); t = (await api('agreement_sign', t.id, { signature: 'Membre', accept: true })).task;
 assert.equal(t.contract.status, 'signed'); assert.ok(t.contract.feeDueAt);
-assert.ok(t.history.some(h => h.text === 'Frais de plateforme dus : 4,55 € (10 % du prix convenu), à la charge du déposant'), JSON.stringify(t.history));
+assert.ok(t.history.some(h => h.text === 'Frais de plateforme dus : 6,05 € (13,3 % du prix convenu), à la charge du déposant'), JSON.stringify(t.history));
 await as(member); await assert.rejects(api('agreement_save', t.id, { ...terms, amount: 9000 }), /déjà signé/);
 await as(member); await assert.rejects(api('pay', t.id), /Paiement indisponible/);
 await as(owner);
@@ -95,8 +95,8 @@ await assert.rejects(db.query("update flemme_v2.tasks set payment_mode = 'direct
 await as(owner);
 const req = randomUUID();
 t = (await api('pay', t.id, {}, req)).task;
-assert.deepEqual([t.payment.method, t.payment.status, t.payment.total, t.payment.commission, t.payment.payout], ['simulation', 'paid', 5005, 455, 4550]);
-assert.deepEqual((await api('pay', t.id, {}, req)).task.payment.total, 5005, 'requête rejouée');
+assert.deepEqual([t.payment.method, t.payment.status, t.payment.total, t.payment.commission, t.payment.payout], ['simulation', 'paid', 5155, 605, 4550]);
+assert.deepEqual((await api('pay', t.id, {}, req)).task.payment.total, 5155, 'requête rejouée');
 await assert.rejects(api('pay', t.id), /déjà payée/);
 t = (await api('complete', t.id)).task;
 assert.equal(t.status, 'completed');
@@ -113,13 +113,13 @@ t = await signed(await assigned(3000));
 await as(owner); await assert.rejects(api('pay', t.id), /par carte via Stripe/);
 await assert.rejects(service('signature_context', { userId: member, taskId: t.id }), /Seul le déposant/);
 let ctx = await service('signature_context', { userId: owner, taskId: t.id });
-assert.deepEqual([ctx.total, ctx.commission, ctx.payout, ctx.openUrl], [3300, 300, 3000, null]);
-await service('signature_created', { userId: owner, taskId: t.id, sessionId: 'cs_test_A', url: 'https://checkout.stripe.com/a', total: 3300, commission: 300, payout: 3000 });
+assert.deepEqual([ctx.total, ctx.commission, ctx.payout, ctx.openUrl], [3450, 450, 3000, null]);
+await service('signature_created', { userId: owner, taskId: t.id, sessionId: 'cs_test_A', url: 'https://checkout.stripe.com/a', total: 3450, commission: 450, payout: 3000 });
 assert.equal((await service('signature_context', { userId: owner, taskId: t.id })).openUrl, 'https://checkout.stripe.com/a');
 const hook = (id, type, data) => service('webhook', { eventId: id, type, ...data });
 await assert.rejects(hook('evt_bad', 'checkout.session.completed', { sessionId: 'cs_test_A', paymentStatus: 'paid', amountTotal: 1, paymentIntentId: 'pi_A' }), /Montant/);
-assert.deepEqual(await hook('evt_1', 'checkout.session.completed', { sessionId: 'cs_test_A', paymentStatus: 'paid', amountTotal: 3300, paymentIntentId: 'pi_A' }), { status: 'paid' });
-assert.deepEqual(await hook('evt_1', 'checkout.session.completed', { sessionId: 'cs_test_A', paymentStatus: 'paid', amountTotal: 3300, paymentIntentId: 'pi_A' }), { already: true });
+assert.deepEqual(await hook('evt_1', 'checkout.session.completed', { sessionId: 'cs_test_A', paymentStatus: 'paid', amountTotal: 3450, paymentIntentId: 'pi_A' }), { status: 'paid' });
+assert.deepEqual(await hook('evt_1', 'checkout.session.completed', { sessionId: 'cs_test_A', paymentStatus: 'paid', amountTotal: 3450, paymentIntentId: 'pi_A' }), { already: true });
 assert.deepEqual(await hook('evt_2', 'payout.paid', {}), { ignored: 'payout.paid' });
 await assert.rejects(service('signature_context', { userId: owner, taskId: t.id }), /déjà payée/);
 await as(owner); t = (await api('list')).tasks.find(x => x.id === t.id);
@@ -146,11 +146,11 @@ assert.deepEqual(await hook('evt_6', 'charge.refunded', { paymentIntentId: 'pi_A
 
 // Moyen de paiement différé : authorized puis failed ; session expirée.
 t = await signed(await assigned(2000));
-await service('signature_created', { userId: owner, taskId: t.id, sessionId: 'cs_test_B', url: 'u', total: 2200, commission: 200, payout: 2000 });
+await service('signature_created', { userId: owner, taskId: t.id, sessionId: 'cs_test_B', url: 'u', total: 2300, commission: 300, payout: 2000 });
 assert.deepEqual(await hook('evt_7', 'checkout.session.completed', { sessionId: 'cs_test_B', paymentStatus: 'unpaid', paymentIntentId: 'pi_B' }), { status: 'authorized' });
 await as(owner); assert.equal((await api('list')).tasks.find(x => x.id === t.id).payment.status, 'authorized');
 assert.deepEqual(await hook('evt_8', 'checkout.session.async_payment_failed', { sessionId: 'cs_test_B' }), { status: 'failed' });
-await service('signature_created', { userId: owner, taskId: t.id, sessionId: 'cs_test_C', url: 'u', total: 2200, commission: 200, payout: 2000 });
+await service('signature_created', { userId: owner, taskId: t.id, sessionId: 'cs_test_C', url: 'u', total: 2300, commission: 300, payout: 2000 });
 assert.deepEqual(await hook('evt_9', 'checkout.session.expired', { sessionId: 'cs_test_C' }), { status: 'expired' });
 assert.deepEqual(await hook('evt_10', 'checkout.session.completed', { sessionId: 'cs_inconnue', paymentStatus: 'paid' }), { ignored: 'session inconnue' });
 

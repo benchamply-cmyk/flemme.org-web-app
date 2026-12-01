@@ -1,5 +1,5 @@
 // Règles pures de l’aperçu /apercu.html, séparées de l’affichage pour être testées (tests/apercu.test.ts).
-// La commission (modèle et taux réglés dans COMMISSION) vient de packages/shared : l’aperçu affiche le même calcul que l’app connectée.
+// Les frais (barème dégressif, FRAIS dans domain.ts) vient de packages/shared : l’aperçu affiche le même calcul que l’app connectée.
 import { money, price, rateLabel } from '../../../../packages/shared/src/domain.ts';
 
 export type Demande = {
@@ -62,7 +62,7 @@ export function tarif(prix: unknown): { forfait: string; frais: string; total: s
   const n = Number(String(prix ?? '').replace(',', '.'));
   if (!String(prix ?? '').trim() || !Number.isFinite(n) || n <= 0) return null;
   const p = price(Math.round(n * 100));
-  return { forfait: money(p.amount), frais: money(p.commission), total: money(p.total), recu: money(p.payout), taux: rateLabel() };
+  return { forfait: money(p.amount), frais: money(p.commission), total: money(p.total), recu: money(p.payout), taux: rateLabel(p) };
 }
 
 /** Ajoute une transcription à la fin de la description, sans casser le texte déjà saisi. */
