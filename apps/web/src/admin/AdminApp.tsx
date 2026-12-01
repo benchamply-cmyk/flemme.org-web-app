@@ -4,6 +4,7 @@ import { money } from '../../../../packages/shared/src/domain.ts';
 import { CONTRACT_FIELDS } from '../../../../packages/shared/src/accord.ts';
 import { budgetText, categoryLabel, deadlineLabel, modeLabel } from '../../../../packages/shared/src/parcours.ts';
 import { RemoteGateway } from '../../../../packages/shared/src/gateway.ts';
+import { credits } from '../../../../packages/shared/src/credits.ts';
 import { tokenStore } from '../storage.ts';
 import type { AdminAction, AdminSource, FlagsData, PlanRow, PlansData, AlertRow, DisputeRow, HelpRow, Moderation, Overview, ReportRow, ReviewDecision, ReviewQueue, UserRow } from './model.ts';
 import { FLAGS, CLES, ETATS, ETAT_LIBELLE, type CleFlag, type DefinitionFlag, type EtatFlag, type Environnement } from '../../../../packages/shared/src/flags.ts';
@@ -199,6 +200,9 @@ export default function AdminApp() {
           <Button secondary disabled={busy} onClick={() => act('user_restore', { userId: u.id }, 'Compte rétabli.', ['users'])}>Rétablir le compte</Button></>
         : !u.admin && <><div className="field"><label htmlFor={'s-' + u.id}>Motif de suspension</label><input id={'s-' + u.id} maxLength={500} value={draft['s-' + u.id] || ''} onChange={set('s-' + u.id)} disabled={busy}/></div>
           <Button secondary disabled={busy} onClick={() => act('user_suspend', { userId: u.id, reason: draft['s-' + u.id] || '' }, 'Compte suspendu.', ['users'])}>Suspendre</Button></>}
+        {/* Crédits fondateurs (01/12/2026, migration 20261201140000) : recharge sur demande, 1 à 500 crédits ; refusée si le flag espace.credits n’est pas « Tout le monde » côté base. */}
+        {gateway && u.confirmed && <><div className="field"><label htmlFor={'r-' + u.id}>Recharger en crédits fondateurs (1 à 500)</label><input id={'r-' + u.id} inputMode="numeric" value={draft['r-' + u.id] || ''} onChange={set('r-' + u.id)} disabled={busy}/></div>
+          <Button secondary disabled={busy || !/^\d{1,3}$/.test(draft['r-' + u.id] || '')} onClick={() => void run(async () => { const r = await gateway.rechargerCredits(u.email, Number(draft['r-' + u.id]), 'Recharge depuis /admin'); setNotice(`Crédits rechargés pour ${u.email} : solde ${credits(r.solde)}.`); })}>Recharger</Button></>}
       </div>)}
     </>;
   } else if (tab === 'flags') {

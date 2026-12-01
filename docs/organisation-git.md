@@ -35,11 +35,12 @@ En bref : deux branches permanentes, un numéro de version à chaque mise en pro
 | prod #52 (jamais taguée) | `v1.4.0` | `28a2996` |
 | promotion #86 : modèle hybride derrière le flag `modele.version`, feature flags, import de FlemmeV2.0 | `v1.5.0` | `07f84bc` (17/11/2026, candidate `v1.5.0-rc.1` sur `0e2a9cf`) |
 | promotion #89 : instructions des assistants, check `promotion` (le tag `v1.5.1`, posé trop tôt, pointe sur `07f84bc`) | `v1.5.2` | `d159131` (17/11/2026) |
-| mise en relation ouverte (#91, #92, #93, #94) | `v2.0.0` | à la promotion (candidate `v2.0.0-rc.1` en preprod, gel du 18/11/2026, pas de promotion prévue) |
-| confiance, refonte de Mon espace, textes de l'accueil, modèle ouvert hors prod, page /bientot, prod renvoyée vers /bientot (#96, #97, #98, #99, #101, #102) | `v2.1.0` | à la promotion (candidates `v2.1.0-rc.1`, gel du 18/11/2026, et `v2.1.0-rc.2`, gel du 21/11/2026) |
-| pages légales SASU, style G1 sur /bientot puis sur tout le site, contenu v2.0.0-rc.1 avec le haut d'accueil v2.1.0-rc.1, vouvoiement, « Brigadier », modèle bêta en crédits fondateurs et accord relu par l'équipe, /bientot figé, règles projet (#107, #108, #109, #110, #111, #112) | `v2.2.0` | à la promotion (candidate `v2.2.0-rc.1`, gel du 27/11/2026) |
-| Mon espace version bêta : mode pré-bêta, recherches enregistrées, /bientot/mon-espace (#114, #115, #116) | `v2.3.0` | à la promotion (candidate `v2.3.0-rc.1`, gel du 27/11/2026) |
-| Page d’attente seule en production, à la racine de flemme.org, sans création de compte ; CGU et confidentialité pré-bêta, suppression du compte, polices locales, titres et aperçu de partage (#118, #119, #120, #121, #122, #124) | `v2.4.0` | à la promotion (candidate `v2.4.0-rc.1`, gel du 29/11/2026) |
+| mise en relation ouverte (#91, #92, #93, #94) | `v2.0.0` | jamais promue seule : incluse dans `v2.4.0` (candidate `v2.0.0-rc.1`, gel du 18/11/2026) |
+| confiance, refonte de Mon espace, textes de l'accueil, modèle ouvert hors prod, page /bientot, prod renvoyée vers /bientot (#96, #97, #98, #99, #101, #102) | `v2.1.0` | jamais promue seule : incluse dans `v2.4.0` (candidates `v2.1.0-rc.1`, gel du 18/11/2026, et `v2.1.0-rc.2`, gel du 21/11/2026) |
+| pages légales SASU, style G1 sur /bientot puis sur tout le site, contenu v2.0.0-rc.1 avec le haut d'accueil v2.1.0-rc.1, vouvoiement, « Brigadier », modèle bêta en crédits fondateurs et accord relu par l'équipe, /bientot figé, règles projet (#107, #108, #109, #110, #111, #112) | `v2.2.0` | jamais promue seule : incluse dans `v2.4.0` (candidate `v2.2.0-rc.1`, gel du 27/11/2026) |
+| Mon espace version bêta : mode pré-bêta, recherches enregistrées, /bientot/mon-espace (#114, #115, #116) | `v2.3.0` | jamais promue seule : incluse dans `v2.4.0` (candidate `v2.3.0-rc.1`, gel du 27/11/2026) |
+| Page d’attente seule en production, à la racine de flemme.org, sans création de compte ; CGU et confidentialité pré-bêta, suppression du compte, polices locales, titres et aperçu de partage (#118, #119, #120, #121, #122, #124) | `v2.4.0` | `d1b6949` (30/11/2026, promotion #126 ; tag et release « Latest » posés par Ben le 30/11/2026). Pas de `v2.4.0-rc.1` : la pré-release `v2.3.0-rc.2` (`85c4720`, 29/11/2026) en tient lieu, sans `f3d266b`, `7d95aaa` ni `e674340` |
+| Feature flags par page, section de la page d’attente et fonction de Mon espace, référence Drive des flags, ouverture du cycle (#128, #130) ; flags sans redéploiement, barème, accès preprod/bêta, demandes modèles, crédits fondateurs, notifications, page d’attente plus claire avec formulaire fondateurs, jeux éteints en prod (#132, #133, #135 à #139) | `v2.5.0` | à la promotion (candidates `v2.5.0-rc.1`, gel du 01/12/2026, et `v2.5.0-rc.2`, regel du 01/12/2026) |
 
 Les anciens tags `v6.*` et `V5.9000-archive` sont conservés comme anciens noms ; les nouveaux tags sont posés sur les mêmes commits.
 
@@ -91,7 +92,7 @@ Avant de supprimer une branche, un tag ou un dépôt, Claude vérifie que le der
 
 ## Feature flags
 
-Une fonctionnalité non terminée peut être fusionnée dans `preprod` derrière un flag (états `off`, `testeurs`, `tous`). Le flag `modele.version` choisit entre le modèle `hybride` (preprod actuelle) et le modèle `ouvert` (v2). Deux semaines après le passage à « tous », une PR retire le flag et l'ancien code ; le tag `archive/…` garde l'ancien code. Voir `docs/feature-flags.md`.
+Une fonctionnalité non terminée peut être fusionnée dans `preprod` derrière un flag (états `off`, `testeurs`, `tous`). Pages, sections de la page d’attente et fonctions de Mon espace ont chacune leur flag depuis la v2.5.0 ; la référence est le Google Sheet « FLEMME — Référence feature flags » du Drive (30/11/2026). Deux semaines après le passage à « tous », une PR retire le flag et l'ancien code ; le tag `archive/…` garde l'ancien code. Voir `docs/feature-flags.md`.
 
 ## Réglages GitHub (Ben)
 

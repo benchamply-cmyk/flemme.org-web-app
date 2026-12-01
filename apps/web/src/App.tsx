@@ -128,6 +128,8 @@ export default function App() {
   // Feature flags (src/flags) : Mon espace et le formulaire « Déléguer » peuvent être éteints depuis /admin.
   const monEspace = useFlag('espace.mon_espace'), deleguer = useFlag('formulaires.deleguer');
   // Refonte de Mon espace (v2.1.0) : onglets, accueil « À faire maintenant », messagerie, profil et réglages (src/ecrans/Espace.tsx).
+  // Flags v2.5.0 (30/11/2026) : écrans éteints depuis /admin, remplacés par « bientôt disponible ».
+  const trouver = useFlag('espace.trouver').actif, messagesActif = useFlag('espace.messages').actif, accordActif = useFlag('espace.accord').actif, signalement = useFlag('espace.signalement').actif;
   const refonte = useFlag('espace.refonte').actif, nonLus = useNonLus(tasks, actorId), preBeta = useFlag('espace.pre_beta').actif;
   // Version bêta de l’écran (entrée par /bientot ou mode pré-bêta) : textes du compte bêta, sans le pied de page de la vitrine.
   const beta = entreeBeta || preBeta;
@@ -150,11 +152,15 @@ export default function App() {
   else if (screen === 'home') content = refonte ? <AccueilEspace {...ctx}/> : <Accueil {...ctx}/>;
   else if (screen === 'new' && !deleguer.actif) content = <BientotDisponible titre="Déléguer une flemme"/>;
   else if (screen === 'new') content = <NouvelleFlemme key={visit} {...ctx}/>;
+  else if (screen === 'list' && place.tab === 'find' && !trouver) content = <BientotDisponible titre="Trouver une demande"/>;
+  else if (screen === 'list' && place.tab === 'messages' && !messagesActif) content = <BientotDisponible titre="Messages"/>;
   else if (screen === 'list' && refonte && place.tab === 'messages') content = <Messages {...ctx}/>;
   else if (screen === 'list') content = <Listes key={visit} {...ctx}/>;
   else if (!task) content = <><h1 className="heading">Demande indisponible</h1><Action secondary onClick={() => go('list')}>Revenir à la liste</Action></>;
+  else if (screen === 'report' && !signalement) content = <BientotDisponible titre="Signaler un désaccord"/>;
   else if (screen === 'report') content = <Signalement {...ctx}/>;
   else if (screen === 'edit') content = <NouvelleFlemme key={visit} {...ctx}/>;
+  else if (screen === 'contract' && !accordActif) content = <BientotDisponible titre="Accord écrit"/>;
   else if (screen === 'contract') content = <Accord {...ctx}/>;
   else if ((screen === 'offer' || screen === 'review') && offer) content = <Offre {...ctx}/>;
   else content = <Fiche key={visit} {...ctx}/>;

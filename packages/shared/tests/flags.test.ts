@@ -1,7 +1,7 @@
 // Registre et résolution des feature flags (src/flags.ts).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CLES, FLAGS, environnementDepuis, estActif, lireLignes, resoudreFlags } from '../src/flags.ts';
+import { CLES, FLAGS, environnementDepuis, estActif, flagDePage, lireLignes, repliPage, resoudreFlags } from '../src/flags.ts';
 
 test('chaque clé suit domaine.fonction et chaque variante a des valeurs', () => {
   for (const k of CLES) {
@@ -29,19 +29,16 @@ test('sans base : le registre s’applique ; la base l’emporte ; lignes inconn
   const defaut = resoudreFlags('prod', null, false);
   assert.equal(defaut['formulaires.resoudre'].etat, 'tous', 'rien ne change en prod à la fusion');
   assert.equal(defaut['formulaires.deleguer'].actif, true);
-  assert.equal(defaut['design.theme'].valeur, 'clair');
   const base = resoudreFlags('prod', [
     { key: 'formulaires.deleguer', state: 'off', value: null },
     { key: 'formulaires.resoudre', state: 'testeurs', value: null },
     { key: 'design.theme', state: 'tous', value: 'nuit' },
-    { key: 'navigation.style', state: 'tous', value: 'inconnue' },
     { key: 'inconnu.flag', state: 'tous', value: null },
     { key: 'espace.aide', state: 'peut-etre' as never, value: null },
   ], true);
   assert.equal(base['formulaires.deleguer'].actif, false);
   assert.equal(base['formulaires.resoudre'].actif, true);
-  assert.equal(base['design.theme'].valeur, 'nuit');
-  assert.equal(base['navigation.style'].valeur, 'burger', 'valeur hors liste : première valeur');
+  assert.ok(!('design.theme' in base), 'flag retiré le 30/11/2026 : sa ligne en base est ignorée');
   assert.equal(base['espace.aide'].source, 'registre');
   assert.ok(!('inconnu.flag' in base));
 });
@@ -57,23 +54,35 @@ test('lecture : appel public sans session, repli null si erreur', async () => {
   assert.equal(await lireLignes('', '', 'prod'), null);
 });
 
-test('modèle affiché : ouvert partout par défaut (18/11/2026), réglable dans la base', () => {
-  assert.equal(resoudreFlags('prod', null, false)['modele.version'].valeur, 'ouvert');
-  assert.equal(resoudreFlags('preprod', null, false)['modele.version'].valeur, 'ouvert');
-  assert.equal(resoudreFlags('local', null, false)['modele.version'].valeur, 'ouvert');
-  assert.equal(resoudreFlags('preprod', [{ key: 'modele.version', state: 'tous', value: 'hybride' }], false)['modele.version'].valeur, 'hybride');
-  assert.equal(resoudreFlags('prod', [{ key: 'modele.version', state: 'tous', value: 'hybride' }], false)['modele.version'].valeur, 'hybride');
-  assert.equal(resoudreFlags('preprod', [{ key: 'modele.version', state: 'tous', value: 'autre' }], false)['modele.version'].valeur, 'ouvert', 'valeur hors liste : défaut de l’environnement');
+test('référence du 30/11/2026 (Drive) : défauts bêta, preprod et prod', () => {
+  // Écart voulu : attente.jeux éteint en prod (demande de Ben du 01/12/2026, PR #133).
+  for (const k of ['modele.version', 'design.theme', 'navigation.style', 'catalogue.services']) assert.ok(!(k in FLAGS), k + ' retiré');
+  // Bêta : tout allumé ; preprod : tout allumé.
+  for (const env of ['beta', 'preprod', 'local'] as const) for (const k of CLES)
+    assert.equal(resoudreFlags(env, null, false)[k].etat, env === 'preprod' && k === 'espace.pre_beta' ? 'off' : 'tous', `${env} ${k}`);
+  const prod = resoudreFlags('prod', null, false);
+  const allumesProd = ['page.attente', 'page.je_patiente', 'page.configurateur', 'attente.demo', 'attente.inscription', 'attente.faq',
+    'espace.refonte', 'espace.pre_beta', 'formulaires.deleguer', 'formulaires.resoudre'];
+  for (const k of CLES) assert.equal(prod[k].etat, allumesProd.includes(k) ? 'tous' : 'off', 'prod ' + k);
 });
 
-test('mode pré-bêta (27/11/2026) : actif en prod seulement, nouveau Mon espace partout, Premium masqué en prod', () => {
-  assert.equal(resoudreFlags('prod', null, false)['espace.pre_beta'].actif, true);
-  for (const env of ['local', 'beta', 'preprod'] as const) assert.equal(resoudreFlags(env, null, false)['espace.pre_beta'].actif, false, env);
+test('pages : adresse → flag, et repli vers l’accueil ou la page d’attente', () => {
+  assert.equal(flagDePage('/concept'), 'page.concept');
+  assert.equal(flagDePage('/concept.html'), 'page.concept');
+  assert.equal(flagDePage('/'), 'page.accueil');
+  assert.equal(flagDePage('/bientot/'), 'page.attente');
+  assert.equal(flagDePage('/bientot/je-patiente.html'), 'page.je_patiente');
+  assert.equal(flagDePage('/mentions'), null, 'mentions et confidentialité : sans flag');
+  assert.equal(flagDePage('/mon-espace'), null);
+  assert.equal(repliPage(resoudreFlags('preprod', null, false)), '/');
+  assert.equal(repliPage(resoudreFlags('prod', null, false)), '/bientot/');
+  assert.equal(repliPage(resoudreFlags('prod', [{ key: 'page.attente', state: 'off', value: null }], false)), null);
+});
+
+test('mode pré-bêta : allumé en bêta et en prod, éteint en preprod (01/12/2026), éteint depuis la base pour ouvrir la bêta', () => {
+  assert.equal(resoudreFlags('preprod', null, false)['espace.pre_beta'].actif, false);
+  for (const env of ['beta', 'prod'] as const) assert.equal(resoudreFlags(env, null, false)['espace.pre_beta'].actif, true, env);
   assert.equal(resoudreFlags('prod', [{ key: 'espace.pre_beta', state: 'off', value: null }], false)['espace.pre_beta'].actif, false, 'ouverture de la bêta depuis /admin');
-  assert.equal(resoudreFlags('prod', null, false)['espace.refonte'].actif, true);
-  assert.equal(resoudreFlags('prod', null, false)['espace.premium'].actif, false);
-  // Création de compte éteinte en prod par défaut (29/11/2026), allumée ailleurs.
   assert.equal(resoudreFlags('prod', null, false)['compte.creation'].actif, false);
-  for (const env of ['local', 'beta', 'preprod'] as const) assert.equal(resoudreFlags(env, null, false)['compte.creation'].actif, true, env);
-  assert.equal(resoudreFlags('preprod', null, false)['espace.premium'].actif, true);
+  assert.equal(resoudreFlags('preprod', null, false)['compte.creation'].actif, true);
 });

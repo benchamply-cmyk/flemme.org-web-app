@@ -19,7 +19,7 @@ export function AccountAccess({ gateway, visibleEntry = false, compact = false }
     const timer = setInterval(() => void check(), 60000);
     return () => { alive = false; clearInterval(timer); };
   }, [gateway, gateway?.actor.id]);
-  if (compact) return allowed ? <a className="pastille beta-test" href="/beta" aria-label="Test · ouvrir la version bêta">Test</a> : null;
+  if (compact) return allowed ? <a className="pastille beta-test" href="/labo" aria-label="Test · ouvrir la version bêta">Test</a> : null;
   if (!allowed && !visibleEntry) return null;
-  return <section aria-label="Tests du site"><h2>Version test</h2><p>{allowed ? "Essaie les variantes de cette version du site et partage ton avis." : "Compte testeur ou lien d’invitation requis pour ouvrir le configurateur."}</p><a className="btn secondary" href="/beta">Accès bêta version</a></section>;
+  return <section aria-label="Tests du site"><h2>Version test</h2><p>{allowed ? "Essaie les variantes de cette version du site et partage ton avis." : "Compte testeur ou lien d’invitation requis pour ouvrir le configurateur."}</p><a className="btn secondary" href="/labo">Accès bêta version</a></section>;
 }

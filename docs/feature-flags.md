@@ -2,6 +2,18 @@
 
 Proposition validée par Ben le 16/11/2026 (première version sur l'ancienne branche beta, PR #81), reprise depuis preprod le 17/11/2026 dans le nouveau modèle Git (`docs/organisation-git.md`).
 
+## Référence et v2.5.0 (30/11/2026)
+
+**Référence** (décision de Ben du 30/11/2026) : Google Sheet « FLEMME — Référence feature flags (v2.5.0, 30/11/2026) », onglet le plus récent (« 01/12/2026 (en vigueur) » : mode pré-bêta éteint en preprod), à la racine du Drive REPO DRIVE FLEMME.ORG (https://docs.google.com/spreadsheets/d/1gSNmXGeK33Zi7FBxwmbsNSEAtCEfJxu7XTsDf6NnyHs). Une ligne par page ou fonction : flag, valeur bêta / preprod / prod, décision de Ben. Les défauts de `packages/shared/src/flags.ts` en sont la copie : changer l'un, c'est changer l'autre, dans la même PR. « Bêta » = réglage visé pour l'ouverture de la bêta publique (janvier 2027).
+
+- **Pages** (`page.*`) : accueil, concept, déléguer, résoudre, services, premium, FAQ, contact, aperçu, CGU, CGV, page d'attente, Je patiente, configurateur. Éteinte (« off »), une page renvoie vers l'accueil, ou vers la page d'attente si l'accueil est éteint : renvoi 302 à chaque requête par la fonction de bord Netlify `apps/web/netlify/edge-functions/flags-pages` (logique dans `src/flags/bord.ts`), qui lit la base de l'environnement, et renvoi immédiat dans le navigateur (`src/flags/runtime.ts`). Les liens vers une page inactive sont masqués. En production verrouillée (`FLEMME_MODE_BIENTOT=1`), la liste blanche de `mode-bientot.mjs` reste la seule règle. « Testeurs » laisse la page servie et masque ses liens aux autres.
+- **Sections de la page d'attente** (`attente.demo`, `attente.jeux`, `attente.inscription`, `attente.faq`) : attribut `data-flag` sur les sections de `public/bientot`, masquées avec leurs liens par un style que la fonction de bord ajoute à la page d'attente et à Je patiente (à la racine en production verrouillée).
+- **Mon espace** : `espace.trouver`, `espace.recherches`, `espace.messages`, `espace.accord`, `paiement.checkout`, `espace.dictee`, `espace.pieces`, `espace.signalement` s'ajoutent aux flags existants ; éteints, l'onglet ou le bouton disparaît, l'écran affiche « bientôt disponible ».
+- **Sans flag** : mentions légales, confidentialité (obligations légales), admin (protégé par le rôle), suppression du compte (RGPD).
+- **Retirés** : `modele.version` (modèle ouvert figé ; les blocs `data-modele="hybride"`, dont le catalogue de la page Services, restent dans le code mais masqués), `design.theme` (clair) et `navigation.style` (burger) avec les variantes nuit, papier, visible et compacte du configurateur /beta (dans l'historique git), `catalogue.services` (remplacé par `page.services`). Une ligne restée en base pour ces clés est ignorée.
+- **Bascule sans redéploiement** (demande de Ben du 01/12/2026) : /admin › Fonctionnalités agit tout de suite dans le navigateur, et côté serveur en 30 secondes au plus (cache de la fonction de bord ; 5 secondes si la base n'a pas répondu). Plus besoin de relancer un déploiement Netlify.
+- **Fonction de bord** : déclarée dans son propre fichier (`export const config`, adresses des pages du registre), sans réglage Netlify. Au build Netlify, `scripts/flags-pages.mjs` écrit `flags-pages/cible.ts` : environnement (BRANCH, CONTEXT), `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (clé publiable, déjà publique dans le site ; le script refuse une clé secrète) et le verrou `FLEMME_MODE_BIENTOT`. Supabase injoignable : défauts du registre. Erreur de la fonction : page servie telle quelle (`onError: bypass`), le navigateur applique quand même les flags. Ajouter une page à `PAGES_FLAG` = ajouter son adresse à `config.path` (un test le vérifie).
+
 ## Principe
 
 - **Registre** : `packages/shared/src/flags.ts`. Liste officielle des flags (clé `domaine.fonction`, libellé, type, valeur par défaut par environnement). Ajouter un flag = une ligne, dans une PR.
@@ -10,7 +22,7 @@ Proposition validée par Ben le 16/11/2026 (première version sur l'ancienne bra
 - **Testeurs** : « testeurs » = visible seulement avec l'accès bêta vérifié par le serveur (`beta-auth`).
 - Un flag masque ou montre de l'interface, il ne donne aucun droit. La base refuse en plus une nouvelle demande (`formulaires.deleguer`) ou une candidature (`formulaires.resoudre`) quand le flag est `off` dans l'environnement serveur (`flemme_v2.settings.flag_environment`, `prod` par défaut, réglable dans l'onglet). L'état `testeurs` n'est pas vérifié côté base.
 
-## Modèle affiché : `modele.version`
+## Modèle affiché : `modele.version` (retiré le 30/11/2026, historique)
 
 Flag « variante » ajouté le 17/11/2026 (décision de Ben : garder le modèle hybride en preprod derrière un flag).
 
@@ -59,3 +71,10 @@ Ajouté le 27/11/2026, quand Ben a choisi le mode pré-bêta pour Mon espace en 
 ## Flag `compte.creation` (29/11/2026)
 
 Demande de Ben du 29/11/2026 : pas de création de compte en production tant que les CGU définitives (infos réelles de la SASU) ne sont pas publiées. Défaut : éteint en prod, « tous » ailleurs. Éteint, Mon espace n’affiche plus « Créer un compte » / « Créer mon compte bêta » ; la connexion reste. Un flag masque l’interface sans rien interdire : pour refuser aussi les inscriptions côté serveur, Ben coupe « Allow new users to sign up » dans Supabase prod (Authentication › Sign In / Providers). En production, le mode /bientot (`FLEMME_MODE_BIENTOT=1`) ne sert de toute façon pas l’espace connecté.
+
+## Flag `espace.credits` (01/12/2026)
+
+Crédits fondateurs réels (recommandation n° 4 de la v2.5.0, migration `20261201140000_flemme_v2_credits_fondateurs.sql`). L’écran (carte « Mes crédits fondateurs » de l’écran Compte, bouton « Payer avec mes crédits fondateurs », recharge dans /admin › Utilisateurs) suit le flag. La base, elle, n’applique les crédits que sur une **ligne explicite « Tout le monde »** pour l’environnement serveur, comme `espace.pre_beta` : 50 crédits offerts une fois par compte confirmé, total (prix + frais du barème) débité au paiement simulé de la seconde signature, prix versé au Brigadier à la fin de la mission, frais détruits, remboursement si le paiement passe à « refunded ». Sans cette ligne, le paiement simulé reste gratuit et l’écran masque le solde. Ne concerne que `payment_mode = 'simulation'` (jamais Stripe).
+## Flag `notifications.email` (01/12/2026)
+
+E-mails aux membres (recommandation n° 5 de la v2.5.0, migration `20261201150000_flemme_v2_notifications.sql`). La base écrit une notification (table `flemme_v2.notifications`, une seule par clé) à chaque étape : proposition reçue (déposant), proposition retenue (Brigadier), accord prêt à signer et accord signé (les deux), à votre tour de signer, mission livrée (déposant), mission validée (Brigadier), et alerte de recherche (au plus un e-mail par recherche et par 24 h ; correspondance sur la catégorie, le lieu de travail, la ville et les mots). Elle l’envoie à `/api/alerte` avec les secrets Vault des alertes de l’équipe (`flemme_alerte_url`, `flemme_alerte_secret`) ; la fonction Netlify écrit au membre via Resend (`RESEND_API_KEY`, expéditeur `NOTIF_FROM` facultatif, sinon `ALERTE_FROM`). Comme `espace.pre_beta`, rien n’est écrit sans **ligne explicite « Tout le monde »** pour l’environnement serveur. Sans Vault ou Resend configurés, l’erreur est notée sur la notification et l’action du membre n’est jamais bloquée.

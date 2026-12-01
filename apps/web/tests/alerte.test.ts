@@ -68,3 +68,29 @@ test('alerte : demande d’aide humaine (lot 4), sans flemme', () => {
   assert.match(help!.subject, /^Demande d’aide : Je ne reçois pas/);
   assert.match(help!.text, /Membre : Lou/);
 });
+
+// E-mails aux membres (notifications, migration 20261201150000, 01/12/2026).
+import { membre } from '../netlify/functions/alerte.mjs';
+const notif = (kind: string, payload: Record<string, unknown>) => ({ source: 'flemme_v2_membre', id: 2, kind, task_id: '1234abcd-0000-4000-8000-000000000000', payload });
+test('membre : proposition reçue, au bon destinataire, lien vers la fiche, texte échappé', () => {
+  const m = membre(notif('proposition', { to: 'ana@example.org', name: 'Ana', title: 'Box <b>', brigadier: 'Lou', amount: 2000 }), 'https://preprod.example');
+  assert.deepEqual(m.to, ['ana@example.org']);
+  assert.equal(m.subject, 'Nouvelle proposition : Box <b>');
+  assert.match(m.html, /Bonjour Ana,/); assert.match(m.html, /Box &lt;b&gt;/); assert.doesNotMatch(m.html, /<b>Box/);
+  assert.match(m.html, /https:\/\/preprod\.example\/flemme\/1234abcd-0000-4000-8000-000000000000/);
+  assert.match(m.text, /20,00/);
+});
+test('membre : accord signé (payer ou non), livraison, alerte de recherche', () => {
+  assert.match(membre(notif('accord_signe', { to: 'a@b.fr', title: 'T', payer: true })).text, /Payer la mission/);
+  assert.match(membre(notif('accord_signe', { to: 'a@b.fr', title: 'T', payer: false })).text, /La mission peut commencer/);
+  assert.match(membre(notif('livree', { to: 'a@b.fr', title: 'T' })).text, /sous 7 jours/);
+  const r = membre(notif('recherche', { to: 'a@b.fr', name: 'Membre', title: 'CV', label: 'cv', place: 'À distance', budget: null }), 'https://x.example');
+  assert.match(r.text, /^Bonjour,/); assert.match(r.text, /https:\/\/x\.example\/flemmes/); assert.match(r.text, /supprimez la recherche/);
+});
+test('membre : adresse absente ou invalide, type inconnu, mauvaise source → rien', () => {
+  assert.equal(membre(notif('proposition', { title: 'T' })), null);
+  assert.equal(membre(notif('proposition', { to: 'pas une adresse', title: 'T' })), null);
+  assert.equal(membre(notif('inconnu', { to: 'a@b.fr' })), null);
+  assert.equal(membre({ ...notif('proposition', { to: 'a@b.fr' }), source: 'flemme_v2' }), null);
+  assert.equal(alerte(notif('proposition', { to: 'a@b.fr' })), null, 'les alertes équipe ignorent les e-mails membres');
+});

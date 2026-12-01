@@ -9,8 +9,9 @@ import { FLAGS, resoudreFlags } from '../src/flags.ts';
 const sql = readFileSync(new URL('../../../supabase/migrations/20261118130000_flemme_v2_abonnements.sql', import.meta.url), 'utf8');
 const base: FormuleAbonnement = { id: 'essai', nom: 'Essai', accroche: 'x', pour: 'tous', prixMensuel: null, prixAnnuel: null, essaiJours: 0, avantages: ['a'], conditions: [], statut: 'brouillon' };
 
-test('abonnements : livré fermé (flag éteint partout, formules en brouillon)', () => {
-  for (const env of ['local', 'beta', 'preprod', 'prod'] as const) assert.equal(resoudreFlags(env, null, true)['abonnements.souscription'].actif, false, env);
+test('abonnements : flag éteint en prod, allumé ailleurs (30/11/2026), formules en brouillon donc rien de souscriptible', () => {
+  assert.equal(resoudreFlags('prod', null, true)['abonnements.souscription'].actif, false);
+  for (const env of ['local', 'beta', 'preprod'] as const) assert.equal(resoudreFlags(env, null, true)['abonnements.souscription'].actif, true, env);
   assert.equal(FLAGS['abonnements.souscription'].type, 'lancement');
   for (const f of FORMULES) { verifierFormule(f); assert.equal(f.statut, 'brouillon', f.id); assert.equal(souscriptible(f), false); }
 });

@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { AVIS_MASQUAGE, AVIS_QUESTIONS, CONTRACT_FIELDS, DELAI_LIBERATION_JOURS, OFFER_FIELDS, liberationPossibleLe, PAIEMENT_OBLIGATOIRE, RAPPEL_CONTOURNEMENT, etapeArgent, etapeArgentLabel, budgetText, canEdit, categoryLabel, contractStatusLabel, date, deadlineLabel, modeLabel, money, notices, offerInput, offerReviewLabel, offerStatus, parseMoney, paymentNote, paymentStatus, reviewInput, reviewLabel, signatureInput, stars, taskStatus } from '../../../../packages/shared/src/index.ts';
+import { AVIS_MASQUAGE, AVIS_QUESTIONS, CONTRACT_FIELDS, DELAI_LIBERATION_JOURS, OFFER_FIELDS, liberationPossibleLe, PAIEMENT_OBLIGATOIRE, RAPPEL_CONTOURNEMENT, CREDITS_TEXTES, credits, soldeSuffisant, etapeArgent, etapeArgentLabel, budgetText, canEdit, categoryLabel, contractStatusLabel, date, deadlineLabel, modeLabel, money, notices, offerInput, offerReviewLabel, offerStatus, parseMoney, paymentNote, paymentStatus, reviewInput, reviewLabel, signatureInput, stars, taskStatus } from '../../../../packages/shared/src/index.ts';
 import { onlinePayment, openStripe, payoutStripe, session } from '../session.ts';
 import { Action, Bill, Recap } from '../ui.tsx';
 import { Pieces } from './Pieces.tsx';
 import { useFlag } from '../flags/useFlag.tsx';
 import type { Ctx } from './contexte.ts';
 import { ComparerOffres, Frise } from './Espace.tsx';
+import { relireCredits, useCredits } from '../credits/useCredits.ts';
 
 // Fiche d’une flemme : accord, paiement déclaratif, propositions, signalements et historique.
 export function Fiche({ state: { busy, actorId, files }, place, task, can, draft, field, go, mutate, validated, keepDraft }: Ctx) {
@@ -13,7 +14,12 @@ export function Fiche({ state: { busy, actorId, files }, place, task, can, draft
   const refonte = useFlag('espace.refonte').actif;
   // Questions publiques et livraison (flag espace.confiance, migration 20261118140000).
   const confiance = useFlag('espace.confiance').actif;
+  // Flags v2.5.0 (30/11/2026) : paiement, accord, pièces jointes et signalement se masquent chacun depuis /admin.
+  const paiement = useFlag('paiement.checkout').actif, accordActif = useFlag('espace.accord').actif, pieces = useFlag('espace.pieces').actif, signalement = useFlag('espace.signalement').actif;
+  // Crédits fondateurs (flag espace.credits, migration 20261201140000) : paiement simulé débité en crédits.
+  const compteCredits = useCredits();
   if (!task) return null;
+  const enCredits = task.paymentMode === 'simulation' ? compteCredits : null;
   const questions = task.questions || [];
   const { agreement } = task;
   const preview = (() => { try { const n = parseMoney(draft.amount || ''); return n != null ? <Bill amount={n}/> : null; } catch { return null; } })();
@@ -28,8 +34,10 @@ export function Fiche({ state: { busy, actorId, files }, place, task, can, draft
     {agreement && <><h2 className="section-title">{agreement.brigadier.name} prend le relais</h2><p>{agreement.scope}</p><p className="muted">{agreement.slot}</p><Bill amount={agreement.amount} agreed={agreement}/>
       <p className="note">{paymentNote(agreement, onlinePayment, money, can.viaFlemme, task.paymentMode !== 'stripe')}</p>
       {can.viaFlemme && <p className="muted">{etapeArgentLabel[etapeArgent(task)]}</p>}
-      {can.canPay && <><p className="note">{PAIEMENT_OBLIGATOIRE}</p>{task.paymentMode === 'stripe'
+      {paiement && can.canPay && <><p className="note">{PAIEMENT_OBLIGATOIRE}</p>{task.paymentMode === 'stripe'
         ? <Action disabled={busy} onClick={() => openStripe('checkout', task.id, 'signature')}>Payer par carte via Flemme · {money(agreement.total)}</Action>
+        : enCredits ? <><p className="note">Solde : {credits(enCredits.solde)}. {soldeSuffisant(enCredits, agreement.total) ? 'Le total est débité maintenant et gardé jusqu’à la validation.' : CREDITS_TEXTES.insuffisant}</p>
+          <Action disabled={busy} onClick={() => mutate('pay', {}, 'detail', notices.paid).then(() => relireCredits())}>Payer avec mes crédits fondateurs · {credits(agreement.total)}</Action></>
         : <Action disabled={busy} onClick={() => mutate('pay', {}, 'detail', notices.paid)}>Payer via Flemme · {money(agreement.total)} (simulation)</Action>}</>}
       {can.canPayout && <Action secondary disabled={busy} onClick={() => payoutStripe(task.id)}>Verser la part du Brigadier · {money(agreement.payout ?? agreement.amount)}</Action>}
       {confiance && task.deliveredAt && task.status === 'assigned' && <p className="note">Mission déclarée livrée le {date(task.deliveredAt)}. {can.isOwner
@@ -39,7 +47,7 @@ export function Fiche({ state: { busy, actorId, files }, place, task, can, draft
         <Action disabled={busy} onClick={() => mutate('deliver', {}, 'detail', 'Mission déclarée livrée. Le déposant est invité à confirmer.')}>J’ai terminé la mission</Action></>}
       {confiance && can.canRelease && <Action disabled={busy} onClick={() => mutate('complete', {}, 'detail', 'Mission clôturée : le paiement est libéré.')}>Clôturer la mission et libérer mon paiement</Action>}
       {can.canComplete && <Action disabled={busy} onClick={() => mutate('complete', {})}>{can.viaFlemme ? 'Mission terminée, je libère le paiement' : 'Confirmer la tâche terminée'}</Action>}
-      {can.canDeclarePayment && onlinePayment && <Action disabled={busy} onClick={() => openStripe('checkout', task.id)}>Payer en ligne · {money(agreement.total)}</Action>}
+      {paiement && can.canDeclarePayment && onlinePayment && <Action disabled={busy} onClick={() => openStripe('checkout', task.id)}>Payer en ligne · {money(agreement.total)}</Action>}
       {can.canDeclarePayment && <Action secondary={onlinePayment} disabled={busy} onClick={() => mutate('declare_payment', {})}>J’ai payé le Brigadier{onlinePayment ? ' en direct' : ''}</Action>}
       {can.canConfirmPayment && <Action disabled={busy} onClick={() => mutate('confirm_payment', {})}>Confirmer avoir reçu le paiement</Action>}
       <p className="muted">{task.payment || can.viaFlemme ? paymentStatus(task, money) : <>{paymentStatus(task)}<br/>Commission : à régler · encaissement non connecté</>}</p>
@@ -50,9 +58,9 @@ export function Fiche({ state: { busy, actorId, files }, place, task, can, draft
             {CONTRACT_FIELDS.filter(c => task.contract!.terms[c.name]).map(c => <p key={c.name}><span className="strong">{c.label} : </span>{task.contract!.terms[c.name]}</p>)}
             <p className="note">Déposant : {task.contract.ownerSignedAt ? `signé « ${task.contract.ownerSignature} » le ${date(task.contract.ownerSignedAt)}` : 'pas encore signé'}<br/>
               Brigadier : {task.contract.brigadierSignedAt ? `signé « ${task.contract.brigadierSignature} » le ${date(task.contract.brigadierSignedAt)}` : 'pas encore signé'}</p></>}
-        {can.canContract && task.contract?.status !== 'signed' && <Action secondary disabled={busy} onClick={() => go('contract')}>{task.contract ? 'Modifier l’accord' : 'Rédiger l’accord'}</Action>}
-        {can.canContract && (task.contract?.status === 'draft' || task.contract?.status === 'changes_requested') && <Action disabled={busy} onClick={() => mutate('agreement_submit', {}, 'detail', t => notices.contractSubmitted(t.contract?.status))}>Soumettre l’accord à l’équipe FLEMME</Action>}
-        {can.canSign && <><Recap agreed={agreement} cancellation={task.contract?.terms.cancellation}/>
+        {accordActif && can.canContract && task.contract?.status !== 'signed' && <Action secondary disabled={busy} onClick={() => go('contract')}>{task.contract ? 'Modifier l’accord' : 'Rédiger l’accord'}</Action>}
+        {accordActif && can.canContract && (task.contract?.status === 'draft' || task.contract?.status === 'changes_requested') && <Action disabled={busy} onClick={() => mutate('agreement_submit', {}, 'detail', t => notices.contractSubmitted(t.contract?.status))}>Soumettre l’accord à l’équipe FLEMME</Action>}
+        {accordActif && can.canSign && <><Recap agreed={agreement} cancellation={task.contract?.terms.cancellation}/>
           {can.viaFlemme && <p className="note">En signant, le déposant s’engage à payer ces frais de plateforme et la mission via Flemme. {RAPPEL_CONTOURNEMENT}</p>}
           <p className="note">Signature électronique simple : votre nom et votre acceptation sont enregistrés et horodatés. Ce n’est pas une signature qualifiée.</p>
           {field('Votre nom complet', 'signature', { max: 80 })}
@@ -82,8 +90,8 @@ export function Fiche({ state: { busy, actorId, files }, place, task, can, draft
       <p className="note">Flemme vérifie chaque proposition avant de la transmettre à la personne qui a publié la demande. {AVIS_MASQUAGE}</p>
       <Action disabled={busy} onClick={() => validated(() => { void mutate('apply', { ...offerInput(draft), draftId: place.draftId || null }, 'detail', t => notices.applied(t.offers.find(o => o.brigadier.id === actorId && o.status === 'pending'))); })}>Envoyer ma proposition</Action>
       <Action secondary disabled={busy} onClick={() => session.saveDraft({ id: place.draftId, kind: 'offer', taskId: task.id, fields: Object.fromEntries(OFFER_FIELDS.filter(k => draft[k]).map(k => [k, draft[k]])) }, d => keepDraft(d.id))}>Enregistrer le brouillon</Action></div>}
-    {(can.isOwner || can.isBrigadier) && <Pieces task={task} actorId={actorId} files={files[task.id]} busy={busy}/>}
-    {can.canReport && <Action secondary disabled={busy} onClick={() => go('report')}>Signaler un désaccord</Action>}
+    {pieces && (can.isOwner || can.isBrigadier) && <Pieces task={task} actorId={actorId} files={files[task.id]} busy={busy}/>}
+    {signalement && can.canReport && <Action secondary disabled={busy} onClick={() => go('report')}>Signaler un désaccord</Action>}
     {task.reports.map((r, i) => <div className="bubble" key={i}><span className="strong">Signalement de {r.actor.name}</span><span>{r.text}</span><span className="note">En attente d’examen manuel · {date(r.at)}</span></div>)}
     <Action secondary onClick={() => setShowHistory(!showHistory)}>{showHistory ? 'Masquer l’historique' : 'Voir l’historique conservé'}</Action>
     {showHistory && task.history.map((h, i) => <div key={i} className="history"><p>{h.text}</p><span className="note">{date(h.at)}</span></div>)}</>;

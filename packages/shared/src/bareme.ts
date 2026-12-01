@@ -7,8 +7,8 @@
 // - Bêta de janvier 2027 sans argent réel : paiement en « crédits fondateurs » (1 crédit = 1 € fictif), jamais convertibles
 //   en euros ; au lancement, ils deviennent des réductions sur les frais Flemme.
 //
-// Ce module ne change pas encore le calcul du serveur (flemme_v2.settings.commission_bps, 10 % fixe) : la bascule du serveur
-// sur ce barème demande une migration, prévue dans une PR à part. Montants en centimes.
+// Le serveur applique le même calcul (flemme_v2.frais_bareme, migration 20261201120000, testée dans supabase/tests/bareme.test.mjs)
+// et domain.ts l'utilise par défaut (FRAIS). Montants en centimes.
 
 export type Tranche = { jusqua: number | null; tauxBps: number };
 /** Tranches en centimes (bornes hautes) et taux en points de base (1500 = 15 %). */
@@ -62,12 +62,12 @@ export const BAREME_RESUME = 'Des frais de plateforme dégressifs, à la charge 
 /** Paramètres validés par Ben le 26/11/2026 (arbitrage A-02). Montants en centimes. */
 export const CREDITS_FONDATEURS = {
   nom: 'crédits fondateurs',
-  soldeInitial: 150,            // crédits offerts à l'inscription à la bêta
+  soldeInitial: 50,             // crédits offerts à l'inscription à la bêta (150 le 26/11, ramené à 50 par Ben le 01/12/2026)
   valeurFictive: 100,           // 1 crédit = 1 € fictif pendant la bêta
   reductionParCredit: 10,       // à l'ouverture : 1 crédit = 0,10 € de réduction sur les frais Flemme
   plafondReduction: 2000,       // 20 € de réduction au plus par membre
   validiteMois: 12,
-  resume: 'Pendant la bêta, aucun argent réel ne circule : les missions se paient en crédits fondateurs (1 crédit = 1 € fictif). Vous en recevez 150 à l’inscription, et Flemme recharge votre compte sur demande. Ils sont gratuits, ne s’achètent pas, ne s’échangent pas et ne seront jamais convertis en euros. À l’ouverture des paiements réels, le solde devient une réduction sur les frais Flemme (1 crédit = 0,10 €, 20 € au plus, valable 12 mois).',
+  resume: 'Pendant la bêta, aucun argent réel ne circule : les missions se paient en crédits fondateurs (1 crédit = 1 € fictif). Vous en recevez 50 à l’inscription, et Flemme recharge votre compte sur demande. Ils sont gratuits, ne s’achètent pas, ne s’échangent pas et ne seront jamais convertis en euros. À l’ouverture des paiements réels, le solde devient une réduction sur les frais Flemme (1 crédit = 0,10 €, 20 € au plus, valable 12 mois).',
 } as const;
 
 /** Familles mises en avant dans les exemples et la communication (les autres demandes restent acceptées). */

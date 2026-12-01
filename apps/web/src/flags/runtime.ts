@@ -3,7 +3,7 @@
 // 2. L'état réglé dans /admin est lu dans Supabase (public.flemme_flags), gardé pour l'onglet, relu au retour sur l'onglet (au plus une fois par minute).
 // 3. L'état « testeurs » s'appuie sur l'accès bêta vérifié par le serveur (beta/access.ts).
 // Un élément porte data-flag="cle" : il est masqué quand le flag est éteint. data-flag-off="cle" : montré seulement quand il est éteint.
-import { CLES, lireLignes, resoudreFlags, type CleFlag, type EtatFlags, type LigneFlag } from '../../../../packages/shared/src/flags.ts';
+import { CLES, flagDePage, lireLignes, repliPage, resoudreFlags, type CleFlag, type EtatFlags, type LigneFlag } from '../../../../packages/shared/src/flags.ts';
 import { hasBetaAccess } from '../beta/access.ts';
 import './flags.css';
 
@@ -17,7 +17,7 @@ const CACHE = 'flemme.flags.v1';
 const LIENS: Partial<Record<CleFlag, string>> = {
   'espace.premium': 'a[href*="premium"]',
   'espace.aide': 'a[href="#aide"], [data-beta-feature="aide"]',
-  'catalogue.services': 'a[href$="#services"], #services',
+  'page.services': 'a[href$="#services"], #services',
   'formulaires.resoudre': 'a[href*="resoudre"], a[href$="#find"]',
 };
 
@@ -62,11 +62,23 @@ export function appliquer() {
     const sel = LIENS[k];
     if (sel) document.querySelectorAll(sel).forEach(e => { if (!e.closest('[data-flag-ignore]')) marquer(e, !actif); });
   }
-  // Variantes globales : le configurateur /beta d'un testeur reste prioritaire (beta/runtime.ts).
-  root.dataset.flagTheme = etat['design.theme'].actif ? etat['design.theme'].valeur || 'clair' : 'clair';
-  root.dataset.flagNav = etat['navigation.style'].actif ? etat['navigation.style'].valeur || 'burger' : 'burger';
-  // Modèle affiché : les blocs data-modele="hybride" ou data-modele="ouvert" ne s'affichent que pour leur modèle (flags.css).
-  root.dataset.modele = etat['modele.version'].valeur || 'ouvert';
+  // Liens vers une page dont le flag « page.* » n’est pas actif pour ce visiteur : masqués (30/11/2026, v2.5.0).
+  document.querySelectorAll<HTMLAnchorElement>('a[href]').forEach(a => {
+    if (a.closest('[data-flag-ignore]')) return;
+    let u: URL; try { u = new URL(a.href, location.href); } catch { return; }
+    if (u.origin !== location.origin || u.hash && u.pathname === location.pathname) return;
+    const k = flagDePage(u.pathname);
+    if (k) marquer(a, !etat[k].actif);
+  });
+  gardePage();
+}
+
+/** Page éteinte (état « off ») : le visiteur part vers l’accueil ou la page d’attente. La fonction de bord Netlify fait de même côté serveur (netlify/edge-functions/flags-pages). */
+function gardePage() {
+  const k = flagDePage(location.pathname);
+  if (!k || etat[k].etat !== 'off') return;
+  const vers = repliPage(etat);
+  if (vers && vers !== location.pathname) location.replace(vers);
 }
 
 if (typeof window !== 'undefined') {
