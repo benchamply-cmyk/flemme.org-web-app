@@ -16,7 +16,7 @@ function apply(){
  document.querySelectorAll<HTMLElement>('a[href="#aide"], [data-beta-feature="aide"]').forEach(e=>{e.hidden=!v.features.aide;e.dataset.betaHidden='true';});
  // Lien Bêta : premier menu burger (app) ou navigation pastille de la vitrine (menu déroulant et panneau).
  const menus=document.querySelector('.pn')?[...document.querySelectorAll('#pnDeroulant, .pn-panneau')]:[...document.querySelectorAll('.burger-menu')].slice(0,1);
- menus.forEach(menu=>{if(!menu.querySelector('[data-beta-link]')){const a=document.createElement('a');a.href='/beta';a.textContent='Bêta';a.dataset.betaLink='true';menu.append(a);}});
+ menus.forEach(menu=>{if(!menu.querySelector('[data-beta-link]')){const a=document.createElement('a');a.href='/labo';a.textContent='Bêta';a.dataset.betaLink='true';menu.append(a);}});
 }
 addEventListener('flemme-beta-access',apply);addEventListener('flemme-flags',apply);addEventListener('storage',apply);
 new MutationObserver(apply).observe(document.body,{childList:true,subtree:true});
