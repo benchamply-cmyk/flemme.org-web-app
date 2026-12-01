@@ -3,6 +3,7 @@ import { AccountAccess } from '../beta/AccountAccess.tsx';
 import { DemoGateway, demoActors } from '../../../../packages/shared/src/index.ts';
 import { onlinePayment, openStripe, session } from '../session.ts';
 import { Abonnements } from './Abonnements.tsx';
+import { CreditsFondateurs } from '../credits/CreditsFondateurs.tsx';
 import { Action } from '../ui.tsx';
 import type { Ctx } from './contexte.ts';
 import { useFlag } from '../flags/useFlag.tsx';
@@ -20,6 +21,7 @@ export function Compte({ state: { gateway, busy, actorId }, go, draft, field, cl
     : <><p>Les comptes, annonces et discussions utilisent le service FLEMME configuré.</p>
       {mails && <p className="note">Vous recevez un e-mail à chaque étape importante de vos missions : proposition reçue ou retenue, accord à signer, mission livrée ou validée, et pour vos alertes de recherche.</p>}
       {onlinePayment && <><p className="note">Vous êtes Brigadier ? Activez vos paiements en ligne : Stripe vérifie votre identité et votre IBAN, puis verse votre part après chaque mission payée.</p><Action secondary disabled={busy} onClick={() => openStripe('onboarding')}>Recevoir mes paiements avec Stripe</Action></>}
+      <CreditsFondateurs/>
       <Abonnements busy={busy}/>
       <Action secondary disabled={busy} onClick={() => go('profile', { userId: undefined })}>Mon profil public · nom, présentation, avis</Action>
       <Action secondary disabled={busy} onClick={() => session.logout(home)}>Me déconnecter</Action>

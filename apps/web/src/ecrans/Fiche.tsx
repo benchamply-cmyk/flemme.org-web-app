@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { AVIS_MASQUAGE, AVIS_QUESTIONS, CONTRACT_FIELDS, DELAI_LIBERATION_JOURS, OFFER_FIELDS, liberationPossibleLe, PAIEMENT_OBLIGATOIRE, RAPPEL_CONTOURNEMENT, etapeArgent, etapeArgentLabel, budgetText, canEdit, categoryLabel, contractStatusLabel, date, deadlineLabel, modeLabel, money, notices, offerInput, offerReviewLabel, offerStatus, parseMoney, paymentNote, paymentStatus, reviewInput, reviewLabel, signatureInput, stars, taskStatus } from '../../../../packages/shared/src/index.ts';
+import { AVIS_MASQUAGE, AVIS_QUESTIONS, CONTRACT_FIELDS, DELAI_LIBERATION_JOURS, OFFER_FIELDS, liberationPossibleLe, PAIEMENT_OBLIGATOIRE, RAPPEL_CONTOURNEMENT, CREDITS_TEXTES, credits, soldeSuffisant, etapeArgent, etapeArgentLabel, budgetText, canEdit, categoryLabel, contractStatusLabel, date, deadlineLabel, modeLabel, money, notices, offerInput, offerReviewLabel, offerStatus, parseMoney, paymentNote, paymentStatus, reviewInput, reviewLabel, signatureInput, stars, taskStatus } from '../../../../packages/shared/src/index.ts';
 import { onlinePayment, openStripe, payoutStripe, session } from '../session.ts';
 import { Action, Bill, Recap } from '../ui.tsx';
 import { Pieces } from './Pieces.tsx';
 import { useFlag } from '../flags/useFlag.tsx';
 import type { Ctx } from './contexte.ts';
 import { ComparerOffres, Frise } from './Espace.tsx';
+import { relireCredits, useCredits } from '../credits/useCredits.ts';
 
 // Fiche d’une flemme : accord, paiement déclaratif, propositions, signalements et historique.
 export function Fiche({ state: { busy, actorId, files }, place, task, can, draft, field, go, mutate, validated, keepDraft }: Ctx) {
@@ -15,7 +16,10 @@ export function Fiche({ state: { busy, actorId, files }, place, task, can, draft
   const confiance = useFlag('espace.confiance').actif;
   // Flags v2.5.0 (30/11/2026) : paiement, accord, pièces jointes et signalement se masquent chacun depuis /admin.
   const paiement = useFlag('paiement.checkout').actif, accordActif = useFlag('espace.accord').actif, pieces = useFlag('espace.pieces').actif, signalement = useFlag('espace.signalement').actif;
+  // Crédits fondateurs (flag espace.credits, migration 20261201140000) : paiement simulé débité en crédits.
+  const compteCredits = useCredits();
   if (!task) return null;
+  const enCredits = task.paymentMode === 'simulation' ? compteCredits : null;
   const questions = task.questions || [];
   const { agreement } = task;
   const preview = (() => { try { const n = parseMoney(draft.amount || ''); return n != null ? <Bill amount={n}/> : null; } catch { return null; } })();
@@ -32,6 +36,8 @@ export function Fiche({ state: { busy, actorId, files }, place, task, can, draft
       {can.viaFlemme && <p className="muted">{etapeArgentLabel[etapeArgent(task)]}</p>}
       {paiement && can.canPay && <><p className="note">{PAIEMENT_OBLIGATOIRE}</p>{task.paymentMode === 'stripe'
         ? <Action disabled={busy} onClick={() => openStripe('checkout', task.id, 'signature')}>Payer par carte via Flemme · {money(agreement.total)}</Action>
+        : enCredits ? <><p className="note">Solde : {credits(enCredits.solde)}. {soldeSuffisant(enCredits, agreement.total) ? 'Le total est débité maintenant et gardé jusqu’à la validation.' : CREDITS_TEXTES.insuffisant}</p>
+          <Action disabled={busy} onClick={() => mutate('pay', {}, 'detail', notices.paid).then(() => relireCredits())}>Payer avec mes crédits fondateurs · {credits(agreement.total)}</Action></>
         : <Action disabled={busy} onClick={() => mutate('pay', {}, 'detail', notices.paid)}>Payer via Flemme · {money(agreement.total)} (simulation)</Action>}</>}
       {can.canPayout && <Action secondary disabled={busy} onClick={() => payoutStripe(task.id)}>Verser la part du Brigadier · {money(agreement.payout ?? agreement.amount)}</Action>}
       {confiance && task.deliveredAt && task.status === 'assigned' && <p className="note">Mission déclarée livrée le {date(task.deliveredAt)}. {can.isOwner
