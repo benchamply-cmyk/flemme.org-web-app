@@ -58,7 +58,7 @@ export const FLAGS = {
   'page.configurateur': page('Configurateur bêta', 'Page /labo (configurateur des testeurs, ex-/beta ; l’accès reste vérifié par le serveur).', env('tous', 'tous', 'tous'), 'Outils de l’équipe'),
   // ——— Sections de la page d’attente : éteinte, la section est retirée au build (redéployer après la bascule). ———
   'attente.demo': page('Démo « Essayer »', 'Section démo de la page d’attente (#demo).', env('tous', 'tous', 'tous'), 'Page d’attente'),
-  'attente.jeux': page('Jeux', 'Les six jeux de Je patiente (#jeux et sections de jeux).', env('tous', 'tous', 'tous'), 'Page d’attente'),
+  'attente.jeux': page('Jeux', 'Les six jeux de la page d’attente et de Je patiente (#je-patiente, #jeux et sections de jeux). Éteint en prod (demande de Ben du 01/12/2026).', env('tous', 'tous', 'off'), 'Page d’attente'),
   'attente.inscription': page('Inscription membre fondateur', 'Carte et formulaire « Devenez membre fondateur » de Je patiente.', env('tous', 'tous', 'tous'), 'Page d’attente'),
   'attente.faq': page('FAQ de la page d’attente', 'Questions fréquentes de la page d’attente (#faq).', env('tous', 'tous', 'tous'), 'Page d’attente'),
   // ——— Mon espace ———

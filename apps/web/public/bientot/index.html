@@ -404,7 +404,7 @@ html.rg[data-th-taille="oui"] body.lp h1.lp-hero-titre { font-size: min(var(--th
   </script>
 
   <!-- 6. « Je patiente » (suggestion) : aperçu des mini-jeux, la page complète est je-patiente.html (bouton dans le menu). -->
-  <section class="lp-section" id="je-patiente">
+  <section class="lp-section" id="je-patiente" data-flag="attente.jeux">
     <div class="vc-entete-section"><p class="lp-etiquette">Pour patienter</p></div>
     <h2 class="lp-titre titre-p">Flemme de <em>patienter</em>&#8239;?</h2>
     <p class="lp-intro">Six mini-jeux pour mesurer votre flemme sans vous fatiguer. Le gagnant est souvent celui qui en fait le moins. Devenez membre fondateur au passage, on vous prévient au lancement.</p>
@@ -460,7 +460,7 @@ html.rg[data-th-taille="oui"] body.lp h1.lp-hero-titre { font-size: min(var(--th
           <input class="vc-pot" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
           <p class="vc-erreur" data-erreur aria-live="polite"></p>
           <button type="submit" class="lp-bouton noir" style="width:100%">Devenir membre fondateur<span class="lp-fleche" aria-hidden="true"><svg viewBox="0 0 20 12" width="18" height="11"><path d="M1 6h17M13 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
-          <p class="vc-compte-deja">En attendant la bêta&#8239;: <a class="lp-lien vc-lien" href="je-patiente.html#jeux">six jeux pour patienter</a></p>
+          <p class="vc-compte-deja" data-flag="attente.jeux">En attendant la bêta&#8239;: <a class="lp-lien vc-lien" href="je-patiente.html#jeux">six jeux pour patienter</a></p>
         </form>
       </div>
     </div>

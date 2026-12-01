@@ -55,12 +55,13 @@ test('lecture : appel public sans session, repli null si erreur', async () => {
 });
 
 test('référence du 30/11/2026 (Drive) : défauts bêta, preprod et prod', () => {
+  // Écart voulu : attente.jeux éteint en prod (demande de Ben du 01/12/2026, PR #133).
   for (const k of ['modele.version', 'design.theme', 'navigation.style', 'catalogue.services']) assert.ok(!(k in FLAGS), k + ' retiré');
   // Bêta : tout allumé ; preprod : tout allumé.
   for (const env of ['beta', 'preprod', 'local'] as const) for (const k of CLES)
     assert.equal(resoudreFlags(env, null, false)[k].etat, env === 'preprod' && k === 'espace.pre_beta' ? 'off' : 'tous', `${env} ${k}`);
   const prod = resoudreFlags('prod', null, false);
-  const allumesProd = ['page.attente', 'page.je_patiente', 'page.configurateur', 'attente.demo', 'attente.jeux', 'attente.inscription', 'attente.faq',
+  const allumesProd = ['page.attente', 'page.je_patiente', 'page.configurateur', 'attente.demo', 'attente.inscription', 'attente.faq',
     'espace.refonte', 'espace.pre_beta', 'formulaires.deleguer', 'formulaires.resoudre'];
   for (const k of CLES) assert.equal(prod[k].etat, allumesProd.includes(k) ? 'tous' : 'off', 'prod ' + k);
 });

@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Devenez membre fondateur de Flemme.org avant la bêta (janvier 2027) et patientez avec six mini-jeux pour mesurer votre flemme, sans vous fatiguer.">
+<meta name="description" content="Devenez membre fondateur de Flemme.org avant la bêta (janvier 2027) : 50 € de crédits fondateurs offerts, un e-mail suffit, aucun compte à créer.">
 <link rel="canonical" href="https://flemme.org/bientot/je-patiente.html">
 <meta name="theme-color" content="#4dbc7c">
 <!-- Aperçu de partage (29/11/2026) : image 1200×630 dans marque/partage.jpg. -->
@@ -13,14 +13,14 @@
 <meta property="og:locale" content="fr_FR">
 <meta property="og:url" content="https://flemme.org/bientot/je-patiente.html">
 <meta property="og:title" content="Je patiente · la salle d’attente de Flemme.org">
-<meta property="og:description" content="Devenez membre fondateur de Flemme.org avant la bêta (janvier 2027) et patientez avec six mini-jeux pour mesurer votre flemme, sans vous fatiguer.">
+<meta property="og:description" content="Devenez membre fondateur de Flemme.org avant la bêta (janvier 2027) : 50 € de crédits fondateurs offerts, un e-mail suffit, aucun compte à créer.">
 <meta property="og:image" content="https://flemme.org/bientot/marque/partage.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Logo ruban de Flemme et le titre « Une flemme, des solutions », bêta en janvier 2027.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Je patiente · la salle d’attente de Flemme.org">
-<meta name="twitter:description" content="Devenez membre fondateur de Flemme.org avant la bêta (janvier 2027) et patientez avec six mini-jeux pour mesurer votre flemme, sans vous fatiguer.">
+<meta name="twitter:description" content="Devenez membre fondateur de Flemme.org avant la bêta (janvier 2027) : 50 € de crédits fondateurs offerts, un e-mail suffit, aucun compte à créer.">
 <meta name="twitter:image" content="https://flemme.org/bientot/marque/partage.jpg">
 <link rel="icon" type="image/svg+xml" href="marque/flemme-ruban.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="marque/favicon-32.png">
@@ -135,7 +135,7 @@ html.rg body.lp header#haut .vc-jeux-grille{margin-top:0!important}
 <header class="lp-section vc-fm-hero fond-flemme flemme-chrome-home" data-fond="lumiere" id="haut">
   <p class="lp-etiquette">Salle d’attente · bêta en janvier 2027</p>
   <h1 class="lp-titre titre-p">Devenez membre fondateur, <em>on s’occupe du reste.</em></h1>
-  <p class="lp-intro">Flemme ouvre bientôt. Pour passer devant tout le monde sans vous lever, devenez membre fondateur&#8239;: un e-mail suffit, aucun compte à créer. Ensuite, six jeux pour patienter. Ou beaucoup, on ne juge pas.</p>
+  <p class="lp-intro">Flemme ouvre bientôt. Pour passer devant tout le monde sans vous lever, devenez membre fondateur&#8239;: un e-mail suffit, aucun compte à créer.<span data-flag="attente.jeux"> Ensuite, six jeux pour patienter. Ou beaucoup, on ne juge pas.</span></p>
   <div class="sa-ticket revele" aria-label="Votre carte de membre fondateur">
     <span class="sa-ticket-tete">Membre fondateur</span>
     <b class="sa-ticket-num" id="saTicket">J-…</b>
@@ -364,7 +364,9 @@ html.rg body.lp header#haut .vc-jeux-grille{margin-top:0!important}
   $('saTicketPied').textContent = jours ? (jours > 1 ? 'jours' : 'jour') + ' avant l’ouverture de la bêta' : 'la bêta ouvre aujourd’hui';
   const file = ['Un Brigadier imaginaire vient de passer devant vous. Pardon.', 'Votre canapé confirme&#8239;: vous êtes bien installé.',
     'Musique d’attente&#8239;: imaginez quelque chose de très calme.', 'Le guichet est fermé, mais les jeux sont ouverts.',
-    'Temps d’attente estimé&#8239;: largement de quoi faire une sieste.', 'Un koala vient de devenir membre fondateur. Il est juste après vous.'];
+    'Temps d’attente estimé&#8239;: largement de quoi faire une sieste.', 'Un koala vient de devenir membre fondateur. Il est juste après vous.']
+    // Jeux éteints (flag attente.jeux, prod au 01/12/2026) : pas de message qui parle des jeux.
+    .filter(m => !/jeux/.test(m) || ($('jeux') && getComputedStyle($('jeux')).display !== 'none'));
   let fi = 0;
   if (!reduit) setInterval(() => { const el = $('saFile'); el.classList.add('cache'); setTimeout(() => { fi = (fi + 1) % file.length; el.innerHTML = file[fi]; el.classList.remove('cache'); }, 400); }, 5000);
   // Formulaire des membres fondateurs : envoi par fondateur.js ; le profil du test express part avec l’inscription.
