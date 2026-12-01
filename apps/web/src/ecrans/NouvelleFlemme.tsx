@@ -1,4 +1,4 @@
-import { BUDGET_RANGES, CATEGORIES, DEADLINES, MODES, TASK_FIELDS, commissionNote, notices, price, money, parseMoney, taskInput } from '../../../../packages/shared/src/index.ts';
+import { BUDGET_RANGES, CATEGORIES, DEADLINES, DEMANDES_MODELES, FAMILLES_MODELES, MODES, TASK_FIELDS, champsModele, commissionNote, modeleACompleter, modeleParId, notices, price, money, parseMoney, taskInput } from '../../../../packages/shared/src/index.ts';
 import { session } from '../session.ts';
 import { Action } from '../ui.tsx';
 import { Dictee } from './Dictee.tsx';
@@ -15,6 +15,8 @@ export function NouvelleFlemme({ state: { busy }, place, task, draft, field, cho
   const editing = place.screen === 'edit' && !!task;
   // Pré-bêta (flag espace.pre_beta) : la demande est gardée en brouillon sur le compte, publiée à la bêta.
   const preBeta = useFlag('espace.pre_beta').actif && !editing, dictee = useFlag('espace.dictee').actif;
+  // Demandes modèles (flag formulaires.modeles) : proposées sur une demande neuve, hors formule « autre » ou « devis ».
+  const modeles = useFlag('formulaires.modeles').actif;
   // Demande commencée sans compte sur la page Déléguer de la vitrine : reprise une fois, à l’ouverture du formulaire
   // (après connexion ou création du compte). La formule de l’adresse (?formule=) est remise si la connexion l’a effacée.
   useEffect(() => {
@@ -27,7 +29,9 @@ export function NouvelleFlemme({ state: { busy }, place, task, draft, field, cho
   const estimate = (() => { try { const n = parseMoney(draft.amount || '', true); return n ? price(n) : null; } catch { return null; } })();
   // Formule hors catalogue (« Autres services », « Demande de devis ») : l’équipe propose le prix, pas de budget demandé.
   const formule: Formule | null = !editing && (draft.formule === 'autre' || draft.formule === 'devis') ? draft.formule : null, f = formule ? FORMULES[formule] : null;
+  const modele = modeleParId(draft.modele);
   const send = () => validated(() => {
+    if (modele && modeleACompleter(draft.details)) throw new Error('Complétez les passages entre crochets de la description avant d’envoyer.');
     const saisie = taskInput(draft), data = formule ? { ...saisie, title: titreAvecFormule(String(saisie.title), formule), budget: null, budgetRange: null } : saisie;
     if (editing) void mutate('edit', data, 'detail', t => t.review === 'pending' ? 'Demande modifiée et renvoyée pour validation.' : notices.edited);
     else void mutate('create', { ...data, draftId: place.draftId || null }, 'detail', t => t.review === 'pending' ? notices.sentForReview : notices.published);
@@ -41,6 +45,13 @@ export function NouvelleFlemme({ state: { busy }, place, task, draft, field, cho
     <h1 className="heading">{editing ? 'Modifier ma demande' : place.draftId ? 'Reprendre ma demande' : f ? f.titre : 'Qu’aimeriez-vous déléguer ?'}</h1>
     <p className="muted">{f ? f.intro : 'Pas besoin d’un brief parfait. Commencez avec vos mots.'}</p>
     {f && <ol className="note">{f.etapes.map(e => <li key={e}>{e}</li>)}</ol>}
+    {modeles && !editing && !f && <section className="modeles" aria-labelledby="modeles-titre">
+      <h2 className="section-title" id="modeles-titre">Partir d’un modèle</h2>
+      <p className="muted">Un clic pour pré-remplir la demande, puis complétez les passages entre crochets.</p>
+      <div className="row">{DEMANDES_MODELES.map(m => <button type="button" key={m.id} className={'btn small ' + (draft.modele === m.id ? '' : 'secondary')} disabled={busy}
+        aria-pressed={draft.modele === m.id} title={FAMILLES_MODELES[m.famille]} onClick={() => fill(champsModele(m))}>{m.libelle}</button>)}</div>
+      {modele && <p className="note">Prix conseillé : {money(modele.prixConseille * 100)} pour la personne qui vous aide, soit {money(price(modele.prixConseille * 100).total)} frais Flemme compris. C’est une indication : vous pouvez le changer, et le prix final se fixe avec le Brigadier.</p>}
+    </section>}
     {field('Décrivez ce dont vous avez besoin', 'details', { multiline: true, hint: f ? f.aide : 'Exemple : « J’aimerais mettre mon CV à jour avant vendredi. » Le résultat attendu, ce qui vous bloque…' })}
     {dictee && <Dictee disabled={busy} current={draft.details || ''} onText={details => fill({ details })}/>}
     {field('Un titre court pour votre demande', 'title', { hint: 'Ex. Mettre mon CV à jour' })}

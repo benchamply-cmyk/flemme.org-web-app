@@ -143,3 +143,6 @@ p > .tag + .tag { margin-left: 6px; }
 .app .choice:active { transform: translateY(-1px); box-shadow: 0 1px 0 rgba(16, 30, 42, .04), 0 18px 36px -18px rgba(34, 83, 55, .3); }
 .app .choice-title { font-weight: 600; text-transform: none; letter-spacing: -.02em; }
 .app .card { border-width: 1px; border-color: rgba(16, 30, 42, .14); box-shadow: 0 1px 0 rgba(16, 30, 42, .04), 0 18px 40px -22px rgba(34, 83, 55, .25); }
+
+/* Demandes modèles (flag formulaires.modeles, 01/12/2026) : boutons alignés à gauche, serrés. */
+.modeles .row { justify-content: flex-start; gap: 8px; }
