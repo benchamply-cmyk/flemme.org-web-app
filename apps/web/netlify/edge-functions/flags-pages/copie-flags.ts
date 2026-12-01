@@ -103,6 +103,9 @@ export const FLAGS = {
     description: 'Éteint : le formulaire affiche « bientôt disponible » et la base refuse les nouvelles demandes.' },
   'formulaires.resoudre': { domaine: 'Formulaires', libelle: 'Parcours « Résoudre »', type: 'coupe-circuit', defaut: env('tous', 'tous', 'tous'), creeLe: '2026-11-16',
     description: 'Éteint : masque « Résoudre une flemme » et la base refuse les candidatures.' },
+  // Demandes modèles (01/12/2026, demande de Ben, recommandation n° 6) : interface seulement, la demande suit les contrôles habituels.
+  'formulaires.modeles': { domaine: 'Formulaires', libelle: 'Demandes modèles', type: 'lancement', defaut: env('tous', 'tous', 'off'), creeLe: '2026-12-01',
+    description: 'Allumé : le formulaire « Déléguer » propose six demandes pré-remplies (argent, relances, résiliations, papiers, vente) avec un prix conseillé. Éteint : formulaire vide.' },
 } as const satisfies Record<string, DefinitionFlag>;
 
 export type CleFlag = keyof typeof FLAGS;

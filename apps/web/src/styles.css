@@ -150,3 +150,5 @@ p > .tag + .tag { margin-left: 6px; }
 .credits-mouvements li { padding: 6px 0; border-bottom: 1px solid var(--line, #e5e5e5); align-items: flex-start; }
 .credits-debit { color: var(--danger, #b42318); }
 .credits-credit { color: var(--ok, #1f7a4d); }
+/* Demandes modèles (flag formulaires.modeles, 01/12/2026) : boutons alignés à gauche, serrés. */
+.modeles .row { justify-content: flex-start; gap: 8px; }
