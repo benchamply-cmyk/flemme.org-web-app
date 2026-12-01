@@ -25,7 +25,8 @@ test('accueil éteint : / part vers la page d’attente, sans boucle ; sans repl
   const e = etat('prod');
   assert.deepEqual(decider('/', e, false), { renvoi: '/bientot/' });
   assert.deepEqual(decider('/faq', e, false), { renvoi: '/bientot/' });
-  assert.equal(decider('/bientot/', e, false), null);
+  // Jeux éteints en prod (01/12/2026) : la page d’attente est servie, avec le style qui les masque.
+  assert.deepEqual(decider('/bientot/', e, false), { style: '<style data-flags-bord>[data-flag="attente.jeux"],a[href$="#jeux"]{display:none!important}</style>' });
   assert.equal(decider('/faq', etat('prod', [off('page.attente')]), false), null);
   const sansAttente = etat('preprod', [off('page.attente')]);
   assert.deepEqual(decider('/bientot/', sansAttente, false), { renvoi: '/' });

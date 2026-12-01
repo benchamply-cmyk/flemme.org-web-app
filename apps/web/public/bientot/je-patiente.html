@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Devenez membre fondateur de Flemme.org avant la bêta (janvier 2027) et patientez avec six mini-jeux pour mesurer votre flemme, sans vous fatiguer.">
+<meta name="description" content="Devenez membre fondateur de Flemme.org avant la bêta (janvier 2027) : 50 € de crédits fondateurs offerts, un e-mail suffit, aucun compte à créer.">
 <link rel="canonical" href="https://flemme.org/bientot/je-patiente.html">
 <meta name="theme-color" content="#4dbc7c">
 <!-- Aperçu de partage (29/11/2026) : image 1200×630 dans marque/partage.jpg. -->
@@ -13,14 +13,14 @@
 <meta property="og:locale" content="fr_FR">
 <meta property="og:url" content="https://flemme.org/bientot/je-patiente.html">
 <meta property="og:title" content="Je patiente · la salle d’attente de Flemme.org">
-<meta property="og:description" content="Devenez membre fondateur de Flemme.org avant la bêta (janvier 2027) et patientez avec six mini-jeux pour mesurer votre flemme, sans vous fatiguer.">
+<meta property="og:description" content="Devenez membre fondateur de Flemme.org avant la bêta (janvier 2027) : 50 € de crédits fondateurs offerts, un e-mail suffit, aucun compte à créer.">
 <meta property="og:image" content="https://flemme.org/bientot/marque/partage.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Logo ruban de Flemme et le titre « Une flemme, des solutions », bêta en janvier 2027.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Je patiente · la salle d’attente de Flemme.org">
-<meta name="twitter:description" content="Devenez membre fondateur de Flemme.org avant la bêta (janvier 2027) et patientez avec six mini-jeux pour mesurer votre flemme, sans vous fatiguer.">
+<meta name="twitter:description" content="Devenez membre fondateur de Flemme.org avant la bêta (janvier 2027) : 50 € de crédits fondateurs offerts, un e-mail suffit, aucun compte à créer.">
 <meta name="twitter:image" content="https://flemme.org/bientot/marque/partage.jpg">
 <link rel="icon" type="image/svg+xml" href="marque/flemme-ruban.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="marque/favicon-32.png">
@@ -135,7 +135,7 @@ html.rg body.lp header#haut .vc-jeux-grille{margin-top:0!important}
 <header class="lp-section vc-fm-hero fond-flemme flemme-chrome-home" data-fond="lumiere" id="haut">
   <p class="lp-etiquette">Salle d’attente · bêta en janvier 2027</p>
   <h1 class="lp-titre titre-p">Devenez membre fondateur, <em>on s’occupe du reste.</em></h1>
-  <p class="lp-intro">Flemme ouvre bientôt. Pour passer devant tout le monde sans vous lever, devenez membre fondateur&#8239;: un e-mail suffit, aucun compte à créer. Ensuite, six jeux pour patienter. Ou beaucoup, on ne juge pas.</p>
+  <p class="lp-intro">Flemme ouvre bientôt. Pour passer devant tout le monde sans vous lever, devenez membre fondateur&#8239;: un e-mail suffit, aucun compte à créer.<span data-flag="attente.jeux"> Ensuite, six jeux pour patienter. Ou beaucoup, on ne juge pas.</span></p>
   <div class="sa-ticket revele" aria-label="Votre carte de membre fondateur">
     <span class="sa-ticket-tete">Membre fondateur</span>
     <b class="sa-ticket-num" id="saTicket">J-…</b>
@@ -151,22 +151,24 @@ html.rg body.lp header#haut .vc-jeux-grille{margin-top:0!important}
 <section class="lp-section sa-inscription" id="inscription" data-flag="attente.inscription" aria-labelledby="saTitre">
   <p class="lp-etiquette">Membres fondateurs</p>
   <h2 class="lp-titre titre-p" id="saTitre">Devenez membre <em>fondateur.</em></h2>
-  <p class="lp-intro">Prévenu en priorité de l’ouverture, des avantages réservés aux fondateurs et les coulisses du lancement. Le message est déjà écrit&#8239;: il ne reste qu’à l’envoyer.</p>
-  <form class="lp-contact-boite revele vc-contact-form" id="formContact" novalidate>
-    <div class="vc-contact-tete">
-      <h3>Votre place, en un envoi.</h3>
-      <p class="vc-contact-mail-ligne"><b class="lp-contact-mail" id="contactMail">bonjour@flemme.org</b> <button type="button" class="vc-lien-copier" id="copier">Copier l’adresse</button><span class="vc-copie-note" id="copieNote" aria-live="polite"></span></p>
-    </div>
+  <p class="lp-intro">Prévenu en priorité de l’ouverture, 50&#8239;€ de crédits fondateurs offerts sur votre compte et les coulisses du lancement. Un prénom, un e-mail, et c’est fait.</p>
+  <!-- Vrai formulaire (1er déc. 2026, demande de Ben) : enregistré par /api/fondateur, plus de messagerie à ouvrir. -->
+  <form class="lp-contact-boite revele vc-fondateur" data-fondateur data-source="je-patiente" data-jeux="#jeux" novalidate>
+    <h3>Votre place, en 20 secondes.</h3>
     <div class="vc-ligne2">
-      <div class="vc-champ"><label for="kNom">Prénom</label><input class="vc-input" id="kNom" autocomplete="given-name" maxlength="40"></div>
-      <div class="vc-champ"><label for="kMail">Votre e-mail</label><input class="vc-input" id="kMail" type="email" autocomplete="email" placeholder="prenom@exemple.fr"></div>
+      <div class="vc-champ"><label for="kNom">Prénom <small>(facultatif)</small></label><input class="vc-input" id="kNom" name="prenom" autocomplete="given-name" maxlength="60"></div>
+      <div class="vc-champ"><label for="kMail">Votre e-mail</label><input class="vc-input" id="kMail" name="email" type="email" autocomplete="email" maxlength="254" placeholder="prenom@exemple.fr" required></div>
     </div>
-    <div class="vc-champ"><label for="kObjet">Objet</label><input class="vc-input" id="kObjet" maxlength="120"></div>
-    <div class="vc-champ"><label for="kMsg">Votre message <small>(prérempli, modifiable)</small></label><textarea class="vc-textarea" id="kMsg" rows="12" maxlength="1500"></textarea></div>
-    <p class="vc-erreur" id="kErreur" aria-live="polite"></p>
+    <fieldset class="vc-fondateur-choix"><legend>Vous voulez surtout</legend>
+      <label><input type="radio" name="interet" value="deleguer" checked> déléguer mes flemmes</label>
+      <label><input type="radio" name="interet" value="resoudre"> résoudre celles des autres</label>
+      <label><input type="radio" name="interet" value="les_deux"> les deux</label>
+    </fieldset>
+    <label class="vc-fondateur-ok"><input type="checkbox" name="consentement" required> <span>J’accepte d’être prévenu par e-mail du lancement de la bêta. Votre adresse ne sert qu’à cela&#8239;; désinscription sur simple e-mail (<a href="confidentialite.html">confidentialité</a>).</span></label>
+    <input class="vc-pot" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="vc-erreur" data-erreur aria-live="polite"></p>
     <div class="vc-contact-envoi">
-      <button type="submit" class="lp-bouton noir">Envoyer ma demande<span class="lp-fleche" aria-hidden="true"><svg viewBox="0 0 20 12" width="18" height="11"><path d="M1 6h17M13 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
-      <p class="vc-contact-note">L’envoi ouvre votre messagerie avec le message prêt, adressé à bonjour@flemme.org. Votre adresse ne sert qu’à vous répondre et à vous prévenir du lancement&#8239;; un simple e-mail suffit pour quitter la liste (<a href="confidentialite.html">confidentialité</a>).</p>
+      <button type="submit" class="lp-bouton noir">Devenir membre fondateur<span class="lp-fleche" aria-hidden="true"><svg viewBox="0 0 20 12" width="18" height="11"><path d="M1 6h17M13 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
     </div>
   </form>
 </section>
@@ -362,40 +364,14 @@ html.rg body.lp header#haut .vc-jeux-grille{margin-top:0!important}
   $('saTicketPied').textContent = jours ? (jours > 1 ? 'jours' : 'jour') + ' avant l’ouverture de la bêta' : 'la bêta ouvre aujourd’hui';
   const file = ['Un Brigadier imaginaire vient de passer devant vous. Pardon.', 'Votre canapé confirme&#8239;: vous êtes bien installé.',
     'Musique d’attente&#8239;: imaginez quelque chose de très calme.', 'Le guichet est fermé, mais les jeux sont ouverts.',
-    'Temps d’attente estimé&#8239;: largement de quoi faire une sieste.', 'Un koala vient de devenir membre fondateur. Il est juste après vous.'];
+    'Temps d’attente estimé&#8239;: largement de quoi faire une sieste.', 'Un koala vient de devenir membre fondateur. Il est juste après vous.']
+    // Jeux éteints (flag attente.jeux, prod au 01/12/2026) : pas de message qui parle des jeux.
+    .filter(m => !/jeux/.test(m) || ($('jeux') && getComputedStyle($('jeux')).display !== 'none'));
   let fi = 0;
   if (!reduit) setInterval(() => { const el = $('saFile'); el.classList.add('cache'); setTimeout(() => { fi = (fi + 1) % file.length; el.innerHTML = file[fi]; el.classList.remove('cache'); }, 400); }, 5000);
-  const OBJET = 'Devenir membre fondateur de Flemme.org';
-  const corps = (prenom = '') => ['Bonjour l’équipe Flemme,', '',
-    'Je souhaite devenir membre fondateur de Flemme.org.', '',
-    'Merci de m’inscrire parmi les membres fondateurs pour :',
-    '– être prévenu(e) en priorité de l’ouverture de la bêta, en janvier 2027 ;',
-    '– profiter des avantages réservés aux membres fondateurs ;',
-    '– recevoir les informations privilégiées sur le lancement de la plateforme.', '',
-    'Ce qui m’intéresse surtout : déléguer mes flemmes / résoudre celles des autres / les deux (rayez la mention inutile, ou pas).',
-    ...(profilTest ? ['Mon profil de flemme (test de Je patiente) : ' + profilTest + '.'] : []), '',
-    'À bientôt,', prenom || '[Votre prénom]'].join('\n');
-  let touche = false;
-  $('kObjet').value = OBJET; $('kMsg').value = corps();
-  $('kMsg').addEventListener('input', () => { touche = true; });
-  $('kNom').addEventListener('input', () => { if (!touche) $('kMsg').value = corps($('kNom').value.trim()); });
-  // Les boutons des jeux mènent au formulaire : le message reprend le profil du test tant qu’il n’a pas été modifié.
-  document.querySelectorAll('a[href="#inscription"]').forEach(a => a.addEventListener('click', () => { if (!touche) $('kMsg').value = corps($('kNom').value.trim()); setTimeout(() => $('kNom').focus({ preventScroll: true }), 500); }));
-  $('formContact').addEventListener('submit', e => {
-    e.preventDefault();
-    const err = $('kErreur'), nom = $('kNom').value.trim(), mail = $('kMail').value.trim(), msg = $('kMsg').value.trim(), objet = $('kObjet').value.trim() || OBJET;
-    err.textContent = '';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) { err.textContent = 'Il manque une adresse e-mail valide pour vous prévenir.'; $('kMail').focus(); return; }
-    if (msg.length < 5) { err.textContent = 'Votre message est un peu court, même pour un flemmard.'; $('kMsg').focus(); return; }
-    location.href = 'mailto:bonjour@flemme.org?subject=' + encodeURIComponent(objet) + '&body=' + encodeURIComponent(msg + '\n\n' + (nom || '') + ' <' + mail + '>');
-    toast('Bienvenue parmi les fondateurs&#8239;! Votre messagerie s’ouvre, il ne reste qu’à envoyer. En attendant la bêta, un petit jeu&#8239;?'.replace(/&#8239;/g, '\u202f'));
-    setTimeout(() => $('jeux').scrollIntoView({ behavior: reduit ? 'auto' : 'smooth' }), 1600);
-  });
-  $('copier').addEventListener('click', () => {
-    const fait = () => { $('copieNote').textContent = 'Adresse copiée.'; };
-    if (navigator.clipboard) navigator.clipboard.writeText('bonjour@flemme.org').then(fait, () => { $('copieNote').textContent = 'Copie impossible : bonjour@flemme.org'; });
-    else $('copieNote').textContent = 'bonjour@flemme.org';
-  });
+  // Formulaire des membres fondateurs : envoi par fondateur.js ; le profil du test express part avec l’inscription.
+  window.flemmeProfilTest = () => profilTest;
+  document.querySelectorAll('a[href="#inscription"]').forEach(a => a.addEventListener('click', () => { setTimeout(() => { const c = $('kNom'); if (c) c.focus({ preventScroll: true }); }, 500); }));
 
   /* ---- « Je patiente » : test express et défi du canapé ---- */
   const aiguille = v => { $('aiguille').style.transform = `rotate(${(Math.max(0, Math.min(100, v)) - 50) * 1.8}deg)`; };
@@ -755,6 +731,7 @@ html.rg body.lp header#haut .vc-jeux-grille{margin-top:0!important}
 })();
 </script>
 <script src="commun-g1.js"></script>
+<script src="fondateur.js"></script>
 <script>
 /* Menu replié au défilement, comme sur la page d’attente : seul le logo reste, réduit. */
 (() => {
