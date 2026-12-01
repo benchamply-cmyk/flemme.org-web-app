@@ -30,7 +30,7 @@ for (const file of (await readdir(dir)).filter(f => f.endsWith('.sql')).sort()) 
   await db.exec(await readFile(new URL(file, dir), 'utf8'));
 }
 // Ces tests portent sur le contrat d'origine : la validation des demandes (parcours.test.mjs) est coupée.
-await db.exec('update flemme_v2.settings set moderation_tasks = false, moderation_offers = false, moderation_agreements = false');
+await db.exec("update flemme_v2.settings set moderation_tasks = false, moderation_offers = false, moderation_agreements = false, fee_schedule = 'taux'");
 // Comptes créés après : le déclencheur crée le profil.
 await addUser(users[2], 'camille@example.com', { display_name: '  Camille  ' });
 await addUser(users[3], 'pas-confirme@example.com', null, false);

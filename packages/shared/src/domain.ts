@@ -3,6 +3,7 @@ import { BUDGET_RANGES, CATEGORIES, DEADLINES, MODES } from './parcours.ts';
 import type { Contract, MyReview, OfferReview } from './accord.ts';
 import type { ModePaiement, StatutPaiement } from './monetisation.ts';
 import type { Question } from './confiance.ts';
+import { fraisBareme, tauxEffectifBps } from './bareme.ts';
 import { liberationAutomatique, masquerCoordonnees } from './confiance.ts';
 
 export type Actor = { id: string; name: string };
@@ -54,7 +55,7 @@ export type Command = 'edit' | 'offer' | 'message' | 'accept' | 'decline' | 'com
 export type Input = Record<string, unknown>;
 /*
  * Commission FLEMME, configurable. Le modèle économique n'est pas encore tranché (roadmap V2) :
- * - 'ajout' : la commission s'ajoute au forfait du Brigadier (modèle actuel, 10 %).
+ * - 'ajout' : les frais s'ajoutent au forfait du Brigadier (modèle actuel, barème dégressif : voir FRAIS).
  *   Le déposant paie forfait + commission, le membre reçoit tout son forfait.
  * - 'prelevement' : la commission est prise sur le prix payé par le déposant.
  *   Exemple « 65 % reversés au membre » : { model: 'prelevement', rateBps: 3500 }.
@@ -62,19 +63,31 @@ export type Input = Record<string, unknown>;
  * (table flemme_mobile_v1.settings) ; un test vérifie que les deux restent identiques.
  */
 export type CommissionModel = 'ajout' | 'prelevement';
-export type CommissionConfig = { model: CommissionModel; rateBps: number };
+export type CommissionConfig = { model: CommissionModel; rateBps: number; bareme?: boolean };
+/** Ancien réglage à taux fixe, identique à flemme_v2.settings.commission_bps (repli quand settings.fee_schedule = 'taux'). */
 export const COMMISSION: CommissionConfig = { model: 'ajout', rateBps: 1000 };
-export type Price = { amount: number; commission: number; total: number; payout: number; rateBps: number; model: CommissionModel };
-export function price(amount: number, config: CommissionConfig = COMMISSION): Price {
+/** Règle en vigueur (arbitrage A-01, 26/11/2026) : frais ajoutés selon le barème dégressif de bareme.ts.
+ *  Le serveur applique le même calcul (flemme_v2.frais_bareme, migration 20261201120000). */
+export const FRAIS: CommissionConfig = { model: 'ajout', rateBps: 1000, bareme: true };
+/** rateBps : taux appliqué (taux effectif quand bareme est vrai). bareme : frais calculés selon le barème. */
+export type Price = { amount: number; commission: number; total: number; payout: number; rateBps: number; model: CommissionModel; bareme?: boolean };
+export function price(amount: number, config: CommissionConfig = FRAIS): Price {
   if (!Number.isSafeInteger(config.rateBps) || config.rateBps < 0 || config.rateBps > 10000) throw new Error('Taux de commission invalide.');
+  if (config.bareme && config.model === 'ajout') {
+    const fee = fraisBareme(amount);
+    return { amount, commission: fee, total: amount + fee, payout: amount, rateBps: tauxEffectifBps(amount), model: 'ajout', bareme: true };
+  }
   const fee = Math.round(amount * config.rateBps / 10000); // centimes entiers, arrondi au centime le plus proche
   return config.model === 'ajout'
     ? { amount, commission: fee, total: amount + fee, payout: amount, rateBps: config.rateBps, model: config.model }
     : { amount, commission: fee, total: amount, payout: amount - fee, rateBps: config.rateBps, model: config.model };
 }
-export const commission = (amount: number, config: CommissionConfig = COMMISSION) => price(amount, config).commission;
-export const rateLabel = (config: Pick<CommissionConfig, 'rateBps'> = COMMISSION) =>
-  new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }).format(config.rateBps / 100) + ' %';
+export const commission = (amount: number, config: CommissionConfig = FRAIS) => price(amount, config).commission;
+const pourcent = (bps: number) => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }).format(bps / 100) + ' %';
+/** « 10 % » pour un taux fixe ; pour le barème, « barème dégressif (…) » ou, sur un prix calculé, « barème, 12,5 % » (taux effectif). */
+export const rateLabel = (config: Pick<CommissionConfig, 'rateBps' | 'bareme'> & { amount?: number } = FRAIS) => !config.bareme
+  ? pourcent(config.rateBps)
+  : config.amount != null ? `barème, ${pourcent(config.rateBps)}` : 'barème dégressif (15 % à 6 %, 2 € minimum)';
 export function money(amount: number) {
   return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(amount / 100);
 }
@@ -121,7 +134,7 @@ export function createTask(id: string, actor: Actor, data: Input, at: string, pa
   return { id, owner: actor, ...taskData(data), status: 'open', createdAt: at, ...(paymentMode ? { paymentMode } : {}),
     offers: [], reports: [], history: [{ text: 'Flemme publiée · sans expiration', at }] };
 }
-export function applyCommand(task: Task, actor: Actor, command: Command, data: Input, at: string, config: CommissionConfig = COMMISSION): Task {
+export function applyCommand(task: Task, actor: Actor, command: Command, data: Input, at: string, config: CommissionConfig = FRAIS): Task {
   const t: Task = JSON.parse(JSON.stringify(task));
   const owner = actor.id === t.owner.id;
   const chosen = t.offers.find(o => o.id === t.acceptedOfferId);
@@ -163,7 +176,7 @@ export function applyCommand(task: Task, actor: Actor, command: Command, data: I
       // et toute nouvelle version efface les signatures (nouveau consentement des deux parties).
       const newAmount = data.amount == null ? null : amount(data.amount);
       if (newAmount != null && t.agreement && newAmount !== t.agreement.amount) {
-        t.agreement = { ...t.agreement, ...price(newAmount, { model: t.agreement.model, rateBps: t.agreement.rateBps }) };
+        t.agreement = { ...t.agreement, ...price(newAmount, { model: t.agreement.model, rateBps: t.agreement.rateBps, bareme: t.agreement.bareme }) };
         if (chosen) chosen.amount = newAmount;
         event(`Prix convenu modifié dans l’accord : ${money(newAmount)}`);
       }
@@ -203,7 +216,9 @@ export function applyCommand(task: Task, actor: Actor, command: Command, data: I
     t.status = 'assigned'; t.acceptedOfferId = offer.id;
     t.agreement = { ...price(offer.amount, config), slot: offer.slot, scope: offer.scope, brigadier: offer.brigadier };
     for (const o of t.offers) if (o.status === 'pending') o.status = o.id === offer.id ? 'accepted' : 'not_selected';
-    event(`Proposition choisie · frais de plateforme de ${rateLabel(config)} dus seulement à la signature de l’accord`);
+    event(config.bareme
+      ? `Proposition choisie · frais de plateforme de ${money(t.agreement.commission)} (barème dégressif) dus seulement à la signature de l’accord`
+      : `Proposition choisie · frais de plateforme de ${rateLabel(config)} dus seulement à la signature de l’accord`);
   } else if (command === 'decline') {
     if (!owner || t.status !== 'open' || !offer || offer.status !== 'pending') throw new Error('Proposition indisponible.');
     offer.status = 'declined'; event('Proposition déclinée · conservée dans l’historique');
