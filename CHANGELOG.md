@@ -6,6 +6,8 @@ Chaque PR ajoute une ligne sous « À venir ». Au gel de preprod, « À venir �
 
 ## À venir
 
+- Accès preprod et bêta depuis la prod (1er déc. 2026, choix de Ben « redirection vers les sites de branche ») : en prod, la page d’attente reste seule, mais `flemme.org/preprod` et `flemme.org/beta` (et leurs sous-adresses) renvoient en 302 vers `preprod--flemmeorg.netlify.app` et `beta--flemmeorg.netlify.app`, chacun avec la dernière version de sa branche et les flags de son environnement. Le configurateur des testeurs passe de `/beta` à `/labo` (hors prod, `/beta` y renvoie). robots.txt de prod : `/labo`, `/preprod`, `/beta` exclus. Prérequis à la charge de Ben : branche `beta` et son déploiement de branche Netlify (variables Supabase du contexte), protection par mot de passe conseillée. Aucune migration.
+
 - Flags de pages sans redéploiement (1er déc. 2026, demande de Ben) : le renvoi des pages `page.*` éteintes et le masquage des sections `attente.*` passent du build à une fonction de bord Netlify (`apps/web/netlify/edge-functions/flags-pages`) qui lit les flags de l’environnement à chaque requête (cache de 30 s) ; une bascule dans /admin s’applique sans redéploiement. Le build n’écrit plus de règles `_redirects` de flags ; il écrit la cible de la fonction (environnement, URL Supabase, clé publiable, verrou de prod). Production verrouillée inchangée (`FLEMME_MODE_BIENTOT=1` : seule la liste blanche renvoie). Aucune migration, aucun réglage Netlify.
 
 ## v2.5.0 (candidate) — gel de preprod le 1er déc. 2026

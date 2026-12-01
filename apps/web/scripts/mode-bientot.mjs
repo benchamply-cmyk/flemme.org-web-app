@@ -28,6 +28,9 @@ export const INSCRIPTION = '/je-patiente';
 /** Adresses de l'espace connecté (packages/shared/src/adresses.ts, PREFIXES_APP), anciennes adresses comprises. */
 export const ADRESSES_ESPACE = ['/mon-espace-bientot', '/bientot/mon-espace', '/app', '/mon-espace', '/connexion', '/mes-demandes', '/messages', '/flemmes', '/deleguer/nouvelle', '/flemme', '/compte', '/profil', '/aide', '/paiement', '/espace-connecte', '/espace-connecte.html'];
 /** Pages de la vitrine connues (index.html et pages intérieures de vite.config.ts) : renvoyées même si le build en ajoute d'autres. */
+/** Sites des branches, joignables depuis la prod par un préfixe d’adresse (décision de Ben du 01/12/2026). Sans « ! » pour « /* » :
+ *  les fichiers existants (dont /beta/version.json, lu par le configurateur) restent servis. */
+export const SITES_BRANCHES = { '/preprod': 'https://preprod--flemmeorg.netlify.app', '/beta': 'https://beta--flemmeorg.netlify.app' };
 export const PAGES_VITRINE = ['index', 'services', 'deleguer', 'concept', 'faq', 'contact', 'premium', 'resoudre', 'apercu', '404'];
 
 const ligne = (de, vers, code) => `${de.padEnd(28)} ${vers.padEnd(36)} ${code}`;
@@ -41,9 +44,10 @@ export function reglesBientot(pages = PAGES_VITRINE) {
     ...Object.entries(ADRESSES_PROPRES).flatMap(([f, vers]) => f === 'index.html' ? [ligne('/bientot/', '/', '301!'), ligne('/bientot/index.html', '/', '301!')] : [ligne(`/bientot/${f}`, vers, '301!')]),
     '# 2. Outils de l’équipe.',
     ligne('/admin', '/admin.html', '200'),
-    ligne('/beta/testprod', 'https://flemme.org/beta', '302!'),
-    ligne('/beta/testpreprod', 'https://preprod--flemmeorg.netlify.app/beta', '302!'),
-    ligne('/beta', '/beta.html', '200'),
+    ligne('/labo', '/beta.html', '200'),
+    '# 2 bis. Sites preprod et bêta (décision de Ben du 01/12/2026) : flemme.org/preprod et flemme.org/beta renvoient vers',
+    '#        le déploiement de leur branche Netlify (dernière version publiée, flags de leur environnement).',
+    ...Object.entries(SITES_BRANCHES).flatMap(([prefixe, url]) => [ligne(prefixe, url + '/', '302!'), ligne(prefixe + '/', url + '/', '302!'), ligne(prefixe + '/*', url + '/:splat', '302')]),
     '# 3. Espace connecté (aucun compte en prod) : Je patiente, liste des avant-premiers.',
     ...ADRESSES_ESPACE.flatMap((a) => a.endsWith('.html') ? [ligne(a, INSCRIPTION, '302!')] : [ligne(a, INSCRIPTION, '302!'), ligne(`${a}/*`, INSCRIPTION, '302!')]),
     ligne('/app.html', INSCRIPTION, '302!'),
@@ -70,7 +74,7 @@ export function versRacine(html) {
     .replace(/https:\/\/flemme\.org\/bientot\/([a-z-]*\.html)?(?=")/g, (_, f) => `https://flemme.org${ADRESSES_PROPRES[f || 'index.html'] ?? `/bientot/${f}`}`);
 }
 
-export const ROBOTS_BIENTOT = 'User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /beta\nDisallow: /app.html\n\nSitemap: https://flemme.org/sitemap.xml\n';
+export const ROBOTS_BIENTOT = 'User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /beta\nDisallow: /labo\nDisallow: /preprod\nDisallow: /app.html\n\nSitemap: https://flemme.org/sitemap.xml\n';
 
 export function sitemapBientot(jour = new Date().toISOString().slice(0, 10)) {
   const url = (loc) => `  <url><loc>https://flemme.org${loc}</loc><lastmod>${jour}</lastmod></url>`;
