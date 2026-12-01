@@ -149,3 +149,16 @@ html.rg body.lp main section .g1-trait{width:min(var(--g1-trait-larg,75%),760px)
 html.rg body.lp main :is(#demo .vc-args,#demo .vc-demo,#categories .g1-car-cadre,#etapes .g1-etapes,#engagements .g1-engagements,#je-patiente .vc-jeux-grille,#inscription .vc-inscription){max-width:1088px;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}
 html.rg body.lp main #inscription .vc-preuves{margin:var(--esp-trait) 0 0!important}
 html.rg body.lp main #je-patiente > .lp-bouton{margin-top:var(--esp-contenu)!important}
+
+/* Formulaire des membres fondateurs (1er déc. 2026) : page d'attente et Je patiente, envoi vers /api/fondateur. */
+.vc-fondateur { display: grid; gap: 14px; text-align: left; }
+.vc-fondateur h3 { margin: 0; }
+.vc-fondateur-choix { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 15px; }
+.vc-fondateur-choix legend { font-weight: 600; margin-bottom: 6px; padding: 0; }
+.vc-fondateur-choix label, .vc-fondateur-ok { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
+.vc-fondateur-choix input, .vc-fondateur-ok input { accent-color: var(--g1-accent, #4dbc7c); margin-top: 3px; width: 18px; height: 18px; flex: none; }
+.vc-fondateur-ok { font-size: 14px; color: var(--g1-doux, #4c6157); }
+.vc-pot { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; opacity: 0; }
+.vc-fondateur button[disabled] { opacity: .6; cursor: progress; }
+.vc-fondateur-merci { display: grid; gap: 10px; text-align: left; }
+.vc-fondateur-merci h3 { margin: 0; color: var(--g1-accent, #4dbc7c); }
