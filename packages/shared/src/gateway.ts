@@ -6,6 +6,7 @@ import type { Profile } from './accord.ts';
 import type { FileItem, HelpRequest, Upload } from './aide.ts';
 import { fileInput } from './aide.ts';
 import type { Abonnement, FormuleServeur } from './abonnements.ts';
+import type { CompteCredits } from './credits.ts';
 
 // Identifiants de ressources/idempotence uniquement : jamais utilisés comme secrets.
 export const newId = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
@@ -304,6 +305,12 @@ export class RemoteGateway implements Gateway {
     const { url } = await this.request('/functions/v1/stripe-' + kind, kind === 'checkout' ? { taskId, ...(stage ? { stage } : {}) } : {}, this.access);
     if (typeof url !== 'string' || !/^https:\/\/(checkout|connect)\.stripe\.com\//.test(url)) throw new Error('Lien de paiement invalide.');
     return url;
+  }
+  /** Crédits fondateurs du membre (solde, mouvements) ; « actif » faux tant que la base ne les applique pas. */
+  async credits(): Promise<CompteCredits> { return this.call('flemme_credits', { p_action: 'credits', p_data: {} }); }
+  /** Recharge par l’équipe (admins) : e-mail du compte, 1 à 500 crédits. Renvoie le nouveau solde. */
+  async rechargerCredits(email: string, nombre: number, note: string): Promise<{ solde: number }> {
+    return this.call('flemme_credits', { p_action: 'credits_recharge', p_data: { email, credits: nombre, note } });
   }
   /** Abonnements : formules ouvertes (vide tant que le flag et la formule ne sont pas ouverts) et abonnements du membre. */
   async subscriptions(): Promise<{ open: boolean; plans: FormuleServeur[]; mine: Abonnement[] }> {
