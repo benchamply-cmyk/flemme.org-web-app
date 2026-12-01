@@ -84,6 +84,10 @@ export const FLAGS = {
     description: 'Allumé : questions publiques sous les demandes, bouton « mission livrée » et libération automatique après 7 jours. Éteint : masqués.' },
   'espace.accord': v250('Mon espace', 'Accord et signature', 'Éteint : plus de bouton pour rédiger, modifier ou signer l’accord.', env('tous', 'tous', 'off')),
   'paiement.checkout': v250('Mon espace', 'Paiement', 'Éteint : plus de bouton « Payer » (carte ou simulation) ni de paiement en ligne.', env('tous', 'tous', 'off')),
+  // Crédits fondateurs (01/12/2026, demande de Ben, recommandation n° 4) : migration 20261201140000. Comme espace.pre_beta, la base
+  // n’applique les crédits (bienvenue, débit, versement) que sur une ligne explicite « tous » de l’environnement serveur.
+  'espace.credits': { domaine: 'Mon espace', libelle: 'Crédits fondateurs', type: 'lancement', defaut: env('tous', 'tous', 'off'), creeLe: '2026-12-01', retraitPrevu: '2027-06-30',
+    description: 'Allumé (ligne « Tout le monde ») : 50 crédits offerts, missions payées en crédits à la seconde signature, prix versé au Brigadier à la validation, solde dans Mon espace. Éteint : paiement simulé gratuit, solde masqué.' },
   // Abonnements : la base exige en plus une ligne « tous » ou « testeurs » et une formule « open » avec un prix Stripe.
   'abonnements.souscription': { domaine: 'Mon espace', libelle: 'Souscription aux abonnements', type: 'lancement', defaut: env('tous', 'tous', 'off'), creeLe: '2026-11-18',
     description: 'Allumé : Mon espace propose les formules ouvertes et la page Premium affiche « S’abonner ». Éteint : « Bientôt ».' },
