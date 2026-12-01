@@ -39,6 +39,7 @@ export function contenuCible(env = process.env) {
     url: env.VITE_SUPABASE_URL || '',
     cle: env.VITE_SUPABASE_PUBLISHABLE_KEY || '',
     modeBientot: env.FLEMME_MODE_BIENTOT === '1',
+    commit: (env.COMMIT_REF || '').slice(0, 12),
   };
   if (/^sb_secret_|service_role/.test(cible.cle)) throw new Error('VITE_SUPABASE_PUBLISHABLE_KEY doit être la clé publiable, pas une clé secrète.');
   return '// Écrit au build Netlify par scripts/flags-pages.mjs. Aucun secret : clé publiable seulement.\n'

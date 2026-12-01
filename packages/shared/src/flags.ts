@@ -29,8 +29,9 @@ export const ENVIRONNEMENTS: readonly Environnement[] = ['local', 'beta', 'prepr
 export const ETAT_LIBELLE: Record<EtatFlag, string> = { off: 'Éteint', testeurs: 'Testeurs', tous: 'Tout le monde' };
 
 // Clé = domaine.fonction, en minuscules. Ajouter un flag = une ligne ici, dans une PR.
-// Référence (décision de Ben du 30/11/2026, v2.5.0) : Google Sheet « FLEMME — Référence feature flags » du Drive REPO DRIVE FLEMME.ORG
-// (id 1gSNmXGeK33Zi7FBxwmbsNSEAtCEfJxu7XTsDf6NnyHs). Les défauts bêta / preprod / prod ci-dessous en sont la copie ; changer l’un, c’est changer l’autre.
+// Référence (décision de Ben du 01/12/2026) : Google Sheet « Flags v2.5.0 — validation » du Drive REPO DRIVE FLEMME.ORG
+// (id 1o3Nl8Sa-DHt3sDEX7iuHDZJGScjdbLd1PLVktVKMZl4), synchronisé chaque minute depuis /api/flags-reference (docs/feature-flags.md).
+// Les défauts bêta / preprod / prod ci-dessous suivent sa validation ; un écart s’y affiche.
 // « bêta » = réglage visé pour l’ouverture de la bêta publique (janvier 2027) ; aucun site ne se construit aujourd’hui avec cet environnement.
 // Retirés le 30/11/2026 (choix de Ben, « Pas de flag ») : modele.version (modèle ouvert figé), design.theme (clair), navigation.style (burger),
 // et catalogue.services, remplacé par page.services.

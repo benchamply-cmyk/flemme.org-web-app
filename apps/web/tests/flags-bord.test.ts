@@ -76,3 +76,29 @@ test('copies de la fonction de bord à jour (sinon : node --experimental-strip-t
   assert.equal(readFileSync(COPIES.bord, 'utf8'), c.bord);
   assert.doesNotMatch(c.bord, /packages\/shared/);
 });
+
+test('référence pour le Google Sheet : code, /admin et appliqué par environnement lu', async () => {
+  const { referenceFlags, environnementsLus } = await import('../src/flags/bord.ts');
+  assert.deepEqual(environnementsLus('preprod'), ['beta', 'preprod']);
+  assert.deepEqual(environnementsLus('prod'), ['prod']);
+  assert.deepEqual(environnementsLus('local'), []);
+  const r = referenceFlags({ beta: [], preprod: [off('page.concept')] }, 'preprod', 'abc', new Date('2026-12-01T00:00:00Z'));
+  const concept = r.flags.find((f) => f.cle === 'page.concept')!;
+  assert.deepEqual(concept.defaut, { beta: 'tous', preprod: 'tous', prod: 'off' });
+  assert.deepEqual(concept.base, { beta: null, preprod: 'off' });
+  assert.deepEqual(concept.effectif, { beta: 'tous', preprod: 'off' });
+  assert.deepEqual(r.baseLue, { beta: true, preprod: true });
+  assert.equal(r.genereLe, '2026-12-01T00:00:00.000Z');
+  const injoignable = referenceFlags({ prod: null }, 'prod', '');
+  assert.deepEqual(injoignable.baseLue, { prod: false });
+  assert.equal(injoignable.flags.find((f) => f.cle === 'page.concept')!.effectif.prod, 'off');
+});
+
+test('fonction /api/flags-reference : JSON public, sans cache (poste local : registre seul)', async () => {
+  const { default: ref, config: c } = await import('../netlify/edge-functions/flags-reference/flags-reference.ts');
+  assert.equal(c.path, '/api/flags-reference');
+  const r = await ref(new Request('https://x.test/api/flags-reference'));
+  assert.equal(r.headers.get('cache-control'), 'no-store');
+  const j = await r.json();
+  assert.ok(j.flags.some((f: { cle: string }) => f.cle === 'page.attente'));
+});

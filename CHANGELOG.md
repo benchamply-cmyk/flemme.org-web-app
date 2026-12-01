@@ -6,6 +6,8 @@ Chaque PR ajoute une ligne sous « À venir ». Au gel de preprod, « À venir �
 
 ## À venir
 
+- Sheet de référence des flags synchronisé (1er déc. 2026, demande de Ben) : le Google Sheet « Flags v2.5.0 — validation » devient la référence. Nouvelle fonction de bord `/api/flags-reference` (JSON public : registre du code et réglages /admin de l’environnement, aucun secret) et script Apps Script `docs/flags-sheet/synchro.gs` qui met le classeur à jour chaque minute en cas de changement (onglets « En vigueur (synchro auto) » et « Journal (synchro auto) », onglets existants intacts). Installation du script par Ben (une fois). Aucune migration, aucun réglage Netlify.
+
 - Flags de pages sans redéploiement (1er déc. 2026, demande de Ben) : le renvoi des pages `page.*` éteintes et le masquage des sections `attente.*` passent du build à une fonction de bord Netlify (`apps/web/netlify/edge-functions/flags-pages`) qui lit les flags de l’environnement à chaque requête (cache de 30 s) ; une bascule dans /admin s’applique sans redéploiement. Le build n’écrit plus de règles `_redirects` de flags ; il écrit la cible de la fonction (environnement, URL Supabase, clé publiable, verrou de prod). Production verrouillée inchangée (`FLEMME_MODE_BIENTOT=1` : seule la liste blanche renvoie). Aucune migration, aucun réglage Netlify.
 
 ## v2.5.0 (candidate) — gel de preprod le 1er déc. 2026
