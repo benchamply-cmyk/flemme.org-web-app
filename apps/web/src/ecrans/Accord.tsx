@@ -1,4 +1,4 @@
-import { CONTRACT_COMMON_CLAUSES, CONTRACT_FIELDS, contractInput, money, notices, parseMoney } from '../../../../packages/shared/src/index.ts';
+import { CONTRACT_COMMON_CLAUSES, CONTRACT_FIELDS, contractInput, money, notices, parseMoney, price } from '../../../../packages/shared/src/index.ts';
 import { Action, Bill } from '../ui.tsx';
 import type { Ctx } from './contexte.ts';
 
@@ -20,8 +20,8 @@ export function Accord({ state: { busy }, task, can, draft, field, mutate, valid
     <Action disabled={busy} onClick={() => validated(() => { const { amount, ...terms } = contractInput(draft); const data = can.viaFlemme && amount != null ? { ...terms, amount } : terms; void mutate('agreement_save', data, 'detail', notices.contractSaved); })}>Enregistrer l’accord</Action></>;
 }
 
-// Même calcul que domain.ts (price) avec le taux figé dans l’accord : aperçu seulement, le serveur recalcule.
-function priceFor(amount: number, a: { model: 'ajout' | 'prelevement'; rateBps: number }) {
-  const fee = Math.round(amount * a.rateBps / 10000);
-  return a.model === 'ajout' ? { amount, commission: fee, total: amount + fee, payout: amount } : { amount, commission: fee, total: amount, payout: amount - fee };
+// Même calcul que domain.ts (price) avec la règle figée dans l’accord (barème ou taux fixe) : aperçu seulement, le serveur recalcule.
+function priceFor(amount: number, a: { model: 'ajout' | 'prelevement'; rateBps: number; bareme?: boolean }) {
+  const { commission, total, payout } = price(amount, { model: a.model, rateBps: a.rateBps, bareme: a.bareme });
+  return { amount, commission, total, payout };
 }

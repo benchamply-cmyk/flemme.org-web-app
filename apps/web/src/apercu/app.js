@@ -150,7 +150,7 @@ const delays = [
 const btn = (text, href, cls = "") =>
   `<a class="button ${cls}" href="#${href}">${text}</a>`;
 const badge = (text, cls = "") => `<span class="pill ${cls}">${text}</span>`;
-// Modèle retenu : 10 % ajoutés au forfait du Brigadier (packages/shared, price() et COMMISSION).
+// Modèle retenu : frais au barème dégressif ajoutés au forfait du Brigadier (packages/shared, price() et FRAIS).
 function tarifText(price) {
   let t = tarif(price);
   return t
