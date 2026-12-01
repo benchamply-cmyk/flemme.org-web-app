@@ -73,7 +73,7 @@ export function appliquer() {
   gardePage();
 }
 
-/** Page éteinte (état « off ») : le visiteur part vers l’accueil ou la page d’attente. Netlify fait de même au build (scripts/flags-pages.mjs). */
+/** Page éteinte (état « off ») : le visiteur part vers l’accueil ou la page d’attente. La fonction de bord Netlify fait de même côté serveur (netlify/edge-functions/flags-pages). */
 function gardePage() {
   const k = flagDePage(location.pathname);
   if (!k || etat[k].etat !== 'off') return;
