@@ -55,7 +55,7 @@ export const FLAGS = {
   'page.apercu': page('Aperçu', 'Page /apercu (démo interactive de l’interface).', env('tous', 'tous', 'off')),
   'page.cgu': page('CGU', 'Page /cgu. À allumer en prod avec les CGU définitives (avec compte.creation).', env('tous', 'tous', 'off'), 'Pages légales'),
   'page.cgv': page('CGV', 'Page /cgv. Sans objet tant que rien n’est payé.', env('tous', 'tous', 'off'), 'Pages légales'),
-  'page.configurateur': page('Configurateur bêta', 'Page /beta (l’accès reste vérifié par le serveur).', env('tous', 'tous', 'tous'), 'Outils de l’équipe'),
+  'page.configurateur': page('Configurateur bêta', 'Page /labo (configurateur des testeurs, ex-/beta ; l’accès reste vérifié par le serveur).', env('tous', 'tous', 'tous'), 'Outils de l’équipe'),
   // ——— Sections de la page d’attente : éteinte, la section est retirée au build (redéployer après la bascule). ———
   'attente.demo': page('Démo « Essayer »', 'Section démo de la page d’attente (#demo).', env('tous', 'tous', 'tous'), 'Page d’attente'),
   'attente.jeux': page('Jeux', 'Les six jeux de Je patiente (#jeux et sections de jeux).', env('tous', 'tous', 'tous'), 'Page d’attente'),
@@ -110,7 +110,7 @@ export type CleFlag = keyof typeof FLAGS;
 export const PAGES_FLAG: Record<string, CleFlag> = {
   '/': 'page.accueil', '/index': 'page.accueil', '/concept': 'page.concept', '/deleguer': 'page.deleguer', '/resoudre': 'page.resoudre',
   '/services': 'page.services', '/premium': 'page.premium', '/faq': 'page.faq', '/contact': 'page.contact', '/apercu': 'page.apercu',
-  '/cgu': 'page.cgu', '/cgv': 'page.cgv', '/beta': 'page.configurateur',
+  '/cgu': 'page.cgu', '/cgv': 'page.cgv', '/labo': 'page.configurateur', '/beta': 'page.configurateur',
   '/bientot': 'page.attente', '/bientot/': 'page.attente', '/bientot/index': 'page.attente', '/bientot/je-patiente': 'page.je_patiente',
 };
 /** Flag de la page à cette adresse (« .html » et « / » final ignorés), ou null si la page n’en a pas. */

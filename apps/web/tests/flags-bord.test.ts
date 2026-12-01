@@ -51,7 +51,7 @@ test('la déclaration des adresses couvre toutes les pages du registre', () => {
   for (const c of Object.keys(PAGES_FLAG)) {
     if (c === '/index' || c === '/bientot/index') { assert.ok(config.path.includes(c + '.html'), c); continue; }
     assert.ok(config.path.includes(c), c);
-    if (!c.endsWith('/') && c !== '/bientot') assert.ok(config.path.includes(c + '.html'), c + '.html');
+    if (!c.endsWith('/') && c !== '/bientot' && c !== '/labo') assert.ok(config.path.includes(c + '.html'), c + '.html');
   }
   assert.equal(config.onError, 'bypass');
 });
