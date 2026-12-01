@@ -6,9 +6,12 @@ import { Abonnements } from './Abonnements.tsx';
 import { CreditsFondateurs } from '../credits/CreditsFondateurs.tsx';
 import { Action } from '../ui.tsx';
 import type { Ctx } from './contexte.ts';
+import { useFlag } from '../flags/useFlag.tsx';
 
 export function Compte({ state: { gateway, busy, actorId }, go, draft, field, clearDraft }: Ctx) {
   const [suppression, setSuppression] = useState(false);
+  // E-mails aux membres (flag notifications.email, migration 20261201150000).
+  const mails = useFlag('notifications.email').actif;
   if (!gateway) return null;
   const home = () => go('home', { taskId: '', offerId: '' });
   return <><AccountAccess gateway={gateway}/><h1 className="heading">Salut {gateway.actor.name}.</h1>{gateway instanceof DemoGateway
@@ -16,6 +19,7 @@ export function Compte({ state: { gateway, busy, actorId }, go, draft, field, cl
       {demoActors.map(a => <Action secondary key={a.id} disabled={busy} onClick={() => session.switchActor(a, home)}>{a.name}{a.id === actorId ? ' · actif' : ''}</Action>)}
       <Action secondary disabled={busy} onClick={() => go('profile', { userId: undefined })}>Mon profil public</Action></>
     : <><p>Les comptes, annonces et discussions utilisent le service FLEMME configuré.</p>
+      {mails && <p className="note">Vous recevez un e-mail à chaque étape importante de vos missions : proposition reçue ou retenue, accord à signer, mission livrée ou validée, et pour vos alertes de recherche.</p>}
       {onlinePayment && <><p className="note">Vous êtes Brigadier ? Activez vos paiements en ligne : Stripe vérifie votre identité et votre IBAN, puis verse votre part après chaque mission payée.</p><Action secondary disabled={busy} onClick={() => openStripe('onboarding')}>Recevoir mes paiements avec Stripe</Action></>}
       <CreditsFondateurs/>
       <Abonnements busy={busy}/>

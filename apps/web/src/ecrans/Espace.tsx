@@ -243,6 +243,8 @@ export function TrouverPreBeta() {
 /** Bandeau « Créer l’alerte » pour les filtres en cours, et liste des alertes. */
 export function Alertes({ f, run }: { f: SearchFilter; run: (next: SearchFilter) => void }) {
   const { searches: alertes, busy } = session.getState();
+  // E-mails aux membres (flag notifications.email, migration 20261201150000).
+  const mails = useFlag('notifications.email').actif;
   if (!useFlag('espace.recherches').actif) return null;
   const existe = alertes.some(a => memeFiltre(a.filter, f)), vide = !Object.entries(f).some(([k, v]) => v && k !== 'sort'), plein = alertes.length >= 5;
   const creer = () => session.saveSearch({ filter: { ...f, sort: undefined }, label: libelleFiltre(f) });
@@ -251,7 +253,7 @@ export function Alertes({ f, run }: { f: SearchFilter; run: (next: SearchFilter)
     {alertes.length > 0 && <details className="mes-alertes" open={vide || undefined}><summary>Mes alertes · {alertes.length}</summary><ul>{alertes.map(a => <li key={a.id} className="row">
       <button type="button" className="lien" onClick={() => { void session.saveSearch({ id: a.id, filter: a.filter, label: a.label }, true); run({ ...a.filter, sort: f.sort }); }}>{a.label}</button>
       <button type="button" className="lien" disabled={busy} onClick={() => session.deleteSearch(a.id)}>Supprimer<span className="sr"> l’alerte {a.label}</span></button></li>)}</ul>
-      <p className="note">Alertes enregistrées sur votre compte : vous les retrouvez sur tous vos appareils, et les nouvelles demandes sont signalées sur votre accueil. Pas encore d’e-mail ni de notification.</p></details>}
+      <p className="note">Alertes enregistrées sur votre compte : vous les retrouvez sur tous vos appareils, et les nouvelles demandes sont signalées sur votre accueil. {mails ? 'Vous recevez aussi un e-mail quand une nouvelle demande correspond, au plus un par alerte et par jour.' : 'Pas encore d’e-mail ni de notification.'}</p></details>}
   </>;
 }
 const correspond = (t: Task, f: SearchFilter) => (!f.category || t.category === f.category) && (!f.mode || t.mode === f.mode || t.mode === 'les_deux')
