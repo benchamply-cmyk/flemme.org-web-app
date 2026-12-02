@@ -22,8 +22,8 @@ export type DemandeModele = {
 };
 
 export const FAMILLES_MODELES: Record<FamilleModele, string> = {
-  argent: 'Récupérer de l’argent', relances: 'Coups de fil et relances', resiliations: 'Résiliations',
-  papiers: 'Papiers', vente: 'Vente d’occasion',
+  argent: 'Récupérer de l’argent', relances: 'Appels et relances', resiliations: 'Résiliations et abonnements',
+  papiers: 'Papiers et démarches', vente: 'Vente d’occasion',
 };
 
 export const DEMANDES_MODELES: readonly DemandeModele[] = [
