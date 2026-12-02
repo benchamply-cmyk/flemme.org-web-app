@@ -6,7 +6,7 @@ Chaque PR ajoute une ligne sous « À venir ». Au gel de preprod, « À venir �
 
 ## À venir
 
-- CI unique et règles automatiques, lot 2 (2 déc. 2026, décisions de Ben) : workflow `ci.yml` qui remplace `web.yml`, `mobile.yml`, `manager.yml` et `supabase.yml` (mêmes jobs) et se termine par un bilan `ci` à rendre obligatoire ; `promotion` vérifie aussi le nom de branche `type/sujet` et, vers `prod`, le titre « Promotion vX.Y.Z », la section du CHANGELOG et la candidate taguée ; actions épinglées par SHA ; `CODEOWNERS` sur les fichiers sensibles ; Dependabot mensuel vers `preprod`. Aucune migration.
+- CI unique et règles automatiques, lot 2 (2 déc. 2026, décisions de Ben ; contournement des rulesets réservé au rôle Admin, choix de Ben du même jour) : workflow `ci.yml` qui remplace `web.yml`, `mobile.yml`, `manager.yml` et `supabase.yml` (mêmes jobs) et se termine par un bilan `ci` à rendre obligatoire ; `promotion` vérifie aussi le nom de branche `type/sujet` et, vers `prod`, le titre « Promotion vX.Y.Z », la section du CHANGELOG et la candidate taguée ; actions épinglées par SHA ; `CODEOWNERS` sur les fichiers sensibles ; Dependabot mensuel vers `preprod`. Aucune migration.
 - Environnements QA, PREPROD, PROD et lot 1 des protections (2 déc. 2026, décisions de Ben) : modèle à trois environnements et deux branches permanentes consigné dans `AGENTS.md` et `docs/organisation-git.md`, retrait prévu de la branche `beta`, ruleset `beta/github-ruleset.json` aligné sur le réglage en ligne (CodeQL) sans aucun contournement, à réimporter par Ben. Aucune migration.
 - Version finale v2.5.0 (1er déc. 2026, demande de Ben) : section v2.5.0 datée et liée à la promotion #141, registre des versions à jour. Aucune migration.
 

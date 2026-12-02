@@ -114,7 +114,7 @@ Une fonctionnalité non terminée peut être fusionnée dans `preprod` derrière
 |---|---|---|
 | Settings › General | Méthodes de fusion | Merge commit seulement |
 | Settings › General | Automatically delete head branches | Activé |
-| Rules › Rulesets | Branches (`beta/github-ruleset.json` pour `prod`, `beta/github-ruleset-preprod.json` pour `preprod`) | PR obligatoire, 0 approbation, contrôles `promotion` et `ci` requis (mode strict sur `prod` seulement), CodeQL, pas de suppression ni de force push, **aucun contournement** (liste « Bypass list » vide, décision du 02/12/2026) |
+| Rules › Rulesets | Branches (`beta/github-ruleset.json` pour `prod`, `beta/github-ruleset-preprod.json` pour `preprod`) | PR obligatoire, 0 approbation, contrôles `promotion` et `ci` requis (mode strict sur `prod` seulement), CodeQL, pas de suppression ni de force push, contournement réservé au rôle **Admin** (Ben), choix de Ben du 02/12/2026 ; Write, Maintain et deploy keys retirés. Un contournement reste une exception : le passage normal est la PR |
 | Rules › Rulesets | Tags (`beta/github-ruleset-tags.json`) | `v*`, `archive/*` : ni suppression ni modification |
 | Issues › Labels | Étiquettes | `nouveaute`, `correction`, `migration`, `docs`, `promotion` |
 | Settings › General › Releases | Enable release immutability | Activé |
