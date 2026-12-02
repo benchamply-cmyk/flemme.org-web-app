@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import type { Option, SearchFilter, Task } from '../../../../packages/shared/src/index.ts';
 import { BUDGET_FILTERS, CATEGORIES, DEADLINES, MODES, SORTS, brigadierPitch, budgetLabel, cardHint, categoryLabel, date, deadlineLabel, money, partition, reviewLabel, rights, taskStatus } from '../../../../packages/shared/src/index.ts';
 import { session } from '../session.ts';
+import { MatchFlemmes } from './Match.tsx';
 import { Action } from '../ui.tsx';
 import type { Ctx } from './contexte.ts';
 import { useFlag } from '../flags/useFlag.tsx';
@@ -16,7 +17,9 @@ export function TaskCard({ task: t, actorId, onOpen }: { task: Task; actorId: st
 export function Listes(ctx: Ctx) {
   const { state: { tasks, actorId, busy, more, drafts }, place, go } = ctx;
   const refonte = useFlag('espace.refonte').actif, preBeta = useFlag('espace.pre_beta').actif;
-  if (refonte && place.tab === 'mine') return <MesDemandes {...ctx}/>;
+  const findEnabled = useFlag('espace.trouver').actif;
+  const matchAvailable = !preBeta && findEnabled;
+  if (refonte && place.tab === 'mine') return <><MesDemandes {...ctx}/>{matchAvailable && <MatchFlemmes {...ctx} owner/>}</>;
   // Pré-bêta : la liste des demandes reste fermée jusqu’à la bêta de janvier 2027.
   if (preBeta && place.tab !== 'mine') return <TrouverPreBeta/>;
   const { own, helping, available } = partition(tasks, actorId);
@@ -28,6 +31,7 @@ export function Listes(ctx: Ctx) {
   const todo = [...own, ...helping].map(t => ({ t, next: nextStep(t, actorId) })).filter(x => x.next);
   if (place.tab === 'mine') return <><h1 className="heading">Vos demandes et vos propositions</h1><p className="muted">Retrouvez ce que vous avez délégué et l’aide que vous avez proposée.</p>
     <Action onClick={() => go('new', { draftId: undefined })}>＋ Déléguer ma flemme</Action>
+    {matchAvailable && <MatchFlemmes {...ctx} owner/>}
     {todo.length > 0 && <><h2 className="section-title">À faire</h2>
       {todo.map(({ t, next }) => <button type="button" key={t.id} className="card todo" onClick={() => go('detail', { taskId: t.id })}><span className="card-title">{t.title}</span><span className="strong">{next}</span><span className="note">{t.owner.id === actorId ? 'Votre demande' : 'Votre proposition'} · {taskStatus[t.status]}</span></button>)}</>}
     {taskDrafts.length > 0 && <><h2 className="section-title">Mes brouillons</h2>
@@ -43,6 +47,7 @@ export function Listes(ctx: Ctx) {
     <Action secondary onClick={() => { location.href = 'resoudre'; }}>Voir les demandes à résoudre</Action>{reload}</>;
   return <><p className="eyebrow">À vous de jouer.</p><h1 className="heading">Flemmes à résoudre</h1><p className="muted">Trouvez une tâche près de chez vous ou à distance. {brigadierPitch()}</p>
     {(helping.length > 0 || offerDrafts.length > 0) && <p className="note">Vos propositions et vos brouillons sont dans <button type="button" className="link" onClick={() => go('list', { tab: 'mine' })}>Mon espace</button>.</p>}
+    <MatchFlemmes {...ctx}/>
     <Recherche {...ctx} card={card} fallback={available} skip={helping}/></>;
 }
 
