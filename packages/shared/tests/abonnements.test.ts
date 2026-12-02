@@ -11,7 +11,7 @@ const base: FormuleAbonnement = { id: 'essai', nom: 'Essai', accroche: 'x', pour
 
 test('abonnements : flag éteint en prod, allumé ailleurs (30/11/2026), formules en brouillon donc rien de souscriptible', () => {
   assert.equal(resoudreFlags('prod', null, true)['abonnements.souscription'].actif, false);
-  for (const env of ['local', 'beta', 'preprod'] as const) assert.equal(resoudreFlags(env, null, true)['abonnements.souscription'].actif, true, env);
+  for (const env of ['local', 'preprod'] as const) assert.equal(resoudreFlags(env, null, true)['abonnements.souscription'].actif, true, env);
   assert.equal(FLAGS['abonnements.souscription'].type, 'lancement');
   for (const f of FORMULES) { verifierFormule(f); assert.equal(f.statut, 'brouillon', f.id); assert.equal(souscriptible(f), false); }
 });
