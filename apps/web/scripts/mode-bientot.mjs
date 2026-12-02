@@ -29,8 +29,11 @@ export const INSCRIPTION = '/je-patiente';
 export const ADRESSES_ESPACE = ['/mon-espace-bientot', '/bientot/mon-espace', '/app', '/mon-espace', '/connexion', '/mes-demandes', '/messages', '/flemmes', '/deleguer/nouvelle', '/flemme', '/compte', '/profil', '/aide', '/paiement', '/espace-connecte', '/espace-connecte.html'];
 /** Pages de la vitrine connues (index.html et pages intérieures de vite.config.ts) : renvoyées même si le build en ajoute d'autres. */
 /** Sites des branches, joignables depuis la prod par un préfixe d’adresse (décision de Ben du 01/12/2026). Sans « ! » pour « /* » :
- *  les fichiers existants (dont /beta/version.json, lu par le configurateur) restent servis. */
-export const SITES_BRANCHES = { '/preprod': 'https://preprod--flemmeorg.netlify.app', '/beta': 'https://beta--flemmeorg.netlify.app' };
+ *  les fichiers existants (dont /beta/version.json, lu par le configurateur) restent servis.
+ *  Depuis le 02/12/2026 (décision de Ben : plus de branche ni de site bêta, les testeurs passent par la preprod),
+ *  /beta mène aussi à la preprod, pour que les liens déjà partagés restent valables. */
+const PREPROD = 'https://preprod--flemmeorg.netlify.app';
+export const SITES_BRANCHES = { '/preprod': PREPROD, '/beta': PREPROD };
 export const PAGES_VITRINE = ['index', 'services', 'deleguer', 'concept', 'faq', 'contact', 'premium', 'resoudre', 'apercu', '404'];
 
 const ligne = (de, vers, code) => `${de.padEnd(28)} ${vers.padEnd(36)} ${code}`;
