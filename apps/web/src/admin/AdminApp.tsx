@@ -20,7 +20,7 @@ const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || '';
 const remoteMode = !!(url || key);
 const tabs: [Tab, string][] = [['overview', 'Vue d’ensemble'], ['moderation', 'À valider'], ['queue', 'Candidatures et accords'], ['help', 'Aide'], ['reports', 'Signalements'], ['disputes', 'Litiges'], ['users', 'Utilisateurs'], ['alerts', 'Alertes e-mail'], ['flags', 'Fonctionnalités'], ['plans', 'Abonnements']];
 // Environnements réglables depuis l'admin (« local » suit toujours le registre).
-const ENVS: Environnement[] = ['beta', 'preprod', 'prod'];
+const ENVS: Environnement[] = ['preprod', 'prod'];
 
 function remoteSource(g: RemoteGateway, email: string): AdminSource {
   return { demo: false, email, call: (action: AdminAction, data = {}) => g.call('flemme_admin_api', { p_action: action, p_data: data }) };

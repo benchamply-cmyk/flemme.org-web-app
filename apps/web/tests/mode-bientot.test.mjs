@@ -31,12 +31,12 @@ test('mode /bientot : outils de l’équipe ouverts', () => {
   assert.deepEqual(premiere('/labo').slice(1), ['/beta.html', '200']);
 });
 
-test('mode /bientot : /preprod et /beta renvoient vers les sites de branche (01/12/2026)', () => {
+test('mode /bientot : /preprod et /beta renvoient vers la preprod (01/12/2026, /beta depuis le 02/12/2026)', () => {
   assert.deepEqual(premiere('/preprod').slice(1), ['https://preprod--flemmeorg.netlify.app/', '302!']);
   assert.deepEqual(premiere('/preprod/concept').slice(1), ['https://preprod--flemmeorg.netlify.app/:splat', '302']);
-  assert.deepEqual(premiere('/beta').slice(1), ['https://beta--flemmeorg.netlify.app/', '302!']);
-  assert.deepEqual(premiere('/beta/').slice(1), ['https://beta--flemmeorg.netlify.app/', '302!']);
-  assert.deepEqual(premiere('/beta/mon-espace').slice(1), ['https://beta--flemmeorg.netlify.app/:splat', '302']);
+  assert.deepEqual(premiere('/beta').slice(1), ['https://preprod--flemmeorg.netlify.app/', '302!']);
+  assert.deepEqual(premiere('/beta/').slice(1), ['https://preprod--flemmeorg.netlify.app/', '302!']);
+  assert.deepEqual(premiere('/beta/mon-espace').slice(1), ['https://preprod--flemmeorg.netlify.app/:splat', '302']);
 });
 
 test('mode /bientot : aucun compte en prod, tout l’espace connecté mène à Je patiente (29/11/2026)', () => {
