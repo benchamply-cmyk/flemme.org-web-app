@@ -17,6 +17,20 @@ En bref : deux branches permanentes, un numéro de version à chaque mise en pro
 - Une piste abandonnée ou mise de côté devient un tag `archive/<sujet>-<date>`, puis sa branche est supprimée (après le contrôle ci-dessous).
 - Jamais de PR dont la source est `prod`, ni de PR directe vers `prod` depuis une autre branche que `preprod` (le contrôle `promotion` le refuse).
 
+## Environnements (décision de Ben du 02/12/2026)
+
+| Environnement | Code | Adresse | Services externes | Secrets |
+|---|---|---|---|---|
+| QA | branche courte `type/sujet`, chaque commit d'une PR | poste local, CI, `deploy-preview-N--flemmeorg.netlify.app` | aucun : simulés (lot 3) | aucun |
+| PREPROD | `preprod` | https://preprod--flemmeorg.netlify.app, puis `preprod.flemme.org` (lot 4) | tous, en mode test | propres à la preprod |
+| PROD | `prod` | https://flemme.org | tous, en mode réel | propres à la prod |
+
+- Pas de branche `qa` : une PR testée seule sur son aperçu est fusionnée dans `preprod`, qui doit toujours rester promouvable (travail inachevé derrière un flag).
+- La branche `beta` est à retirer (son dernier commit `f6a4579` est déjà dans `preprod`) ; avant de la supprimer, une PR retire l'environnement bêta du code (renvoi `flemme.org/beta`, environnement `beta` des flags).
+- Supabase `flemme-preprod` reste en offre gratuite : les mises en pause après une semaine sans activité sont acceptées.
+- Le mode strict des contrôles sera désactivé sur `preprod` une fois le job `ci` agrégateur requis (lot 2) ; il reste actif sur `prod`.
+- Ordre des lots : 1 protections, 2 CI unique, 3 QA simulée, 4 preprod complète, 5 déploiements automatisés.
+
 ## Numéros de version
 
 - Format `vMAJEUR.MINEUR.CORRECTIF`, en minuscules, sans zéros de remplissage : `v1.4.0`, `v1.4.1`, `v2.0.0`.
@@ -100,7 +114,7 @@ Une fonctionnalité non terminée peut être fusionnée dans `preprod` derrière
 |---|---|---|
 | Settings › General | Méthodes de fusion | Merge commit seulement |
 | Settings › General | Automatically delete head branches | Activé |
-| Rules › Rulesets | Branches (`beta/github-ruleset.json`) | `prod`, `preprod` : PR obligatoire, 0 approbation, contrôle `promotion` requis, pas de suppression ni de force push |
+| Rules › Rulesets | Branches (`beta/github-ruleset.json`) | `prod`, `preprod` : PR obligatoire, 0 approbation, contrôle `promotion` requis, CodeQL, pas de suppression ni de force push, **aucun contournement** (liste « Bypass list » vide, décision du 02/12/2026) |
 | Rules › Rulesets | Tags (`beta/github-ruleset-tags.json`) | `v*`, `archive/*` : ni suppression ni modification |
 | Issues › Labels | Étiquettes | `nouveaute`, `correction`, `migration`, `docs`, `promotion` |
 | Settings › General › Releases | Enable release immutability | Activé |

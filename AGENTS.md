@@ -9,6 +9,7 @@ Les instructions du projet (Claude, ChatGPT) sont volontairement courtes depuis 
 - Dépôt unique : `benchamply-cmyk/flemme.org-web-app`. FlemmeV2.0 est archivé (lecture seule) ; son historique est dans `historique/flemmev2/` et sous les tags `archive/flemmev2/…`. Ne rien y modifier.
 - Netlify : projet `flemmeorg` seulement. `prod` publie https://flemme.org, `preprod` publie https://preprod--flemmeorg.netlify.app, chaque PR a son aperçu `deploy-preview-N--flemmeorg.netlify.app`.
 - Supabase : prod = `yktpabnqkhwcshvjuncs`, preprod = `flemme-preprod` (`kklaqwmdphedomsimjim`). Render : `flemme-manager-v2-api` construit `apps/manager` depuis `prod` (Manual Deploy, auto-deploy désactivé).
+- Trois environnements (décision de Ben du 02/12/2026) : **QA** = chaque PR (poste local, CI, aperçu Netlify), sans aucun service externe ni secret une fois le lot 3 livré ; **PREPROD** = branche `preprod`, copie de la prod avec ses propres réglages et secrets ; **PROD** = branche `prod`. Pas de branche `qa`. La branche `beta` et l'environnement bêta sont à retirer (les testeurs passent par la preprod ou par les flags « testeurs »). Plan en 5 lots : Claude Doc « FLEMME — Environnements QA, PREPROD, PROD ».
 
 ## Branches
 
