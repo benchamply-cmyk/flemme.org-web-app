@@ -4,7 +4,7 @@ Proposition validée par Ben le 16/11/2026 (première version sur l'ancienne bra
 
 ## Référence et v2.5.0 (30/11/2026)
 
-**Référence** (décision de Ben du 30/11/2026) : Google Sheet « FLEMME — Référence feature flags (v2.5.0, 30/11/2026) », onglet le plus récent (« 01/12/2026 (en vigueur) » : mode pré-bêta éteint en preprod), à la racine du Drive REPO DRIVE FLEMME.ORG (https://docs.google.com/spreadsheets/d/1gSNmXGeK33Zi7FBxwmbsNSEAtCEfJxu7XTsDf6NnyHs). Une ligne par page ou fonction : flag, valeur bêta / preprod / prod, décision de Ben. Les défauts de `packages/shared/src/flags.ts` en sont la copie : changer l'un, c'est changer l'autre, dans la même PR. « Bêta » = réglage visé pour l'ouverture de la bêta publique (janvier 2027).
+**Référence** (décision de Ben du 30/11/2026) : Google Sheet « FLEMME — Référence feature flags (v2.5.0, 30/11/2026) », onglet le plus récent (« 02/12/2026 (en vigueur) » : colonne bêta retirée), à la racine du Drive REPO DRIVE FLEMME.ORG (https://docs.google.com/spreadsheets/d/1gSNmXGeK33Zi7FBxwmbsNSEAtCEfJxu7XTsDf6NnyHs). Une ligne par page ou fonction : flag, valeur preprod / prod, décision de Ben. Les défauts de `packages/shared/src/flags.ts` en sont la copie : changer l'un, c'est changer l'autre, dans la même PR. L'environnement « bêta » (branche, site et colonne) est retiré depuis le 02/12/2026 (décision de Ben) : les testeurs passent par la preprod ou par l'état « testeurs ».
 
 - **Pages** (`page.*`) : accueil, concept, déléguer, résoudre, services, premium, FAQ, contact, aperçu, CGU, CGV, page d'attente, Je patiente, configurateur. Éteinte (« off »), une page renvoie vers l'accueil, ou vers la page d'attente si l'accueil est éteint : renvoi 302 à chaque requête par la fonction de bord Netlify `apps/web/netlify/edge-functions/flags-pages` (logique dans `src/flags/bord.ts`), qui lit la base de l'environnement, et renvoi immédiat dans le navigateur (`src/flags/runtime.ts`). Les liens vers une page inactive sont masqués. En production verrouillée (`FLEMME_MODE_BIENTOT=1`), la liste blanche de `mode-bientot.mjs` reste la seule règle. « Testeurs » laisse la page servie et masque ses liens aux autres.
 - **Sections de la page d'attente** (`attente.demo`, `attente.jeux`, `attente.inscription`, `attente.faq`) : attribut `data-flag` sur les sections de `public/bientot`, masquées avec leurs liens par un style que la fonction de bord ajoute à la page d'attente et à Je patiente (à la racine en production verrouillée).
@@ -17,7 +17,7 @@ Proposition validée par Ben le 16/11/2026 (première version sur l'ancienne bra
 ## Principe
 
 - **Registre** : `packages/shared/src/flags.ts`. Liste officielle des flags (clé `domaine.fonction`, libellé, type, valeur par défaut par environnement). Ajouter un flag = une ligne, dans une PR.
-- **Interrupteur** : table `flemme_v2.feature_flags` (migration `20261116120000_flemme_v2_feature_flags.sql`), une ligne par flag et par environnement (`beta`, `preprod`, `prod`, `local`). États : `off`, `testeurs`, `tous`. Réglage dans /admin, onglet « Fonctionnalités », effet immédiat sans déploiement, chaque bascule inscrite au journal admin.
+- **Interrupteur** : table `flemme_v2.feature_flags` (migration `20261116120000_flemme_v2_feature_flags.sql`), une ligne par flag et par environnement (`preprod`, `prod`, `local` ; la base accepte encore `beta`, dont les lignes ne sont plus lues depuis le 02/12/2026). États : `off`, `testeurs`, `tous`. Réglage dans /admin, onglet « Fonctionnalités », effet immédiat sans déploiement, chaque bascule inscrite au journal admin.
 - **Repli** : clé absente de la table ou Supabase injoignable = valeur par défaut du registre.
 - **Testeurs** : « testeurs » = visible seulement avec l'accès bêta vérifié par le serveur (`beta-auth`).
 - Un flag masque ou montre de l'interface, il ne donne aucun droit. La base refuse en plus une nouvelle demande (`formulaires.deleguer`) ou une candidature (`formulaires.resoudre`) quand le flag est `off` dans l'environnement serveur (`flemme_v2.settings.flag_environment`, `prod` par défaut, réglable dans l'onglet). L'état `testeurs` n'est pas vérifié côté base.
@@ -38,7 +38,7 @@ Flag de lancement ajouté le 18/11/2026 : questions publiques sous les demandes,
 
 ## Lecture
 
-- Environnement fixé au build (`vite.config.ts`, `__FLEMME_ENV__`) : `BRANCH` Netlify `prod` ou `preprod` (`beta` reste accepté pour les anciennes lignes) ; un aperçu de PR lit `preprod` ; le poste local lit `local`.
+- Environnement fixé au build (`vite.config.ts`, `__FLEMME_ENV__`) : `BRANCH` Netlify `prod` ou `preprod` (toute autre branche, `beta` comprise depuis le 02/12/2026, lit `preprod`) ; un aperçu de PR lit `preprod` ; le poste local lit `local`.
 - `apps/web/src/flags/runtime.ts` : chargé sur toutes les pages via `beta/runtime.ts`. Un élément `data-flag="cle"` est masqué quand le flag est éteint ; `data-flag-off="cle"` est montré seulement dans ce cas. Quelques liens existants sont rattachés sans toucher au HTML (Premium, aide, `#services`, Résoudre).
 - App React : `useFlag('cle')` et `<BientotDisponible/>` (`apps/web/src/flags/useFlag.tsx`).
 - Variantes `design.theme` et `navigation.style` : appliquées à tous ; le configurateur /beta d'un testeur reste prioritaire.

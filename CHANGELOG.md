@@ -6,7 +6,7 @@ Chaque PR ajoute une ligne sous « À venir ». Au gel de preprod, « À venir �
 
 ## À venir
 
-- Retrait du site bêta (2 déc. 2026, décision de Ben) : `flemme.org/beta` et ses sous-adresses renvoient vers la preprod au lieu de `beta--flemmeorg.netlify.app`, pour que la branche `beta` (dernier commit `f6a4579`, déjà dans `preprod`) puisse être supprimée par Ben après la fusion. La colonne « bêta » des feature flags reste une cible de réglage pour l’ouverture de la bêta publique, sans site. Aucune migration.
+- Retrait du site bêta (2 déc. 2026, décision de Ben) : `flemme.org/beta` et ses sous-adresses renvoient vers la preprod au lieu de `beta--flemmeorg.netlify.app`, pour que la branche `beta` (dernier commit `f6a4579`, déjà dans `preprod`) puisse être supprimée par Ben après la fusion. L’environnement « bêta » des feature flags est retiré aussi (décision de Ben du 2 déc. 2026) : défauts preprod / prod seulement dans `flags.ts`, colonne retirée de /admin › Fonctionnalités et nouvel onglet « 02/12/2026 (en vigueur) » du Google Sheet de référence. La base accepte encore la valeur `beta` (migration additive), ses lignes ne sont plus lues. Aucune migration.
 
 ## v2.5.0 (candidate) — gel de preprod le 1er déc. 2026, regel le 1er déc. 2026 (rc.2)
 
