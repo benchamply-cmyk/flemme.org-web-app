@@ -6,6 +6,7 @@ Chaque PR ajoute une ligne sous « À venir ». Au gel de preprod, « À venir �
 
 ## À venir
 
+- Environnements QA, PREPROD, PROD et lot 1 des protections (2 déc. 2026, décisions de Ben) : modèle à trois environnements et deux branches permanentes consigné dans `AGENTS.md` et `docs/organisation-git.md`, retrait prévu de la branche `beta`, ruleset `beta/github-ruleset.json` aligné sur le réglage en ligne (CodeQL) sans aucun contournement, à réimporter par Ben. Aucune migration.
 - Version finale v2.5.0 (1er déc. 2026, demande de Ben) : section v2.5.0 datée et liée à la promotion #141, registre des versions à jour. Aucune migration.
 
 ## v2.5.0 — 1er déc. 2026 (promotion #141)
