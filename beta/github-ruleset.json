@@ -1,13 +1,12 @@
 {
-  "name": "FLEMME - branches prod et preprod",
+  "name": "FLEMME - branche prod",
   "target": "branch",
   "enforcement": "active",
   "bypass_actors": [],
   "conditions": {
     "ref_name": {
       "include": [
-        "refs/heads/prod",
-        "refs/heads/preprod"
+        "refs/heads/prod"
       ],
       "exclude": []
     }
@@ -38,6 +37,10 @@
         "required_status_checks": [
           {
             "context": "promotion",
+            "integration_id": 15368
+          },
+          {
+            "context": "ci",
             "integration_id": 15368
           }
         ],

@@ -17,7 +17,7 @@ Les demandes encore actives peuvent, en option, devenir des flemmes V2 (script 0
 
 ## Les scripts (`supabase/reprise-espace/`)
 
-Tous se lancent dans Supabase → *SQL Editor*. Ils sont testés sur PGlite par `supabase/tests/reprise-espace.test.mjs`, après les migrations `flemme_v2` (CI `supabase.yml`).
+Tous se lancent dans Supabase → *SQL Editor*. Ils sont testés sur PGlite par `supabase/tests/reprise-espace.test.mjs`, après les migrations `flemme_v2` (CI `ci.yml`, job `migrations`).
 
 | Script | Écrit ? | Rôle |
 |---|---|---|

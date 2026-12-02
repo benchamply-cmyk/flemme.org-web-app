@@ -28,7 +28,7 @@ En bref : deux branches permanentes, un numéro de version à chaque mise en pro
 - Pas de branche `qa` : une PR testée seule sur son aperçu est fusionnée dans `preprod`, qui doit toujours rester promouvable (travail inachevé derrière un flag).
 - La branche `beta` est à retirer (son dernier commit `f6a4579` est déjà dans `preprod`) ; avant de la supprimer, une PR retire l'environnement bêta du code (renvoi `flemme.org/beta`, environnement `beta` des flags).
 - Supabase `flemme-preprod` reste en offre gratuite : les mises en pause après une semaine sans activité sont acceptées.
-- Le mode strict des contrôles sera désactivé sur `preprod` une fois le job `ci` agrégateur requis (lot 2) ; il reste actif sur `prod`.
+- Le mode strict des contrôles est retiré sur `preprod` et gardé sur `prod` : deux rulesets (`beta/github-ruleset-preprod.json`, `beta/github-ruleset.json`) à importer par Ben après la fusion du lot 2, une fois `ci` vert sur `preprod`.
 - Ordre des lots : 1 protections, 2 CI unique, 3 QA simulée, 4 preprod complète, 5 déploiements automatisés.
 
 ## Numéros de version
@@ -114,14 +114,14 @@ Une fonctionnalité non terminée peut être fusionnée dans `preprod` derrière
 |---|---|---|
 | Settings › General | Méthodes de fusion | Merge commit seulement |
 | Settings › General | Automatically delete head branches | Activé |
-| Rules › Rulesets | Branches (`beta/github-ruleset.json`) | `prod`, `preprod` : PR obligatoire, 0 approbation, contrôle `promotion` requis, CodeQL, pas de suppression ni de force push, **aucun contournement** (liste « Bypass list » vide, décision du 02/12/2026) |
+| Rules › Rulesets | Branches (`beta/github-ruleset.json` pour `prod`, `beta/github-ruleset-preprod.json` pour `preprod`) | PR obligatoire, 0 approbation, contrôles `promotion` et `ci` requis (mode strict sur `prod` seulement), CodeQL, pas de suppression ni de force push, **aucun contournement** (liste « Bypass list » vide, décision du 02/12/2026) |
 | Rules › Rulesets | Tags (`beta/github-ruleset-tags.json`) | `v*`, `archive/*` : ni suppression ni modification |
 | Issues › Labels | Étiquettes | `nouveaute`, `correction`, `migration`, `docs`, `promotion` |
 | Settings › General › Releases | Enable release immutability | Activé |
 
 Le ruleset des tags doit être créé comme **tag ruleset** (Rulesets › New ruleset › New tag ruleset, ou import de `beta/github-ruleset-tags.json`) : un ruleset de branche nommé « tags » ne protège aucun tag.
 
-Seul `promotion` est requis par le ruleset, car il tourne sur toutes les PR. Il vérifie aussi, pour toute PR vers `preprod`, la présence d'une des cinq étiquettes et une modification de `CHANGELOG.md` (depuis le 17/11/2026). Dans le ruleset des branches, « Allowed merge methods » est réglé sur Merge seulement. Les contrôles `web`, `native`, `migrations` et `python` ne tournent que si leurs dossiers changent : rendus obligatoires, ils bloqueraient les PR qui ne touchent pas ces dossiers. Ils doivent tout de même être verts avant de fusionner.
+Depuis le lot 2 (décisions du 02/12/2026), deux contrôles tournent sur toutes les PR et sont à rendre obligatoires : `promotion` et `ci`. `ci` (workflow `ci.yml`) lance `web`, `native`, `python`, `postgres` et `migrations` selon les dossiers modifiés et échoue si l'un d'eux échoue ; un job sauté compte comme réussi. `promotion` vérifie aussi le nom de branche `type/sujet` des PR vers `preprod` et, pour une PR vers `prod`, le titre « Promotion vX.Y.Z », la section du CHANGELOG et la candidate `vX.Y.Z-rc.N` taguée. Dependabot (`.github/dependabot.yml`, mensuel, étiquette `correction`) est dispensé du nom de branche et de la ligne de CHANGELOG. Avant le lot 2, seul `promotion` était requis. `promotion` vérifie aussi, pour toute PR vers `preprod`, la présence d'une des cinq étiquettes et une modification de `CHANGELOG.md` (depuis le 17/11/2026). Dans le ruleset des branches, « Allowed merge methods » est réglé sur Merge seulement. Les jobs `web`, `native`, `python`, `postgres` et `migrations` ne sont pas requis un par un : sautés quand leurs dossiers ne changent pas, ils bloqueraient ces PR. Le bilan `ci` les couvre. Le ruleset est découpé en deux (`beta/github-ruleset.json` pour `prod`, mode strict ; `beta/github-ruleset-preprod.json` pour `preprod`, sans mode strict, ce qui évite de refusionner `preprod` dans chaque branche avant la fusion).
 
 ## Leçons retenues
 
