@@ -6,7 +6,11 @@ Chaque PR ajoute une ligne sous « À venir ». Au gel de preprod, « À venir �
 
 ## À venir
 
-## v2.5.0 (candidate) — gel de preprod le 1er déc. 2026, regel le 1er déc. 2026 (rc.2)
+- Version finale v2.5.0 (1er déc. 2026, demande de Ben) : section v2.5.0 datée et liée à la promotion #141, registre des versions à jour. Aucune migration.
+
+## v2.5.0 — 1er déc. 2026 (promotion #141)
+
+Promue le 1er déc. 2026 par la PR #141 (`preprod` → `prod`, merge commit `3d81d35`, fusionnée par Claude à la demande de Ben à 8 h 44, heure de Paris), déployée par Netlify et vérifiée en ligne à 8 h 50 (page d’attente, Je patiente, mentions, confidentialité, renvois `/bientot/`, `/preprod`, `/beta`, jeux masqués). Tag `v2.5.0` et release « Latest » posés par Ben sur `3d81d35` le 1er déc. 2026 vers 8 h 55. Candidates : `v2.5.0-rc.1` (`edb589e`), `v2.5.0-rc.2` (`9615798`).
 
 Version mineure construite sur la v2.4.0 (en production). Premier gel (`v2.5.0-rc.1`, posé par Ben sur `edb589e`) : chaque page, section de la page d’attente et fonction de Mon espace devient paramétrable par feature flag, par environnement (bêta / preprod / prod), d’après la référence validée par Ben (Google Sheet « FLEMME — Référence feature flags » du Drive, onglet « 01/12/2026 (en vigueur) »), PR #128 et #130, sans migration. Réglages en base alignés sur la référence par Claude le 1er déc. 2026 à la demande de Ben : preprod `espace.premium` = tous, `espace.pre_beta` = off ; prod `espace.mon_espace` = off.
 
