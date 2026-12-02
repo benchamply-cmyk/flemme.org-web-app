@@ -73,10 +73,10 @@ export const CREDITS_FONDATEURS = {
 /** Familles mises en avant dans les exemples et la communication (les autres demandes restent acceptées). */
 export const FAMILLES_EN_AVANT = [
   { id: 'argent', titre: 'Récupérer de l’argent', exemple: 'Réclamation SAV, colis perdu, retard de train, frais contestés' },
-  { id: 'appels', titre: 'Coups de fil et relances', exemple: 'Appeler un service client, attendre en ligne, relancer un dossier' },
-  { id: 'resiliations', titre: 'Résilier, changer, faire baisser', exemple: 'Abonnements oubliés, box, énergie' },
+  { id: 'appels', titre: 'Appels et relances', exemple: 'Appeler un service client, attendre en ligne, relancer un dossier' },
+  { id: 'resiliations', titre: 'Résiliations et abonnements', exemple: 'Abonnements oubliés, box, énergie' },
   { id: 'papiers', titre: 'Papiers et démarches', exemple: 'Constituer un dossier, classer, remplir un formulaire en ligne' },
-  { id: 'occasion', titre: 'Vendre d’occasion', exemple: 'Photos, annonce, réponses aux acheteurs' },
+  { id: 'occasion', titre: 'Vente d’occasion', exemple: 'Photos, annonce, réponses aux acheteurs' },
   { id: 'annonces', titre: 'Chercher une annonce', exemple: 'Logement, objet, véhicule : une sélection, vous contactez vous-même' },
 ] as const;
 
