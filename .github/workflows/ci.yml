@@ -1,0 +1,168 @@
+# Contrôle unique « ci » (lot 2, décisions de Ben du 02/12/2026).
+# Il tourne sur toutes les PR et sur chaque push dans preprod et prod, lance les jobs utiles selon les dossiers
+# modifiés, puis le job final « ci » échoue si l'un d'eux a échoué. « ci » est le contrôle à rendre obligatoire
+# dans le ruleset, avec « promotion » : un job sauté (dossier non modifié) compte comme réussi.
+# Remplace web.yml, mobile.yml, manager.yml et supabase.yml (mêmes jobs, mêmes commandes).
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [preprod, prod]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  changements:
+    runs-on: ubuntu-latest
+    outputs:
+      web: ${{ steps.f.outputs.web }}
+      mobile: ${{ steps.f.outputs.mobile }}
+      manager: ${{ steps.f.outputs.manager }}
+      supabase: ${{ steps.f.outputs.supabase }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - id: f
+        name: Dossiers modifiés
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          # Premier push d'une branche ou base introuvable : tout lancer.
+          if [ -z "$BASE" ] || [ "$BASE" = 0000000000000000000000000000000000000000 ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            fichiers='*'
+          else
+            fichiers=$(git diff --name-only "$BASE...$HEAD")
+          fi
+          touche() { [ "$fichiers" = '*' ] && return 0; printf '%s\n' "$fichiers" | grep -Eq "$1"; }
+          ci='^\.github/workflows/ci\.yml$'
+          touche "^(apps/web/|packages/shared/|beta/)|$ci" && echo web=true >> "$GITHUB_OUTPUT" || echo web=false >> "$GITHUB_OUTPUT"
+          touche "^(apps/mobile/|packages/shared/)|$ci" && echo mobile=true >> "$GITHUB_OUTPUT" || echo mobile=false >> "$GITHUB_OUTPUT"
+          touche "^apps/manager/|$ci" && echo manager=true >> "$GITHUB_OUTPUT" || echo manager=false >> "$GITHUB_OUTPUT"
+          touche "^(supabase/|packages/shared/src/(domain|bareme)\.ts$)|$ci" && echo supabase=true >> "$GITHUB_OUTPUT" || echo supabase=false >> "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
+
+  web:
+    needs: changements
+    if: needs.changements.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  native:
+    needs: changements
+    if: needs.changements.outputs.mobile == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run export:android
+        env:
+          EXPO_OFFLINE: '1'
+      - run: npm run export:ios
+        env:
+          EXPO_OFFLINE: '1'
+
+  python:
+    needs: changements
+    if: needs.changements.outputs.manager == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/manager
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - run: uv sync --locked --extra dev
+      - run: uv run --locked pytest -q
+        env:
+          PYTHON_DOTENV_DISABLED: '1'
+          OPENAI_API_KEY: ''
+          OPENAI_AGENTS_DISABLE_TRACING: '1'
+      - run: uv run --locked python -m compileall -q src
+
+  postgres:
+    needs: changements
+    if: needs.changements.outputs.manager == 'true'
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: isolated-test-only
+          POSTGRES_DB: manager_v2_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: apps/manager/tests/sql
+      - run: npm test
+        working-directory: apps/manager/tests/sql
+        env:
+          SQL_TEST_DATABASE_URL: postgresql://postgres:isolated-test-only@localhost:5432/manager_v2_test
+
+  migrations:
+    needs: changements
+    if: needs.changements.outputs.supabase == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: supabase/tests
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: supabase/tests/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm test
+
+  ci:
+    if: always()
+    needs: [changements, web, native, python, postgres, migrations]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Bilan
+        env:
+          RESULTATS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Résultats : $RESULTATS"
+          for r in $RESULTATS; do
+            case "$r" in success|skipped) ;; *) echo "::error::Un contrôle n'est pas vert ($r)."; exit 1;; esac
+          done

@@ -1,0 +1,25 @@
+# Mises à jour de dépendances (lot 2, décisions de Ben du 02/12/2026).
+# Une PR groupée par écosystème et par mois, vers preprod, étiquette « correction ».
+# Le contrôle « promotion » dispense Dependabot du nom de branche type/sujet et de la ligne de CHANGELOG.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: preprod
+    schedule: { interval: monthly }
+    labels: [correction]
+    groups: { actions: { patterns: ['*'] } }
+  - package-ecosystem: npm
+    directories: [/apps/web, /apps/mobile, /supabase/tests, /apps/manager/tests/sql]
+    target-branch: preprod
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 4
+    labels: [correction]
+    groups: { npm: { update-types: [minor, patch] } }
+  - package-ecosystem: uv
+    directory: /apps/manager
+    target-branch: preprod
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 2
+    labels: [correction]
+    groups: { python: { update-types: [minor, patch] } }

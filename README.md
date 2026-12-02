@@ -16,7 +16,7 @@ Le site historique flemme.org reste dans le dépôt [FlemmeV2.0](https://github.
 | `apps/manager` | Flemme Manager : API FastAPI d'agents IA et ses schémas Supabase (`apps/manager/supabase/`), repris de FlemmeV2.0 | Render `flemme-manager-v2-api` (à rebrancher, voir `docs/manager-render.md`) |
 | `docs/` | Organisation Git, historique du dépôt FlemmeV2.0, Manager sur Render, reprise des comptes | — |
 | `netlify.toml` | Configuration du projet Netlify `flemmeorg` (flemme.org) | — |
-| `.github/workflows/` | CI : `web.yml` (typecheck, tests, build) et `mobile.yml` (typecheck, tests, export iOS/Android), tous deux relancés quand `packages/shared` change, `supabase.yml` (tests des migrations et de la reprise) et `manager.yml` (pytest, tests SQL PostgreSQL) | — |
+| `.github/workflows/` | CI : `ci.yml` (jobs `web`, `native`, `python`, `postgres`, `migrations` lancés selon les dossiers modifiés, puis bilan `ci`), `promotion.yml` (règles du modèle Git), `beta-version.yml` (tags `build/…`) | — |
 
 Une seule source pour la logique : le site et l'app importent `packages/shared`, donc une correction faite à cet endroit vaut pour les deux. Chaque app ne garde que son affichage (`App.tsx`, qui choisit l'écran, et un fichier par écran dans `src/ecrans/`), son stockage local et sa navigation. Voir [packages/shared/README.md](packages/shared/README.md).
 

@@ -1,0 +1,10 @@
+# Fichiers sensibles (lot 2, décisions de Ben du 02/12/2026) : Ben est demandé en relecture automatiquement.
+# La relecture n'est pas obligatoire dans le ruleset (0 approbation, Ben travaille seul) ; c'est un signal.
+/.github/                         @benchamply-cmyk
+/AGENTS.md                        @benchamply-cmyk
+/CLAUDE.md                        @benchamply-cmyk
+/netlify.toml                     @benchamply-cmyk
+/beta/github-ruleset*.json        @benchamply-cmyk
+/supabase/migrations/             @benchamply-cmyk
+/supabase/functions/              @benchamply-cmyk
+/apps/web/netlify/                @benchamply-cmyk

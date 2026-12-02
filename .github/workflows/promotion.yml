@@ -19,6 +19,20 @@ jobs:
             echo 'La production accepte uniquement la branche preprod de ce dépôt.'
             exit 1
           fi
+      # Nom de branche type/sujet (lot 2, décisions de Ben du 02/12/2026). Dependabot garde ses propres noms.
+      - name: Nom de branche
+        if: github.base_ref == 'preprod'
+        env:
+          HEAD: ${{ github.head_ref }}
+          AUTEUR: ${{ github.event.pull_request.user.login }}
+        run: |
+          if [ "$AUTEUR" = 'dependabot[bot]' ]; then echo "Branche Dependabot : $HEAD"; exit 0; fi
+          if printf '%s' "$HEAD" | grep -Eq '^(feature|fix|docs|chore|mobile)/[a-z0-9]+(-[a-z0-9]+)*$'; then
+            echo "Branche : $HEAD"
+          else
+            echo "::error::Nommer la branche type/sujet : feature/, fix/, docs/, chore/ ou mobile/, puis un sujet en minuscules avec des tirets (reçu : $HEAD)."
+            exit 1
+          fi
       # Règles du modèle Git (docs/organisation-git.md) pour toute PR vers preprod :
       # une étiquette parmi nouveaute, correction, migration, docs, promotion, et une ligne dans CHANGELOG.md.
       - name: Étiquette obligatoire
@@ -31,12 +45,12 @@ jobs:
           done
           echo "::error::Poser une étiquette sur la PR : nouveaute, correction, migration, docs ou promotion."
           exit 1
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         if: github.base_ref == 'preprod'
         with:
           fetch-depth: 0
       - name: Ligne de CHANGELOG obligatoire
-        if: github.base_ref == 'preprod'
+        if: github.base_ref == 'preprod' && github.event.pull_request.user.login != 'dependabot[bot]'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -47,3 +61,21 @@ jobs:
             echo "::error::Ajouter une ligne sous « ## À venir » dans CHANGELOG.md."
             exit 1
           fi
+      # Promotion preprod → prod : titre « Promotion vX.Y.Z », section « vX.Y.Z (candidate) » dans CHANGELOG.md
+      # et candidate vX.Y.Z-rc.N déjà taguée (docs/organisation-git.md, Mise en production).
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        if: github.base_ref == 'prod'
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Promotion complète
+        if: github.base_ref == 'prod'
+        env:
+          TITRE: ${{ github.event.pull_request.title }}
+        run: |
+          v=$(printf '%s' "$TITRE" | sed -nE 's/^Promotion (v[0-9]+\.[0-9]+\.[0-9]+)$/\1/p')
+          if [ -z "$v" ]; then echo "::error::Titre attendu : « Promotion vX.Y.Z » (reçu : $TITRE)."; exit 1; fi
+          if ! grep -Eq "^## ${v//./\\.}( |$)" CHANGELOG.md; then echo "::error::CHANGELOG.md n'a pas de section « ## $v »."; exit 1; fi
+          git fetch -q --tags origin
+          if [ -z "$(git tag -l "$v-rc.*")" ]; then echo "::error::Aucune candidate $v-rc.N taguée : poser le tag de gel avant la promotion."; exit 1; fi
+          echo "Promotion $v : section CHANGELOG et candidate $(git tag -l "$v-rc.*" | tr '\n' ' ')présentes."

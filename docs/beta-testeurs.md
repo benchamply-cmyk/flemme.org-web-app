@@ -48,7 +48,7 @@ Intégration via PR vers preprod avec marqueur [skip netlify] jusqu'à vérifica
 
 ## Protection GitHub effective
 
-Rulesets (décision du 17/11/2026, voir docs/organisation-git.md) : « FLEMME - branches prod et preprod » (26773580), PR obligatoire, 0 approbation, contrôle promotion obligatoire, branche à jour, discussions résolues, merge commit uniquement, suppression et force push interdits ; « FLEMME - tags de version et d'archive » sur v* et archive/*. Sources versionnées : beta/github-ruleset.json et beta/github-ruleset-tags.json.
+Rulesets (décision du 17/11/2026, voir docs/organisation-git.md) : « FLEMME - branches prod et preprod » (26773580), PR obligatoire, 0 approbation, contrôle promotion obligatoire, branche à jour, discussions résolues, merge commit uniquement, suppression et force push interdits ; « FLEMME - tags de version et d'archive » sur v* et archive/*. Sources versionnées : beta/github-ruleset.json et beta/github-ruleset-tags.json. Depuis le lot 2 (02/12/2026), deux rulesets de branches, contournement réservé au rôle Admin : voir docs/organisation-git.md.
 
 ## PR Amélioration version test
 

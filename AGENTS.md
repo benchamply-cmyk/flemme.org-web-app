@@ -25,8 +25,8 @@ Les instructions du projet (Claude, ChatGPT) sont volontairement courtes depuis 
 1. Une PR par sujet. Remplir le modèle `.github/pull_request_template.md`.
 2. Ajouter une ligne sous « ## À venir » dans `CHANGELOG.md` : quoi, date, demande de Ben, migration ou « Aucune migration ».
 3. Poser (ou demander à Ben de poser) une étiquette : `nouveaute`, `correction`, `migration`, `docs` ou `promotion`.
-   Le check obligatoire `promotion` refuse toute PR vers `preprod` sans l'une de ces étiquettes ou sans modification de `CHANGELOG.md`.
-4. Lancer les tests et le build pertinents ; les contrôles CI doivent être verts (`promotion` est obligatoire ; `web`, `native`, `migrations`, `python` tournent selon les dossiers modifiés).
+   Le check obligatoire `promotion` refuse toute PR vers `preprod` sans l'une de ces étiquettes, sans modification de `CHANGELOG.md` ou dont la branche n'est pas nommée `type/sujet`.
+4. Lancer les tests et le build pertinents ; les contrôles CI doivent être verts (`promotion` et `ci` sont obligatoires ; `ci` lance `web`, `native`, `python`, `postgres`, `migrations` selon les dossiers modifiés).
 5. Ne poser **aucun** numéro de version, tag ni release pour une PR ordinaire.
 
 ## Versions, tags et releases
