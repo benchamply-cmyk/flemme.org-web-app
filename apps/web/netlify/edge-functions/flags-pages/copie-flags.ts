@@ -33,6 +33,7 @@ export const ETAT_LIBELLE: Record<EtatFlag, string> = { off: 'Éteint', testeurs
 // Référence (décision de Ben du 30/11/2026, v2.5.0) : Google Sheet « FLEMME — Référence feature flags » du Drive REPO DRIVE FLEMME.ORG
 // (id 1gSNmXGeK33Zi7FBxwmbsNSEAtCEfJxu7XTsDf6NnyHs). Les défauts bêta / preprod / prod ci-dessous en sont la copie ; changer l’un, c’est changer l’autre.
 // « bêta » = réglage visé pour l’ouverture de la bêta publique (janvier 2027) ; aucun site ne se construit aujourd’hui avec cet environnement.
+// La branche et le site bêta sont retirés (décision de Ben du 02/12/2026) : la colonne « bêta » reste une cible de réglage, sans site.
 // Retirés le 30/11/2026 (choix de Ben, « Pas de flag ») : modele.version (modèle ouvert figé), design.theme (clair), navigation.style (burger),
 // et catalogue.services, remplacé par page.services.
 const env = (beta: EtatFlag, preprod: EtatFlag, prod: EtatFlag): Record<Environnement, EtatFlag> => ({ local: 'tous', beta, preprod, prod });

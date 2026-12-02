@@ -6,6 +6,8 @@ Chaque PR ajoute une ligne sous « À venir ». Au gel de preprod, « À venir �
 
 ## À venir
 
+- Retrait du site bêta (2 déc. 2026, décision de Ben) : `flemme.org/beta` et ses sous-adresses renvoient vers la preprod au lieu de `beta--flemmeorg.netlify.app`, pour que la branche `beta` (dernier commit `f6a4579`, déjà dans `preprod`) puisse être supprimée par Ben après la fusion. La colonne « bêta » des feature flags reste une cible de réglage pour l’ouverture de la bêta publique, sans site. Aucune migration.
+
 ## v2.5.0 (candidate) — gel de preprod le 1er déc. 2026, regel le 1er déc. 2026 (rc.2)
 
 Version mineure construite sur la v2.4.0 (en production). Premier gel (`v2.5.0-rc.1`, posé par Ben sur `edb589e`) : chaque page, section de la page d’attente et fonction de Mon espace devient paramétrable par feature flag, par environnement (bêta / preprod / prod), d’après la référence validée par Ben (Google Sheet « FLEMME — Référence feature flags » du Drive, onglet « 01/12/2026 (en vigueur) »), PR #128 et #130, sans migration. Réglages en base alignés sur la référence par Claude le 1er déc. 2026 à la demande de Ben : preprod `espace.premium` = tous, `espace.pre_beta` = off ; prod `espace.mon_espace` = off.
