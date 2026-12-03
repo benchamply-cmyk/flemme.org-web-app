@@ -58,16 +58,18 @@ assert.equal(t.contract.feeDueAt !== null, true);
 assert.ok(!t.history.some(h => /Frais de plateforme dus/.test(h.text)), 'pas de frais à la signature en mode direct');
 await as(owner); await api('complete', t.id); await api('declare_payment', t.id);
 
-// 2. Contrat v0.2 : rubriques obligatoires, rubriques facultatives gardées, modèle noté.
+// 2. Contrat v0.3 (v0.2 + mode d’intervention et mandat, 03/12/2026) : rubriques obligatoires, rubriques facultatives gardées, modèle noté.
 t = await assigned();
 await assert.rejects(api('agreement_save', t.id, { ...terms, acceptance: '' }), /./);
 await setting('simulation');
 t = await assigned(4000);
 assert.equal(t.paymentMode, 'simulation');
 await as(owner);
-t = (await api('agreement_save', t.id, { ...terms, access: 'Clés chez la gardienne', amount: 5000 })).task;
-assert.equal(t.contract.terms.template, '0.2');
+t = (await api('agreement_save', t.id, { ...terms, access: 'Clés chez la gardienne', intervention: 'B', mandate: 'Résilier le contrat n° 12', amount: 5000 })).task;
+assert.equal(t.contract.terms.template, '0.3');
 assert.equal(t.contract.terms.access, 'Clés chez la gardienne');
+assert.equal(t.contract.terms.intervention, 'B');
+assert.equal(t.contract.terms.mandate, 'Résilier le contrat n° 12');
 assert.equal(t.contract.terms.liability, undefined);
 assert.deepEqual([t.agreement.amount, t.agreement.commission, t.agreement.total, t.agreement.payout], [5000, 650, 5650, 5000]);
 assert.ok(t.history.some(h => h.text === 'Prix convenu modifié dans l’accord : 50 €'.replace('’', "'")));
