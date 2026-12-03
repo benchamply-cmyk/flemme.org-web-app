@@ -7,6 +7,8 @@ import type { FileItem, HelpRequest, Upload } from './aide.ts';
 import { fileInput } from './aide.ts';
 import type { Abonnement, FormuleServeur } from './abonnements.ts';
 import type { CompteCredits } from './credits.ts';
+import { verifierProfil } from './pro-facturation.ts';
+import type { ProfilFacturation, Releve } from './pro-facturation.ts';
 
 // Identifiants de ressources/idempotence uniquement : jamais utilisés comme secrets.
 export const newId = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
@@ -312,6 +314,13 @@ export class RemoteGateway implements Gateway {
   async rechargerCredits(email: string, nombre: number, note: string): Promise<{ solde: number }> {
     return this.call('flemme_credits', { p_action: 'credits_recharge', p_data: { email, credits: nombre, note } });
   }
+  /** Flemme Pro (lot 2) : état de l’offre, statut Pro du membre et profil de facturation de son entreprise. */
+  async pro(): Promise<{ ouvert: boolean; estPro: boolean; profil: ProfilFacturation | null }> { return this.call('flemme_pro', { p_action: 'pro', p_data: {} }); }
+  async enregistrerProfilPro(profil: ProfilFacturation): Promise<{ profil: ProfilFacturation }> {
+    return this.call('flemme_pro', { p_action: 'pro_profile_save', p_data: verifierProfil(profil) });
+  }
+  /** Relevé du mois (AAAA-MM) : paiements réussis des missions déposées, pour l’export comptable. */
+  async releveMensuel(mois: string): Promise<Releve> { return this.call('flemme_pro', { p_action: 'pro_statement', p_data: { mois } }); }
   /** Abonnements : formules ouvertes (vide tant que le flag et la formule ne sont pas ouverts) et abonnements du membre. */
   async subscriptions(): Promise<{ open: boolean; plans: FormuleServeur[]; mine: Abonnement[] }> {
     return this.rpc('subscriptions', null, {}, null);

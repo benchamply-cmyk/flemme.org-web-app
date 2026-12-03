@@ -57,10 +57,15 @@ Les inclus (5 et 6) ne se cumulent pas d'un mois sur l'autre.
 
 ### Lot 2 : facturation B2B (indispensable au lancement)
 
-- Profil entreprise : raison sociale, SIREN vérifié (API Sirene de l'INSEE), n° de TVA, adresse de facturation.
+Lot 2a (PR `feature/flemme-pro-facturation`, brouillon, après le lot 0) :
+- Profil entreprise dans Mon espace › Compte : raison sociale, SIREN (clé de Luhn), TVA intracommunautaire vérifiée contre le SIREN (et suggérée), adresse, e-mail de facturation. Souscrire Flemme Pro exige ce profil.
+- Relevé mensuel des missions payées (prix, frais, règle de frais) et export CSV pour le comptable (« ; », virgule décimale, ouvert tel quel par Excel).
+- Migration `20261203130000_flemme_v2_pro_facturation`, point d'entrée `public.flemme_pro`.
+
+Lot 2b (avec les paiements réels, Stripe branché) :
+- Vérification de l'existence du SIREN par l'API Sirene de l'INSEE (aujourd'hui : format et clé seulement).
 - Stripe Billing : prix HT (`tax_behavior = exclusive`), Stripe Tax, numéro de TVA sur le client Stripe.
-- Facture mensuelle unique : abonnement + frais des missions du mois en lignes de facture.
-- Export CSV comptable dans Mon espace.
+- Facture mensuelle unique : abonnement + frais des missions du mois en lignes de facture (invoice items).
 
 ### Lot 3 : avantages
 
