@@ -13,6 +13,7 @@ export * from './monetisation.ts';
 export * from './abonnements.ts';
 export * from './confiance.ts';
 export * from './bareme.ts';
+export * from './pro.ts';
 export * from './credits.ts';
 export * from './modeles.ts';
 export * from './options.ts';
