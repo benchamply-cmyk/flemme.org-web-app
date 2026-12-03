@@ -24,7 +24,18 @@
   </div>
 </section>
 <main>
-<section class="bloc" style="padding-bottom:0">
+<section class="bloc coup-apercu" aria-labelledby="titre-coup" data-flag="espace.trouver">
+  <div>
+    <h2 class="titre" id="titre-coup">Coup de flemme</h2>
+    <p>Cette corvée est votre genre ? Faites défiler les cartes et voyez lesquelles vous donnent envie de proposer votre aide.</p>
+    <div class="boutons"><a class="bouton vert" href="/coup-de-flemme">Essayer Coup de flemme</a><a class="bouton clair" href="#recherche-classique">Recherche classique</a></div>
+  </div>
+  <a class="coup-pile" href="/coup-de-flemme" aria-label="Ouvrir Coup de flemme">
+    <span class="coup-carte"><span class="etiquette">Exemple · À distance</span><strong>Mon colis a pris un congé sabbatique</strong><span>Relancer le vendeur et résumer sa réponse · 25 €</span><span class="lien-fort">Passer ← &nbsp; → Ça m’intéresse</span></span>
+  </a>
+</section>
+<section class="bloc" id="recherche-classique" style="padding-bottom:0">
+    <h2 class="titre">Recherche classique</h2>
     <form role="search" class="barre" id="rechercheForm">
       <label style="flex:1;display:flex;min-width:0"><span class="sr">Rechercher une demande</span><input id="rechercheQ" type="search" placeholder="Une tâche, une compétence, une ville… Ex. CV, étagère, annonce" maxlength="100" autocomplete="off" enterkeyhint="search"></label>
       <button type="submit">Voir les demandes</button>
