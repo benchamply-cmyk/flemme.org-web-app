@@ -3,5 +3,5 @@
   "private": true,
   "type": "module",
   "scripts": {"test": "node memory_v2.mjs"},
-  "devDependencies": {"@electric-sql/pglite": "0.3.14", "pg": "8.13.1"}
+  "devDependencies": {"@electric-sql/pglite": "0.6.1", "pg": "8.23.1"}
 }
