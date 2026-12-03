@@ -17,3 +17,4 @@ export * from './pro.ts';
 export * from './pro-facturation.ts';
 export * from './credits.ts';
 export * from './modeles.ts';
+export * from './options.ts';
