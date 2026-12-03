@@ -199,6 +199,16 @@
   status = 200
 
 [[redirects]]
+  from = "/coup-de-flemme"
+  to = "/app.html"
+  status = 200
+
+[[redirects]]
+  from = "/favoris"
+  to = "/app.html"
+  status = 200
+
+[[redirects]]
   from = "/flemmes"
   to = "/app.html"
   status = 200

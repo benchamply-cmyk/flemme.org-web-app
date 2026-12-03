@@ -24,13 +24,13 @@ export type Paiement = 'ok' | 'annule';
 /** Ce qu’une adresse désigne. Les champs absents gardent leur valeur par défaut. */
 export type Adresse = {
   screen: Screen; tab?: Tab; taskId?: string; offerId?: string; userId?: string;
-  formule?: Formule; categorie?: string; paiement?: Paiement;
+  formule?: Formule; categorie?: string; paiement?: Paiement; coupDeFlemme?: boolean; favoris?: boolean;
 };
 
 /** Débuts d’adresse servis par l’app (règles Netlify, serveur de développement). */
 /** Mon espace en version bêta (27/11/2026). Depuis le 29/11/2026 (Ben), /bientot ne pointe plus vers le compte : les boutons mènent à Je patiente. */
 export const ADRESSE_BETA = '/mon-espace-bientot';
-export const PREFIXES_APP = [ADRESSE_BETA, '/mon-espace', '/connexion', '/mes-demandes', '/messages', '/flemmes', '/deleguer/nouvelle', '/flemme', '/compte', '/profil', '/aide', '/paiement'] as const;
+export const PREFIXES_APP = [ADRESSE_BETA, '/mon-espace', '/connexion', '/mes-demandes', '/messages', '/flemmes', '/coup-de-flemme', '/favoris', '/deleguer/nouvelle', '/flemme', '/compte', '/profil', '/aide', '/paiement'] as const;
 
 const id = (s: string | undefined) => s && /^[\w-]{1,80}$/.test(s) ? decodeURIComponent(s) : '';
 const formuleDe = (v: string | null): Formule | undefined => v === 'autre' || v === 'devis' ? v : undefined;
@@ -63,6 +63,8 @@ export function lireAdresse(chemin: string, requete = '', ancre = ''): Adresse |
     case 'connexion': return s.length === 1 || (s.length === 2 && s[1] === 'mot-de-passe') ? { screen: 'home' } : null;
     case 'mes-demandes': return s.length === 1 ? { screen: 'list', tab: 'mine' } : null;
     case 'messages': return s.length === 1 ? { screen: 'list', tab: 'messages' } : null;
+    case 'favoris': return s.length === 1 ? { screen: 'list', tab: 'find', coupDeFlemme: true, favoris: true } : null;
+    case 'coup-de-flemme': return s.length === 1 ? { screen: 'list', tab: 'find', coupDeFlemme: true } : null;
     case 'flemmes': return s.length === 1 ? { screen: 'list', tab: 'find', categorie: categorieDe(q.get('categorie')) } : null;
     case 'deleguer': return s.length === 2 && s[1] === 'nouvelle' ? { screen: 'new', tab: 'mine', formule: formuleDe(q.get('formule')) } : null;
     case 'compte': return s.length === 1 ? { screen: 'account' } : null;
@@ -89,7 +91,7 @@ export function adresse(a: Adresse): string {
   const t = encodeURIComponent(a.taskId || ''), o = encodeURIComponent(a.offerId || '');
   switch (a.screen) {
     case 'home': return '/mon-espace';
-    case 'list': return a.tab === 'find' ? '/flemmes' + (a.categorie ? '?categorie=' + encodeURIComponent(a.categorie) : '') : a.tab === 'messages' ? '/messages' : '/mes-demandes';
+    case 'list': return a.favoris ? '/favoris' : a.coupDeFlemme ? '/coup-de-flemme' : a.tab === 'find' ? '/flemmes' + (a.categorie ? '?categorie=' + encodeURIComponent(a.categorie) : '') : a.tab === 'messages' ? '/messages' : '/mes-demandes';
     case 'new': return '/deleguer/nouvelle' + (a.formule ? '?formule=' + a.formule : '');
     case 'account': return '/compte';
     case 'help': return '/aide';

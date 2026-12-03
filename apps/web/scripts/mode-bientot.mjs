@@ -26,7 +26,7 @@ export const PAGES_OUVERTES = ['admin', 'beta', ...Object.keys(PAGES_ATTENTE)];
 /** Page où mène toute adresse de l'espace connecté : la liste des avant-premiers. */
 export const INSCRIPTION = '/je-patiente';
 /** Adresses de l'espace connecté (packages/shared/src/adresses.ts, PREFIXES_APP), anciennes adresses comprises. */
-export const ADRESSES_ESPACE = ['/mon-espace-bientot', '/bientot/mon-espace', '/app', '/mon-espace', '/connexion', '/mes-demandes', '/messages', '/flemmes', '/deleguer/nouvelle', '/flemme', '/compte', '/profil', '/aide', '/paiement', '/espace-connecte', '/espace-connecte.html'];
+export const ADRESSES_ESPACE = ['/mon-espace-bientot', '/bientot/mon-espace', '/app', '/mon-espace', '/connexion', '/mes-demandes', '/messages', '/flemmes', '/coup-de-flemme', '/favoris', '/deleguer/nouvelle', '/flemme', '/compte', '/profil', '/aide', '/paiement', '/espace-connecte', '/espace-connecte.html'];
 /** Pages de la vitrine connues (index.html et pages intérieures de vite.config.ts) : renvoyées même si le build en ajoute d'autres. */
 /** Sites des branches, joignables depuis la prod par un préfixe d’adresse (décision de Ben du 01/12/2026). Sans « ! » pour « /* » :
  *  les fichiers existants (dont /beta/version.json, lu par le configurateur) restent servis.
