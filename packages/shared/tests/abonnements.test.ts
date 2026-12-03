@@ -6,7 +6,8 @@ import { CONDITIONS_COMMUNES, FORMULES, abonnementActif, prixFormule, resumeAbon
 import type { FormuleAbonnement } from '../src/abonnements.ts';
 import { FLAGS, resoudreFlags } from '../src/flags.ts';
 
-const sql = readFileSync(new URL('../../../supabase/migrations/20261118130000_flemme_v2_abonnements.sql', import.meta.url), 'utf8');
+const sql = ['20261118130000_flemme_v2_abonnements.sql', '20261203120000_flemme_v2_flemme_pro.sql']
+  .map(f => readFileSync(new URL('../../../supabase/migrations/' + f, import.meta.url), 'utf8')).join('\n');
 const base: FormuleAbonnement = { id: 'essai', nom: 'Essai', accroche: 'x', pour: 'tous', prixMensuel: null, prixAnnuel: null, essaiJours: 0, avantages: ['a'], conditions: [], statut: 'brouillon' };
 
 test('abonnements : flag éteint en prod, allumé ailleurs (30/11/2026), formules en brouillon donc rien de souscriptible', () => {
