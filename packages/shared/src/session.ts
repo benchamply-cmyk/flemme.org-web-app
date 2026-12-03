@@ -108,6 +108,10 @@ export class FlemmeSession {
       this.set({ filter, found: more && found ? { ...page, tasks: [...found.tasks, ...page.tasks.filter(t => !found.tasks.some(v => v.id === t.id))] } : page });
     });
   }
+  /** Une fiche déjà autorisée et chargée par le serveur de Match. */
+  rememberTask(task: Task) {
+    this.set({ tasks: [task, ...this.state.tasks.filter(t => t.id !== task.id)] });
+  }
   async refresh() { const g = this.state.gateway; if (g) await this.execute(() => this.load(g)); }
   async loadMore() { const g = this.state.gateway, more = this.state.more; if (g && more) await this.execute(() => this.load(g, more)); }
 

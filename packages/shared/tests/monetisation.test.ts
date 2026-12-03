@@ -41,8 +41,8 @@ test('v2 : le prix convenu change dans l’accord, avec le taux figé, et crée 
   assert.equal(v2.contract!.version, 2);
   assert.deepEqual([v2.agreement!.amount, v2.agreement!.commission, v2.agreement!.total, v2.agreement!.payout], [5000, 650, 5650, 5000]);
   assert.equal(v2.offers.find(o => o.id === 'o')!.amount, 5000);
-  assert.deepEqual(contractInput({ ...terms, amount: '50' }), { template: '0.2', ...terms, amount: 5000 });
-  assert.deepEqual(contractInput(terms), { template: '0.2', ...terms });
+  assert.deepEqual(contractInput({ ...terms, amount: '50' }), { template: '0.3', ...terms, amount: 5000 });
+  assert.deepEqual(contractInput(terms), { template: '0.3', ...terms });
   assert.equal(contractFields(v2.contract, v2.agreement!.amount).amount, '50');
 });
 
@@ -102,7 +102,7 @@ test('v2 : mode stripe, paiement par carte (pas de simulation locale), versement
 });
 
 test('contrat v0.2 : rubriques facultatives, textes proposés, clauses communes', () => {
-  assert.deepEqual(contractInput({ ...terms, access: ' Clés chez la gardienne ', liability: '' }), { template: '0.2', ...terms, access: 'Clés chez la gardienne' });
+  assert.deepEqual(contractInput({ ...terms, access: ' Clés chez la gardienne ', liability: '' }), { template: '0.3', ...terms, access: 'Clés chez la gardienne' });
   assert.throws(() => contractInput({ ...terms, deliverable: '' }), /Livrable/);
   assert.throws(() => contractInput({ ...terms, acceptance: '' }), /Réception/);
   assert.throws(() => contractInput({ ...terms, access: 'x'.repeat(1001) }), /1000 caractères/);
@@ -110,4 +110,8 @@ test('contrat v0.2 : rubriques facultatives, textes proposés, clauses communes'
   assert.ok(defaults.acceptance && defaults.cancellation && defaults.confidentiality);
   assert.equal(contractFields({ terms } as never).acceptance, terms.acceptance, 'un accord existant garde ses textes');
   assert.ok(CONTRACT_COMMON_CLAUSES.some(c => /n’est pas partie/.test(c)));
+  // v0.3 (03/12/2026) : mandat écrit dans l’accord, sommes versées directement au déposant, jamais de mot de passe.
+  assert.ok(CONTRACT_COMMON_CLAUSES.some(c => /limites du mandat/.test(c) && /directement au déposant/.test(c)));
+  assert.ok(CONTRACT_COMMON_CLAUSES.some(c => /Aucun mot de passe/.test(c)));
+  assert.deepEqual(contractInput({ ...terms, intervention: ' B ', mandate: ' Résilier le contrat n° 12 ' }), { template: '0.3', ...terms, intervention: 'B', mandate: 'Résilier le contrat n° 12' });
 });
