@@ -9,6 +9,8 @@
 // Une formule « brouillon » s'affiche « Bientôt » ; seule une formule « ouverte », avec un prix et un prix Stripe en base,
 // peut être souscrite, et seulement quand le flag est allumé.
 
+import { AVANTAGES_PRO, CONDITIONS_PRO, FLEMME_PRO } from './pro.ts';
+
 export type PublicFormule = 'membre' | 'deposant' | 'tous';
 export type StatutFormule = 'brouillon' | 'ouverte' | 'fermee';
 export type FormuleAbonnement = {
@@ -17,7 +19,7 @@ export type FormuleAbonnement = {
   nom: string;
   accroche: string;
   pour: PublicFormule;
-  /** Prix en centimes, TTC. null = pas encore décidé. */
+  /** Prix en centimes, TTC (HT si « ht »). null = pas encore décidé. */
   prixMensuel: number | null;
   prixAnnuel: number | null;
   /** Jours d'essai gratuits (0 = aucun). */
@@ -25,12 +27,16 @@ export type FormuleAbonnement = {
   avantages: string[];
   conditions: string[];
   statut: StatutFormule;
+  /** Prix hors taxes (formules des professionnels, comme Flemme Pro). */
+  ht?: boolean;
+  /** Flag qui montre la formule (page /premium et Mon espace) ; éteint, la formule est masquée. */
+  flag?: 'pro.offre';
 };
 
 /** Conditions communes à toute formule (reprises dans les CGV, § Abonnements). */
 export const CONDITIONS_COMMUNES = [
   'Sans engagement : résiliable à tout moment depuis Mon espace, effet à la fin de la période payée.',
-  'Un abonnement ne change ni les frais de plateforme ni le prix d’une mission, et ne garantit aucune mission.',
+  'Un abonnement ne change pas le prix d’une mission et ne garantit aucune mission. Il ne change les frais de plateforme que si la formule le précise (Flemme Pro).',
   'Paiement par carte avec Stripe, renouvelé automatiquement. Prix et conditions affichés avant la souscription.',
 ] as const;
 
@@ -40,6 +46,10 @@ export const FORMULES: FormuleAbonnement[] = [
     prixMensuel: null, prixAnnuel: null, essaiJours: 0, statut: 'brouillon',
     avantages: ['Alertes en priorité sur les nouvelles flemmes', 'Profil mis en avant et badge Premium', 'Suivi des prestations et des revenus dans l’app'],
     conditions: [] },
+  // Flemme Pro (03/12/2026) : lancement validé par Ben pour les paiements réels ; prix, frais et avantages PROPOSÉS (voir pro.ts).
+  { id: FLEMME_PRO.planId, nom: FLEMME_PRO.nom, accroche: 'Pour les TPE et indépendants qui délèguent leurs démarches chaque mois.', pour: 'deposant',
+    prixMensuel: FLEMME_PRO.prixMensuelHT, prixAnnuel: FLEMME_PRO.prixAnnuelHT, ht: true, flag: 'pro.offre', essaiJours: 0, statut: 'brouillon',
+    avantages: [...AVANTAGES_PRO], conditions: [...CONDITIONS_PRO] },
 ];
 
 export type StatutAbonnement = 'incomplete' | 'trialing' | 'active' | 'past_due' | 'canceled' | 'unpaid';
@@ -74,9 +84,10 @@ export const souscriptible = (f: FormuleAbonnement) => f.statut === 'ouverte' &&
 
 const euros = (c: number) => (c / 100).toFixed(2).replace('.', ',').replace(/,00$/, '') + ' €';
 /** « 4,90 € / mois », « 49 € / an », les deux, ou « Bientôt » tant que le prix n'est pas décidé. */
-export function prixFormule(f: Pick<FormuleAbonnement, 'prixMensuel' | 'prixAnnuel' | 'statut'>): string {
+export function prixFormule(f: Pick<FormuleAbonnement, 'prixMensuel' | 'prixAnnuel' | 'statut' | 'ht'>): string {
   if (f.statut === 'fermee') return 'Fermée';
-  const parts = [f.prixMensuel != null ? euros(f.prixMensuel) + ' / mois' : '', f.prixAnnuel != null ? euros(f.prixAnnuel) + ' / an' : ''].filter(Boolean);
+  const ht = f.ht ? ' HT' : '';
+  const parts = [f.prixMensuel != null ? euros(f.prixMensuel) + ht + ' / mois' : '', f.prixAnnuel != null ? euros(f.prixAnnuel) + ht + ' / an' : ''].filter(Boolean);
   return f.statut === 'brouillon' || !parts.length ? 'Bientôt' : parts.join(' ou ');
 }
 

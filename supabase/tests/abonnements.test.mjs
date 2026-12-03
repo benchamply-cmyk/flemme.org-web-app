@@ -44,7 +44,7 @@ await assert.rejects(service('subscription_context', { userId: member, planId: '
 // 2. L'équipe modifie la formule sans code ; une formule ouverte doit avoir un prix ; chaque changement est journalisé.
 await as(admin);
 let plans = await adm('plans');
-assert.deepEqual(plans.plans.map(p => [p.id, p.status, p.monthlyAmount]), [['membre-premium', 'draft', null]]);
+assert.deepEqual(plans.plans.map(p => [p.id, p.status, p.monthlyAmount]), [['flemme-pro', 'draft', 3900], ['membre-premium', 'draft', null]], 'Flemme Pro en brouillon depuis 20261203120000');
 await assert.rejects(adm('plan_save', { id: 'membre-premium', name: 'Membre Premium', status: 'open' }), /check/);
 await assert.rejects(adm('plan_save', { id: 'Pas Valide', name: 'x' }), /check/);
 const plan = (await adm('plan_save', { id: 'membre-premium', name: 'Membre Premium', audience: 'membre', monthlyAmount: 490, yearlyAmount: 4900,

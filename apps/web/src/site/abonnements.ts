@@ -13,7 +13,7 @@ export function htmlFormule(f: FormuleAbonnement): string {
   const boutons = souscriptible(f)
     ? `<a class="bouton vert" href="mon-espace" data-flag="abonnements.souscription">S’abonner</a><a class="bouton vert" href="${prevenir(f)}" data-flag-off="abonnements.souscription">Être prévenu du lancement</a>`
     : `<a class="bouton vert" href="${prevenir(f)}">Être prévenu du lancement</a>`;
-  return `<div class="sombre" data-formule="${echapper(f.id)}"><b style="font-size:22px">${echapper(f.nom)}</b><b class="prix">${echapper(prixFormule(f))}</b>`
+  return `<div class="sombre" data-formule="${echapper(f.id)}"${f.flag ? ` data-flag="${f.flag}"` : ''}><b style="font-size:22px">${echapper(f.nom)}</b><b class="prix">${echapper(prixFormule(f))}</b>`
     + `<p>${echapper(f.accroche)}</p>${liste(f.avantages)}${f.essaiJours > 0 ? `<p class="doux">${f.essaiJours} jours d’essai gratuits.</p>` : ''}${boutons}</div>`;
 }
 export const htmlFormules = () => FORMULES.filter(f => f.statut !== 'fermee').map(htmlFormule).join('\n      ');

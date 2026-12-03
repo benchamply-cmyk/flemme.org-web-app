@@ -92,6 +92,11 @@ export const FLAGS = {
   // Abonnements : la base exige en plus une ligne « tous » ou « testeurs » et une formule « open » avec un prix Stripe.
   'abonnements.souscription': { domaine: 'Mon espace', libelle: 'Souscription aux abonnements', type: 'lancement', defaut: env('tous', 'off'), creeLe: '2026-11-18',
     description: 'Allumé : Mon espace propose les formules ouvertes et la page Premium affiche « S’abonner ». Éteint : « Bientôt ».' },
+  // Flemme Pro (03/12/2026, demande de Ben ; lancement validé avec les paiements réels, prix et avantages proposés) :
+  // migration 20261203120000. Comme abonnements.souscription, la base n’applique les frais Pro que sur une ligne
+  // explicite « tous » ou « testeurs » de l’environnement serveur, et seulement pour un abonnement Flemme Pro vivant.
+  'pro.offre': { domaine: 'Mon espace', libelle: 'Flemme Pro', type: 'lancement', defaut: env('tous', 'off'), creeLe: '2026-12-03', retraitPrevu: '2027-12-31',
+    description: 'Allumé : la formule Flemme Pro (TPE) apparaît sur /premium et dans Mon espace, et la base applique 10 % de frais aux abonnés Pro. Éteint : formule masquée, frais au barème pour tous.' },
   'espace.premium': { domaine: 'Mon espace', libelle: 'Liens Premium', type: 'lancement', defaut: env('tous', 'off'), creeLe: '2026-11-16',
     description: 'Éteint : masque les liens vers la page Premium.' },
   'espace.aide': { domaine: 'Mon espace', libelle: 'Aide dans l’app', type: 'lancement', defaut: env('tous', 'off'), creeLe: '2026-11-16',
