@@ -6,12 +6,12 @@ import { rights } from '../src/ecrans.ts';
 import { FlemmeSession } from '../src/session.ts';
 import { CONTRACT_FIELDS, CONTRACT_TEMPLATE, contractInput, offerInput, profileInput, reviewInput, signatureInput } from '../src/accord.ts';
 
-const sql2 = readFileSync(new URL('../../../supabase/migrations/20261118120000_flemme_v2_paiement_signature.sql', import.meta.url), 'utf8');
+const sql2 = readFileSync(new URL('../../../supabase/migrations/20261203020000_flemme_v2_accord_mandat.sql', import.meta.url), 'utf8');
 const owner = { id: 'o', name: 'Ondine' }, brig = { id: 'b', name: 'Basile' }, other = { id: 'x', name: 'Xavier' }, at = '2026-11-04T10:00:00.000Z';
-const terms = { template: '0.2', scope: 'Montage', deliverable: 'Étagère montée', quality: 'De niveau', deadline: 'Samedi', acceptance: 'Vérifiée sur place', cancellation: '48 h avant', confidentiality: 'Adresse privée' };
+const terms = { template: '0.3', scope: 'Montage', deliverable: 'Étagère montée', quality: 'De niveau', deadline: 'Samedi', acceptance: 'Vérifiée sur place', cancellation: '48 h avant', confidentiality: 'Adresse privée' };
 
 test('accord : mêmes rubriques et limites que flemme_v2.agreement_terms', () => {
-  // Contrat v0.2 : rubriques définies par 20261118120000 (obligatoires en required_text, facultatives en optional_text).
+  // Contrat v0.3 : rubriques définies par 20261203020000 (v0.2 : 20261118120000) (obligatoires en required_text, facultatives en optional_text).
   for (const f of CONTRACT_FIELDS) assert.match(sql2, new RegExp(`'${f.name}', flemme_v2\\.${f.required ? 'required' : 'optional'}_text\\(p_data->'${f.name}', ${f.max}\\)`), f.name);
   assert.match(sql2, new RegExp(`'template', '${CONTRACT_TEMPLATE}'`));
 });
