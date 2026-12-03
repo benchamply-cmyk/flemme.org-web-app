@@ -6,8 +6,8 @@ Statut : **proposition**, sauf mention « validé ». Sources : décisions de Be
 | --- | --- |
 | Lancer Flemme Pro dès les paiements réels (juin 2027, scénario central) | Validé par Ben le 03/12/2026 |
 | Lever le gel des abonnements du 18/11 pour Flemme Pro | Conséquence de la décision ci-dessus |
-| Abonnement à 39 € HT par mois au lieu de 29 € | Demandé par Ben le 03/12/2026, à confirmer avec les avantages |
-| 390 € HT par an, frais de 10 % au plus, avantages ci-dessous | Proposé |
+| Abonnement à 39 € HT par mois au lieu de 29 €, avec les 8 avantages (dont frais de 10 % au plus) | Validé par Ben le 03/12/2026 |
+| 390 € HT par an, aucun essai | Proposé |
 
 ## 1. L'offre proposée
 
@@ -81,7 +81,7 @@ Les inclus (5 et 6) ne se cumulent pas d'un mois sur l'autre.
 
 ## 4. Points à trancher par Ben
 
-1. Prix : 39 € HT avec les 8 avantages, ou 29 € sans les inclus 5 et 6.
+1. ~~Prix~~ : 39 € HT avec les 8 avantages, validé le 03/12/2026.
 2. Formule annuelle à 390 € HT.
 3. Frais Pro : 10 % au plus, 2,50 € minimum (aligné sur le minimum validé le 03/12/2026).
 4. Essai : aucun (proposé), ou premier mois offert pour les clients apportés par un comptable partenaire.

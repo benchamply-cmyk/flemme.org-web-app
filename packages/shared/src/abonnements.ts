@@ -46,7 +46,7 @@ export const FORMULES: FormuleAbonnement[] = [
     prixMensuel: null, prixAnnuel: null, essaiJours: 0, statut: 'brouillon',
     avantages: ['Alertes en priorité sur les nouvelles flemmes', 'Profil mis en avant et badge Premium', 'Suivi des prestations et des revenus dans l’app'],
     conditions: [] },
-  // Flemme Pro (03/12/2026) : lancement validé par Ben pour les paiements réels ; prix, frais et avantages PROPOSÉS (voir pro.ts).
+  // Flemme Pro (03/12/2026) : lancement, 39 € HT et avantages validés par Ben le 03/12/2026 ; annuel proposé (voir pro.ts).
   { id: FLEMME_PRO.planId, nom: FLEMME_PRO.nom, accroche: 'Pour les TPE et indépendants qui délèguent leurs démarches chaque mois.', pour: 'deposant',
     prixMensuel: FLEMME_PRO.prixMensuelHT, prixAnnuel: FLEMME_PRO.prixAnnuelHT, ht: true, flag: 'pro.offre', essaiJours: 0, statut: 'brouillon',
     avantages: [...AVANTAGES_PRO], conditions: [...CONDITIONS_PRO] },

@@ -1,7 +1,7 @@
 // Flemme Pro : abonnement des TPE et indépendants (03/12/2026).
 // Validé par Ben le 03/12/2026 : lancement dès les paiements réels (juin 2027 dans le scénario central de STRAT.02 v2).
-// PROPOSÉ, à valider par Ben : prix de 39 € HT par mois (au lieu de 29 €), frais de 10 % sur les missions confiées,
-// formule annuelle et avantages ci-dessous. Tout reste derrière le flag « pro.offre », éteint en prod, et la formule
+// VALIDÉ par Ben le 03/12/2026 (carte du fil « Développer Flemme Pro ») : 39 € HT par mois (au lieu de 29 €) et les 8 avantages
+// ci-dessous, dont les frais de 10 % au plus. Encore PROPOSÉS : formule annuelle à 390 € HT, aucun essai. Tout reste derrière le flag « pro.offre », éteint en prod, et la formule
 // est en brouillon : rien n'est souscriptible.
 //
 // Le serveur applique la même règle (flemme_v2.frais_pro, migration 20261203120000, testée dans supabase/tests/pro.test.mjs) :
@@ -13,7 +13,7 @@ import { fraisBareme } from './bareme.ts';
 export const FLEMME_PRO = {
   planId: 'flemme-pro',
   nom: 'Flemme Pro',
-  statut: 'proposé' as const,
+  statut: 'validé le 03/12/2026 (prix mensuel et avantages)' as const,
   /** Prix hors taxes, en centimes (TVA en sus : clients professionnels). */
   prixMensuelHT: 3900,
   /** Annuel : 10 mois payés pour 12 (deux mois offerts), pour réduire l'attrition et encaisser d'avance. */
@@ -27,7 +27,7 @@ export const FLEMME_PRO = {
   urgencesIncluses: 1,
 } as const;
 
-/** Avantages proposés (texte de la formule, 8 au plus). Proposition du 03/12/2026, non validée. */
+/** Avantages (texte de la formule, 8 au plus), validés par Ben le 03/12/2026. */
 export const AVANTAGES_PRO = [
   'Frais de plateforme à 10 % au plus sur toutes vos missions, au lieu de 15 % sur les petites',
   'Une facture mensuelle unique avec TVA (abonnement et frais), et l’export pour votre comptable',

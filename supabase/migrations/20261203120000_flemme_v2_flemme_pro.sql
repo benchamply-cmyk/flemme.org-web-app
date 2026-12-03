@@ -1,5 +1,5 @@
 -- FLEMME : Flemme Pro, abonnement des TPE et indépendants (3 déc. 2026).
--- Lancement validé par Ben le 03/12/2026 (dès les paiements réels). PROPOSÉ, à valider : 39 € HT par mois, 390 € HT par an,
+-- Lancement, 39 € HT par mois et avantages validés par Ben le 03/12/2026 (dès les paiements réels). Proposé : 390 € HT par an.
 -- frais de 10 % (2,50 € au minimum, jamais plus que le barème dégressif) sur les missions confiées par un abonné.
 -- Même calcul que fraisPro() dans packages/shared/src/pro.ts (supabase/tests/pro.test.mjs vérifie l'égalité).
 --
