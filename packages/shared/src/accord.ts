@@ -11,11 +11,17 @@ export const offerReviewLabel: Record<OfferReview, string> = {
 };
 
 export type ContractStatus = 'draft' | 'pending' | 'changes_requested' | 'approved' | 'signed';
-/** Rubriques de l’accord. v0.1 : les cinq premières ; v0.2 (18/11/2026) : livrable et réception obligatoires, accès et responsabilités facultatifs.
- *  Un accord v0.1 déjà enregistré reste valable et s’affiche tel quel. */
+/** Rubriques de l’accord. v0.1 : les cinq premières ; v0.2 (18/11/2026) : livrable et réception obligatoires, accès et responsabilités facultatifs ;
+ *  v0.3 (03/12/2026, demande de Ben) : mode d’intervention et mandat facultatifs (JURI.02 v0.2). Un accord plus ancien reste valable et s’affiche tel quel. */
 export type ContractTerms = { scope: string; quality: string; deadline: string; cancellation: string; confidentiality: string;
-  template?: '0.2'; deliverable?: string; acceptance?: string; access?: string; liability?: string };
-export const CONTRACT_TEMPLATE = '0.2';
+  template?: '0.2' | '0.3'; deliverable?: string; acceptance?: string; access?: string; liability?: string; intervention?: string; mandate?: string };
+export const CONTRACT_TEMPLATE = '0.3';
+/** Trois façons de faire avancer une démarche sans jamais utiliser les codes du déposant (PRODUIT.04, 02/12/2026). */
+export const MODES_INTERVENTION = [
+  { id: 'A', titre: 'Le déposant clique, guidé', detail: 'Le déposant se connecte et valide lui-même ; le Brigadier le guide, par exemple en partage d’écran.' },
+  { id: 'B', titre: 'Le Brigadier agit avec un mandat', detail: 'Hors des comptes en ligne du déposant (courrier, recommandé, formulaire public, appel), dans les limites du mandat écrit dans l’accord.' },
+  { id: 'C', titre: 'Appel à trois', detail: 'Le Brigadier attend en ligne puis fait entrer le déposant dans l’appel pour qu’il s’identifie.' },
+] as const;
 /** Accord écrit d’une mission (champ `contract` d’une flemme ; `agreement` reste le récapitulatif du prix). */
 export type Contract = {
   terms: ContractTerms; status: ContractStatus; reviewNote: string | null;
@@ -42,6 +48,8 @@ export const CONTRACT_FIELDS = [
   { name: 'confidentiality', label: 'Confidentialité', hint: 'Informations à ne pas partager (adresse, documents…).', max: 1000, required: true },
   { name: 'access', label: 'Accès et informations fournis (facultatif)', hint: 'Ce que le déposant fournit : documents, accès, clés, matériel. Jamais de mot de passe.', max: 1000, required: false },
   { name: 'liability', label: 'Responsabilités et assurance (facultatif)', hint: 'Ex. : dégâts éventuels, assurance de la personne qui intervient.', max: 1000, required: false },
+  { name: 'intervention', label: 'Mode d’intervention (facultatif)', hint: 'Pour une démarche ou un compte en ligne : A, le déposant clique lui-même, guidé ; B, le Brigadier agit hors des comptes avec un mandat ; C, appel à trois. Jamais de mot de passe ni de code.', max: 200, required: false },
+  { name: 'mandate', label: 'Mandat (facultatif, mode B)', hint: 'Ce que le Brigadier peut faire au nom du déposant, auprès de qui et jusqu’à quand. Il ne peut ni recevoir d’argent, ni signer un nouveau contrat, ni accepter une indemnisation, ni agir en justice.', max: 1500, required: false },
 ] as const satisfies readonly { name: keyof ContractTerms; label: string; hint: string; max: number; required: boolean }[];
 
 /** Textes proposés à la première rédaction (modifiables). */
@@ -59,6 +67,7 @@ export const CONTRACT_COMMON_CLAUSES = [
   'Toute modification crée une nouvelle version de l’accord et efface les signatures : chacun relit et signe à nouveau.',
   'En cas de désaccord, les membres cherchent d’abord une solution ensemble, puis peuvent signaler le problème à Flemme.',
   'Aucun mot de passe n’est demandé ni transmis. Rien n’est envoyé, publié ou acheté au nom du déposant sans son accord.',
+  'Quand le Brigadier agit au nom du déposant, il le fait uniquement dans les limites du mandat écrit dans l’accord. Les sommes obtenues (remboursement, indemnité, prix de vente) sont versées directement au déposant.',
 ] as const;
 
 const need = (value: string | undefined, max: number, what: string) => {

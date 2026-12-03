@@ -168,10 +168,11 @@ export function applyCommand(task: Task, actor: Actor, command: Command, data: I
     const c = t.contract;
     if (command === 'agreement_save') {
       if (c?.status === 'signed') throw new Error('Accord déjà signé par les deux parties.');
-      // Contrat v0.2 (mêmes rubriques que CONTRACT_FIELDS et flemme_v2.agreement_terms).
-      const terms = { template: '0.2' as const, scope: text(data.scope), deliverable: text(data.deliverable), quality: text(data.quality), deadline: text(data.deadline, 200),
+      // Contrat v0.3 (mêmes rubriques que CONTRACT_FIELDS et flemme_v2.agreement_terms).
+      const terms = { template: '0.3' as const, scope: text(data.scope), deliverable: text(data.deliverable), quality: text(data.quality), deadline: text(data.deadline, 200),
         acceptance: text(data.acceptance), cancellation: text(data.cancellation), confidentiality: text(data.confidentiality),
-        ...(optionalText(data.access) ? { access: optionalText(data.access)! } : {}), ...(optionalText(data.liability) ? { liability: optionalText(data.liability)! } : {}) };
+        ...(optionalText(data.access) ? { access: optionalText(data.access)! } : {}), ...(optionalText(data.liability) ? { liability: optionalText(data.liability)! } : {}),
+        ...(optionalText(data.intervention, 200) ? { intervention: optionalText(data.intervention, 200)! } : {}), ...(optionalText(data.mandate, 1500) ? { mandate: optionalText(data.mandate, 1500)! } : {}) };
       // v2.0.0 : le prix négocié peut changer dans l’accord. Il est recalculé avec le taux figé au choix de la proposition,
       // et toute nouvelle version efface les signatures (nouveau consentement des deux parties).
       const newAmount = data.amount == null ? null : amount(data.amount);

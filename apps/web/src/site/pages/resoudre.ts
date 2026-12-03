@@ -2,6 +2,7 @@ import { BUDGET_FILTERS, CATEGORIES, DEADLINES, MODES } from '../../../../../pac
 import { ouvrirCatalogue } from '../filtre.ts';
 import { monterFiltres } from '../filtres.ts';
 import '../commun.ts';
+import './coup-apercu.css';
 
 // Recherche et filtres de la page Résoudre : mêmes choix que la création d’une flemme et que le catalogue de l’app.
 // Les choix sont transmis au catalogue (/flemmes), qui fait la recherche côté serveur ; il faut un compte pour voir les résultats.

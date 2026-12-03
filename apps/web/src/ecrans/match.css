@@ -1,0 +1,14 @@
+.match { margin: 1rem 0; }
+.match-panel { padding: 1rem 0; }
+.match-settings { border-top: 1px solid currentColor; padding: .8rem 0; }
+.match-settings summary { cursor: pointer; font-weight: 650; }
+.match-settings form { margin-top: .75rem; }
+.match-deck { overflow: clip; padding: .8rem 0; }
+.match-card { touch-action: pan-y; cursor: grab; user-select: none; overflow-wrap: anywhere; min-height: 12rem; }
+.match-card:active { cursor: grabbing; }
+.match-card h3, .match-card p { margin-block: .35rem; }
+.match-card .avatar-photo { margin-bottom: .4rem; }
+.match-card .match-avatar-menthe { background: #d7f5e4; color: #15583b; }
+.match-card .match-avatar-soleil { background: #ffe2a3; color: #643c00; }
+.match-card .match-avatar-nuit { background: #101e2a; color: #d7f5e4; }
+.match-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .65rem; }
