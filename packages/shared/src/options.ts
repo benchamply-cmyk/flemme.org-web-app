@@ -1,6 +1,6 @@
 // Options payantes et packs à prix fixe (demande de Ben du 03/12/2026, « Développer les options payantes »).
-// Source : STRAT.02 v2, onglet « Options payantes v2 » (étude v2.3 du 03/12/2026). Tout ici est PROPOSÉ, rien n'est validé :
-// prix, partage avec le Brigadier et règles restent à trancher par Ben.
+// Source : STRAT.02 v2, onglet « Options payantes v2 » (étude v2.3 du 03/12/2026). VALIDÉ par Ben le 03/12/2026 : les trois options
+// ci-dessous et leurs prix. Encore PROPOSÉS : les packs et les options d'après la bêta.
 //
 // Lot 1 (ce fichier) : catalogue, calcul et récapitulatif, sans interface ni migration. Rien n'est visible ni payable.
 // Lot 2 (après validation de Ben) : flag « options.payantes » (preprod tous, prod off), choix des options dans le formulaire
@@ -36,7 +36,7 @@ export type OptionPayante = {
   margeEstimee: number;
 };
 
-export const STATUT_OPTIONS = 'proposé le 03/12/2026, à valider par Ben' as const;
+export const STATUT_OPTIONS = 'validé par Ben le 03/12/2026 (les trois options et leurs prix) ; packs encore proposés' as const;
 
 /** Priorité 1 de l'étude : à tester pendant la bêta, en crédits fondateurs. */
 export const OPTIONS_PAYANTES: readonly OptionPayante[] = [

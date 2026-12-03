@@ -1,6 +1,6 @@
 # Options payantes et packs
 
-État au 3 déc. 2026 : **proposé, non validé**. Demande de Ben du 03/12/2026 (« Développer les options payantes »).
+État au 3 déc. 2026 : les trois options et leurs prix sont **validés par Ben** (3 déc.) ; les packs et les idées nouvelles restent **proposés**. Demande de Ben du 03/12/2026 (« Développer les options payantes »).
 Chiffrage : STRAT.02 v2, onglet « Options payantes v2 » (étude v2.3 du 03/12/2026). Code : `packages/shared/src/options.ts`.
 
 ## Lot 1 (cette PR) : socle sans interface
