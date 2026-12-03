@@ -1,0 +1,275 @@
+{
+  "fictif": true,
+  "budgetUnit": "centimes",
+  "tasks": [
+    {
+      "id": "colis",
+      "input": {
+        "title": "Mon colis a pris un congé sabbatique",
+        "details": "Le suivi est bloqué depuis six jours. Relancer le vendeur, demander une date ou les modalités de remboursement, puis résumer la réponse.",
+        "category": "administratif",
+        "mode": "distance",
+        "place": "À distance",
+        "budget": 2500,
+        "deadline": "3_jours"
+      }
+    },
+    {
+      "id": "remboursement",
+      "input": {
+        "title": "Mon remboursement joue à cache-cache",
+        "details": "Le marchand a confirmé le retour puis silence radio. Faire une relance SAV et me remettre une trace des échanges autorisés.",
+        "category": "administratif",
+        "mode": "distance",
+        "place": "À distance",
+        "budget": 3000,
+        "deadline": "1_semaine"
+      }
+    },
+    {
+      "id": "box",
+      "input": {
+        "title": "Ma box et moi, c’est fini",
+        "details": "Aider à préparer une résiliation et une liste des étapes de retour de la box. Je valide et envoie les échanges depuis mon compte.",
+        "category": "administratif",
+        "mode": "distance",
+        "place": "À distance",
+        "budget": 2200,
+        "deadline": "3_jours"
+      }
+    },
+    {
+      "id": "etagere",
+      "input": {
+        "title": "Mon étagère ne veut pas grandir",
+        "details": "Assembler une étagère en kit, sans perçage mural. Pièces et notice sur place.",
+        "category": "maison",
+        "mode": "sur_place",
+        "place": "Aix-en-Provence",
+        "budget": 4500,
+        "deadline": "1_semaine"
+      }
+    },
+    {
+      "id": "cartons",
+      "input": {
+        "title": "Mes cartons ont colonisé le salon",
+        "details": "Étiqueter et organiser six cartons déjà remplis, sans manutention lourde.",
+        "category": "maison",
+        "mode": "sur_place",
+        "place": "Aix-en-Provence",
+        "budget": 3500,
+        "deadline": "demain"
+      }
+    },
+    {
+      "id": "plantes",
+      "input": {
+        "title": "Mes plantes réclament un adulte responsable",
+        "details": "Arroser trois plantes et laisser une photo de leur état après le passage.",
+        "category": "maison",
+        "mode": "sur_place",
+        "place": "Marseille",
+        "budget": 1800,
+        "deadline": "1_semaine"
+      }
+    },
+    {
+      "id": "tableur",
+      "input": {
+        "title": "Mon tableur a inventé sa propre logique",
+        "details": "Dédupliquer et mettre en forme un tableau de 120 lignes fictives. Rendre un fichier propre et une courte note sur les changements.",
+        "category": "numerique",
+        "mode": "distance",
+        "place": "À distance",
+        "budget": 5500,
+        "deadline": "3_jours"
+      }
+    },
+    {
+      "id": "photos",
+      "input": {
+        "title": "Faire la paix avec 200 photos de vacances",
+        "details": "Dédupliquer et ranger un lot d’images fictives dans quatre dossiers. Conserver les originaux.",
+        "category": "numerique",
+        "mode": "distance",
+        "place": "À distance",
+        "budget": 3200,
+        "deadline": "1_semaine"
+      }
+    },
+    {
+      "id": "annonce",
+      "input": {
+        "title": "Mon vélo cherche une seconde vie",
+        "details": "Écrire une annonce à partir de la fiche du vélo, conseiller l’ordre des photos et préparer une checklist. Je publie l’annonce moi-même.",
+        "category": "numerique",
+        "mode": "distance",
+        "place": "À distance",
+        "budget": 2500,
+        "deadline": "3_jours"
+      }
+    },
+    {
+      "id": "traiteur",
+      "input": {
+        "title": "Trouver un traiteur avant que je commande 40 pizzas",
+        "details": "Comparer trois traiteurs sur budget, menu et disponibilité. Remettre une sélection avec liens et devis, sans réservation.",
+        "category": "organisation",
+        "mode": "les_deux",
+        "place": "Lyon",
+        "budget": 6000,
+        "deadline": "1_semaine"
+      }
+    },
+    {
+      "id": "atelier",
+      "input": {
+        "title": "Trouver un atelier de réparation pour ma lampe",
+        "details": "Comparer trois ateliers qui acceptent ce type de lampe et indiquer les horaires, le délai et la fourchette de prix.",
+        "category": "organisation",
+        "mode": "distance",
+        "place": "À distance",
+        "budget": 2800,
+        "deadline": "3_jours"
+      }
+    },
+    {
+      "id": "livres",
+      "input": {
+        "title": "Un nouveau foyer pour mes livres en double",
+        "details": "Préparer une liste des associations qui acceptent ce type de livres et résumer leurs conditions de dépôt.",
+        "category": "autre",
+        "mode": "distance",
+        "place": "À distance",
+        "budget": 1900,
+        "deadline": "1_mois"
+      }
+    }
+  ],
+  "profiles": [
+    {
+      "id": "lou",
+      "name": "Lou (test)",
+      "bio": "J’aime les démarches qui se terminent avec une réponse claire et une trace écrite.",
+      "skills": [
+        "Relances SAV",
+        "Colis",
+        "Remboursements"
+      ],
+      "preferences": {
+        "visible": true,
+        "headline": "Suivi SAV et relances",
+        "category": "administratif",
+        "mode": "distance",
+        "keywords": "relance, colis, remboursement",
+        "avatar": "menthe"
+      }
+    },
+    {
+      "id": "noe",
+      "name": "Noé (test)",
+      "bio": "Disponible à Aix pour les petits montages et le rangement.",
+      "skills": [
+        "Montage",
+        "Étagères",
+        "Cartons"
+      ],
+      "preferences": {
+        "visible": true,
+        "headline": "Montage et rangement à Aix",
+        "category": "maison",
+        "mode": "sur_place",
+        "keywords": "étagère, meuble, cartons",
+        "avatar": "soleil"
+      }
+    },
+    {
+      "id": "aya",
+      "name": "Aya (test)",
+      "bio": "Je range les tableaux et les dossiers qui débordent.",
+      "skills": [
+        "Tableurs",
+        "Doublons",
+        "Classement",
+        "Photos"
+      ],
+      "preferences": {
+        "visible": true,
+        "headline": "Tri numérique",
+        "category": "numerique",
+        "mode": "distance",
+        "keywords": "tableur, dédupliquer, photos",
+        "avatar": "nuit"
+      }
+    },
+    {
+      "id": "sam",
+      "name": "Sam (test)",
+      "bio": "Je compare les options et rends une sélection courte et motivée.",
+      "skills": [
+        "Comparaison",
+        "Devis",
+        "Traiteurs",
+        "Ateliers"
+      ],
+      "preferences": {
+        "visible": true,
+        "headline": "Recherche et devis",
+        "category": "organisation",
+        "mode": "les_deux",
+        "keywords": "comparer, traiteur, atelier",
+        "avatar": "initiale"
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "pertinence-sav",
+      "profile": "lou",
+      "expectedLeadingTasks": [
+        "colis",
+        "remboursement"
+      ]
+    },
+    {
+      "id": "filtre-maison",
+      "profile": "noe",
+      "filter": {
+        "category": "maison",
+        "mode": "sur_place"
+      },
+      "expectedTasks": [
+        "etagere",
+        "cartons",
+        "plantes"
+      ],
+      "check": "Vérifier que le lieu est affiché et qu’Aix et Marseille sont distinguables."
+    },
+    {
+      "id": "aucun-resultat-strict",
+      "profile": "aya",
+      "filter": {
+        "category": "numerique",
+        "mode": "sur_place"
+      },
+      "expectedTasks": [],
+      "check": "Vérifier l’état vide et le retour des suggestions en retirant Sur place."
+    },
+    {
+      "id": "reciprocite",
+      "task": "colis",
+      "profile": "lou",
+      "check": "Like Brigadier seul, puis like du déposant. Un seul match pour cette paire, même après un second clic."
+    },
+    {
+      "id": "conversion-invite",
+      "taskIds": [
+        "colis",
+        "tableur",
+        "atelier"
+      ],
+      "check": "Cas cible pour le parcours invité. Enregistrer les deux premiers likes, bloquer le troisième, puis confirmer l’ajout aux favoris après connexion."
+    }
+  ]
+}

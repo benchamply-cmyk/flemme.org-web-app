@@ -17,6 +17,7 @@ import { Aide } from './ecrans/Aide.tsx';
 import { Compte } from './ecrans/Compte.tsx';
 import { Connexion } from './ecrans/Connexion.tsx';
 import { Fiche } from './ecrans/Fiche.tsx';
+import { ApercuCoupDeFlemme, MatchFlemmes } from './ecrans/Match.tsx';
 import { Listes } from './ecrans/Listes.tsx';
 import { MotDePasse } from './ecrans/MotDePasse.tsx';
 import { NouvelleFlemme } from './ecrans/NouvelleFlemme.tsx';
@@ -40,7 +41,7 @@ const start: Place = placeDe(arrivee, { screen: 'home', tab: 'mine', taskId: '',
 retenirCategorie(arrivee.categorie);
 /** Écran désigné par une adresse, à partir de l’écran courant. */
 function placeDe(a: Adresse, from: Place): Place {
-  return { ...from, screen: a.screen, tab: a.tab || from.tab, taskId: a.taskId || '', offerId: a.offerId || '', userId: a.userId, formule: a.formule, categorie: a.categorie, draftId: undefined };
+  return { ...from, screen: a.screen, tab: a.tab || from.tab, taskId: a.taskId || '', offerId: a.offerId || '', userId: a.userId, formule: a.formule, categorie: a.categorie, coupDeFlemme: a.coupDeFlemme, favoris: a.favoris, draftId: undefined };
 }
 // Filtre « catégorie » transmis à la liste des flemmes, comme depuis la vitrine (src/site/filtre.ts).
 function retenirCategorie(category: string | undefined) {
@@ -89,6 +90,7 @@ export default function App() {
       const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href]');
       if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
       const url = new URL(a.href);
+      if (url.origin === location.origin && url.pathname === location.pathname && url.hash) return;
       const cible = url.origin === location.origin && url.pathname !== '/app.html' ? lireAdresse(url.pathname, url.search, url.hash) : null;
       if (!cible) return;
       e.preventDefault(); suivre.current(cible);
@@ -99,7 +101,7 @@ export default function App() {
   // `visit` remonte l’écran à chaque navigation : son état local (historique déplié…) repart de zéro.
   function show(next: Place) { setPlace(next); setDraft(initialDraft(next)); setVisit(v => v + 1); session.clearMessages(); main.current?.focus(); scrollTo(0, 0); }
   function go(screen: Screen, change: Partial<Place> = {}, replace = false) {
-    const next: Place = { ...place, formule: undefined, categorie: undefined, ...change, screen, depth: replace ? place.depth : place.depth + 1 };
+    const next: Place = { ...place, formule: undefined, categorie: undefined, coupDeFlemme: undefined, favoris: undefined, ...change, screen, depth: replace ? place.depth : place.depth + 1 };
     if (replace) history.replaceState(next, '', adresseDe(next)); else history.pushState(next, '', adresseDe(next));
     show(next);
   }
@@ -143,7 +145,13 @@ export default function App() {
   let content: ReactNode;
   if (!monEspace.actif) content = <BientotDisponible titre="Mon espace"/>;
   else if (!ready) content = <p className="muted" role="status">Chargement…</p>;
-  else if (session.remote && (!gateway || !actorId)) content = <Connexion {...ctx} beta={beta}/>;
+  else if (place.coupDeFlemme && (preBeta || !trouver)) content = <BientotDisponible titre="Coup de flemme"/>;
+  else if (place.coupDeFlemme && (!actorId || !session.remote)) content = <>
+    <ApercuCoupDeFlemme favoris={place.favoris}/>
+    {session.remote && <div id="connexion-coup-de-flemme"><Connexion {...ctx} beta={beta}/></div>}
+  </>;
+  else if (place.coupDeFlemme) content = <MatchFlemmes key={visit} {...ctx} dedicated/>;
+  else if (session.remote && (!gateway || !actorId)) content = <>{screen === 'list' && place.tab === 'find' && !preBeta && trouver && <p><a className="btn secondary" href="/coup-de-flemme">Essayer Coup de flemme</a></p>}<Connexion {...ctx} beta={beta}/></>;
   else if (!gateway) content = <><h1 className="heading">Chargement interrompu</h1><Action onClick={() => session.initialize()}>Réessayer sans effacer mes données</Action></>;
   else if (recovering && session.remote) content = <MotDePasse {...ctx}/>;
   else if (screen === 'account') content = refonte ? <Reglages {...ctx}><Compte {...ctx}/></Reglages> : <Compte {...ctx}/>;

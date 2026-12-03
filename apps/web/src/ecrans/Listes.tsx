@@ -47,7 +47,7 @@ export function Listes(ctx: Ctx) {
     <Action secondary onClick={() => { location.href = 'resoudre'; }}>Voir les demandes à résoudre</Action>{reload}</>;
   return <><p className="eyebrow">À vous de jouer.</p><h1 className="heading">Flemmes à résoudre</h1><p className="muted">Trouvez une tâche près de chez vous ou à distance. {brigadierPitch()}</p>
     {(helping.length > 0 || offerDrafts.length > 0) && <p className="note">Vos propositions et vos brouillons sont dans <button type="button" className="link" onClick={() => go('list', { tab: 'mine' })}>Mon espace</button>.</p>}
-    <MatchFlemmes {...ctx}/>
+    <p><a className="btn secondary" href="/coup-de-flemme">Coup de flemme</a></p>
     <Recherche {...ctx} card={card} fallback={available} skip={helping}/></>;
 }
 

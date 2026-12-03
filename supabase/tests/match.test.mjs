@@ -35,8 +35,13 @@ async function task(owner, title, details, review = 'published', category = 'adm
     [owner,title,details,'À distance',review,category,'distance'])).rows[0].id;
 }
 
-const colis = await task(ana, 'Relancer un remboursement', 'Suivre un colis non livré.');
-const meuble = await task(ana, 'Installer une étagère', 'Monter un meuble.', 'published', 'maison');
+const fixtures = JSON.parse(await readFile(new URL('./fixtures/match-flemmes.json', import.meta.url), 'utf8'));
+assert.equal(fixtures.tasks.length, 12);
+assert.equal(fixtures.profiles.length, 4);
+const { input: colisTest } = fixtures.tasks.find(t => t.id === 'colis');
+const { input: meubleTest } = fixtures.tasks.find(t => t.id === 'etagere');
+const colis = await task(ana, colisTest.title, colisTest.details);
+const meuble = await task(ana, meubleTest.title, meubleTest.details, 'published', meubleTest.category);
 const draft = await task(ana, 'Demande non publiée', 'Contenu confidentiel.', 'pending');
 await task(bob, 'Mon propre remboursement', 'Un colis à retrouver.');
 
@@ -99,5 +104,18 @@ await as(ana);
 assert.deepEqual((await api('feed', { taskId: meuble })).cards, []);
 await assert.rejects(api('choose', { taskId: meuble, memberId: clara, interest: true }), /Brigadier indisponible/);
 
+await db.exec("reset role; update flemme_v2.settings set flag_environment = 'preprod'");
+await as(ana);
+assert.deepEqual(await api('public_title', { taskId: colis, title: 'Relancer un colis habituellement ponctuel' }), { ok: true });
+await assert.rejects(api('public_title', { taskId: draft, title: 'Brouillon privé' }), /Demande indisponible/);
+await db.exec('reset role; set role anon');
+const publicCards = (await db.query('select public.flemme_match_public() as cards')).rows[0].cards;
+assert.deepEqual(publicCards.map(card => card.id), [colis]);
+assert.equal(publicCards[0].title, 'Relancer un colis habituellement ponctuel');
+assert.equal(publicCards[0].description, undefined);
+await as(ana);
+await api('public_title', { taskId: colis, title: '' });
+await db.exec('reset role; set role anon');
+assert.deepEqual((await db.query('select public.flemme_match_public() as cards')).rows[0].cards, []);
 await db.close();
 console.log('Match : suggestions classées, filtres, choix indépendants, intérêt réciproque et retrait vérifiés.');

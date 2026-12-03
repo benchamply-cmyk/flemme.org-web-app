@@ -1,3 +1,6 @@
+-- Aperçu public facultatif et séparé du texte de la demande existante.
+alter table flemme_v2.tasks add column match_public_title text check (char_length(match_public_title) between 1 and 100);
+
 -- Match lié à une demande ouverte et à un Brigadier volontaire.
 create table flemme_v2.match_preferences (
   member_id uuid primary key references flemme_v2.profiles(user_id) on delete cascade,
@@ -59,7 +62,7 @@ begin
     raise exception 'Le Match est momentanément indisponible' using errcode = '42501';
   end if;
 
-  if p_action in ('save','choose') and exists(select 1 from flemme_v2.suspensions s where s.user_id = uid) then
+  if p_action in ('save','choose','undo_pass','public_title') and exists(select 1 from flemme_v2.suspensions s where s.user_id = uid) then
     raise exception 'Compte suspendu : contactez Flemme' using errcode = '42501';
   end if;
 
@@ -77,8 +80,14 @@ begin
     return jsonb_build_object(
       'preferences', jsonb_build_object('visible', coalesce(prefs.visible,false), 'headline', coalesce(prefs.headline,''), 'category', coalesce(prefs.category,''),
         'mode', coalesce(prefs.work_mode,''), 'keywords', coalesce(prefs.keywords,''), 'avatar', coalesce(prefs.avatar,'initiale')),
-      'own', coalesce((select jsonb_agg(jsonb_build_object('id', t.id, 'title', t.title) order by t.created_at desc, t.id)
+      'own', coalesce((select jsonb_agg(jsonb_build_object('id', t.id, 'title', t.title, 'publicTitle', t.match_public_title) order by t.created_at desc, t.id)
         from flemme_v2.tasks t where t.owner_id = uid and t.status = 'open' and t.review = 'published'), '[]'::jsonb),
+      'favorites', coalesce((select jsonb_agg(jsonb_build_object('taskId', t.id, 'title', t.title,
+        'matched', coalesce(c.owner_interest,false)) order by t.created_at desc, t.id)
+        from flemme_v2.match_choices c join flemme_v2.tasks t on t.id = c.task_id
+        join flemme_v2.match_preferences m on m.member_id = c.brigadier_id and m.visible
+        where c.brigadier_id = uid and c.brigadier_interest and t.status = 'open' and t.review = 'published'
+          and not exists(select 1 from flemme_v2.suspensions s where s.user_id in (t.owner_id,c.brigadier_id))), '[]'::jsonb),
       'matches', coalesce((select jsonb_agg(jsonb_build_object('taskId', t.id, 'title', t.title, 'asOwner', t.owner_id = uid,
         'memberId', case when t.owner_id = uid then c.brigadier_id else t.owner_id end, 'name', flemme_v2.masquer(p.display_name))
         order by t.created_at desc, t.id, c.brigadier_id)
@@ -105,16 +114,28 @@ begin
     requested_mode := flemme_v2.choice(p_data->'mode', array['distance','sur_place','les_deux'], 'Lieu');
   end if;
 
-  if p_action = 'task' and task_key is not null then
+  if p_action = 'public_title' and task_key is not null and is_owner then
+    update flemme_v2.tasks set match_public_title = flemme_v2.masquer(flemme_v2.optional_text(p_data->'title',100))
+      where id = task_key and owner_id = uid and status = 'open' and review = 'published';
+    return jsonb_build_object('ok',found);
+  elsif p_action = 'task' and task_key is not null then
     return jsonb_build_object('task', flemme_v2.task_json(task_key, uid));
-  elsif p_action = 'choose' and task_key is not null then
-    if jsonb_typeof(p_data->'interest') is distinct from 'boolean' then raise exception 'Choix invalide'; end if;
+  elsif p_action in ('choose','undo_pass') and task_key is not null then
+    if p_action = 'choose' and jsonb_typeof(p_data->'interest') is distinct from 'boolean' then raise exception 'Choix invalide'; end if;
     interest := (p_data->>'interest')::boolean;
     brigadier := case when is_owner then flemme_v2.uuid_of(p_data->'memberId') else uid end;
     if brigadier = task_row.owner_id
       or exists(select 1 from flemme_v2.suspensions s where s.user_id in (brigadier,task_row.owner_id)) or
       not exists(select 1 from flemme_v2.match_preferences m where m.member_id = brigadier and m.visible) then
       raise exception 'Brigadier indisponible';
+    end if;
+    if p_action = 'undo_pass' then
+      update flemme_v2.match_choices c
+        set owner_interest = case when is_owner then null else c.owner_interest end,
+          brigadier_interest = case when is_owner then c.brigadier_interest else null end
+        where c.task_id = task_key and c.brigadier_id = brigadier
+          and (case when is_owner then c.owner_interest else c.brigadier_interest end) is false;
+      return jsonb_build_object('ok',found);
     end if;
     insert into flemme_v2.match_choices as c (task_id, brigadier_id, owner_interest, brigadier_interest)
       values (task_key, brigadier, case when is_owner then interest end, case when not is_owner then interest end)
@@ -175,3 +196,22 @@ returns jsonb language sql security invoker set search_path = '' as $$
 $$;
 revoke all on function public.flemme_match(text,jsonb) from public, anon, authenticated;
 grant execute on function public.flemme_match(text,jsonb) to authenticated;
+
+create function public.flemme_match_public(p_offset integer default 0)
+returns jsonb language sql stable security definer set search_path = '' as $$
+  select coalesce(jsonb_agg(c.card order by c.created_at desc, c.id), '[]'::jsonb) from (
+    select t.id, t.created_at, jsonb_build_object('id',t.id,'title',t.match_public_title,
+      'category',t.category,'mode',t.work_mode,'keywordMatch',false) as card
+    from flemme_v2.tasks t
+    cross join flemme_v2.settings s
+    where t.match_public_title is not null and t.status = 'open' and t.review = 'published'
+      and not exists(select 1 from flemme_v2.suspensions x where x.user_id = t.owner_id)
+      and coalesce((select f.state from flemme_v2.feature_flags f where f.key='espace.trouver'
+        and f.environment=s.flag_environment),case when s.flag_environment='preprod' then 'tous' else 'off' end) = 'tous'
+      and coalesce((select f.state from flemme_v2.feature_flags f where f.key='espace.pre_beta'
+        and f.environment=s.flag_environment),case when s.flag_environment='preprod' then 'off' else 'tous' end) = 'off'
+    order by t.created_at desc,t.id offset greatest(0, least(coalesce(p_offset,0),10000)) limit 24
+  ) c;
+$$;
+revoke all on function public.flemme_match_public(integer) from public, anon, authenticated;
+grant execute on function public.flemme_match_public(integer) to anon, authenticated;

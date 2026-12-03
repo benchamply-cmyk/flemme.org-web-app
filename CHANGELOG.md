@@ -6,7 +6,7 @@ Chaque PR ajoute une ligne sous « À venir ». Au gel de preprod, « À venir �
 
 ## À venir
 
-- Le match des flemmes (3 déc. 2026, demande de Ben) : suggestions par demande et par compétences, filtres, cartes à glisser et intérêt réciproque lié à une demande. Migration `20261203090000_flemme_v2_match`.
+- Le match des flemmes (3 déc. 2026, demande de Ben) : suggestions par demande et par compétences, filtres, cartes à glisser et intérêt réciproque lié à une demande. Page Coup de flemme et aperçu depuis Résoudre, en complément de la recherche classique. Migration `20261203090000_flemme_v2_match`.
 
 - CI unique et règles automatiques, lot 2 (2 déc. 2026, décisions de Ben ; contournement des rulesets réservé au rôle Admin, choix de Ben du même jour) : workflow `ci.yml` qui remplace `web.yml`, `mobile.yml`, `manager.yml` et `supabase.yml` (mêmes jobs) et se termine par un bilan `ci` à rendre obligatoire ; `promotion` vérifie aussi le nom de branche `type/sujet` et, vers `prod`, le titre « Promotion vX.Y.Z », la section du CHANGELOG et la candidate taguée ; actions épinglées par SHA ; `CODEOWNERS` sur les fichiers sensibles ; Dependabot mensuel vers `preprod`. Aucune migration.
 - Libellés des six familles harmonisés partout (2 déc. 2026, demande de Ben) : Récupérer de l’argent · Appels et relances · Résiliations et abonnements · Papiers et démarches · Vente d’occasion · Chercher une annonce ; « Chercher une annonce » ajoutée aux catégories de /bientot ; barème présenté comme à finaliser. Aucune migration.
