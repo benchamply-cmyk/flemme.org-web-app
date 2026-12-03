@@ -84,7 +84,7 @@ export const FAMILLES_EN_AVANT = [
 export const ACTIVITES_INTERDITES = [
   'Tout ce qui est illégal ou frauduleux : faux documents, contrefaçon, produits interdits, faux avis, faux comptes, piratage.',
   'Passer un examen, un test ou un entretien à la place de quelqu’un, ou rédiger un travail noté à la place d’un étudiant.',
-  'Utiliser les identifiants bancaires ou fiscaux d’un autre, se connecter à ses comptes à sa place ou signer pour lui.',
+  'Demander, recevoir ou utiliser les identifiants, mots de passe ou codes d’un autre membre, se connecter à ses comptes ou imiter sa signature. Agir en son nom avec un mandat écrit dans l’accord reste possible.',
   'Services sexuels ou de rencontre, et toute mission qui implique directement des mineurs.',
   'Prêts d’argent, change, cryptomonnaies, collectes de fonds, paris.',
   'Manipuler des produits dangereux, travailler en hauteur, livrer de l’alcool, du tabac ou des médicaments.',
