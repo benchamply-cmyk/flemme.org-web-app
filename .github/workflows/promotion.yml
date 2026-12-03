@@ -4,6 +4,7 @@ on:
     types: [opened, synchronize, reopened, edited, labeled, unlabeled]
 permissions:
   contents: read
+  pull-requests: read
 jobs:
   promotion:
     runs-on: ubuntu-latest
@@ -35,11 +36,16 @@ jobs:
           fi
       # Règles du modèle Git (docs/organisation-git.md) pour toute PR vers preprod :
       # une étiquette parmi nouveaute, correction, migration, docs, promotion, et une ligne dans CHANGELOG.md.
+      # Les étiquettes sont lues sur la PR au moment de l'exécution, pas dans l'événement : une PR ouverte
+      # puis étiquetée ne garde pas d'échec, et une relance voit les étiquettes posées entre-temps.
       - name: Étiquette obligatoire
         if: github.base_ref == 'preprod'
         env:
-          LABELS: ${{ join(github.event.pull_request.labels.*.name, ' ') }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
         run: |
+          LABELS=$(gh api "repos/$REPO/issues/$PR/labels" --jq '.[].name')
           for l in $LABELS; do
             case "$l" in nouveaute|correction|migration|docs|promotion) echo "Étiquette : $l"; exit 0;; esac
           done
