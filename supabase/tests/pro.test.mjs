@@ -59,6 +59,8 @@ assert.deepEqual([t.agreement.commission, t.agreement.bareme], [750, true]);
 
 // 4. Flag allumé + abonnement vivant : 10 % figés, libellé Pro dans l'historique, recalcul si le prix change.
 await allumer();
+// Profil de facturation exigé pour souscrire (lot 2, migration 20261203130000).
+await sql("insert into flemme_v2.pro_billing_profiles(user_id, company_name, siren, address, postal_code, city) values($1, 'Exemple SARL', '732829320', '1 rue de la Paix', '13100', 'Aix-en-Provence')", [pro]);
 await sql("insert into flemme_v2.subscriptions(user_id, plan_id, period, status) values($1, 'flemme-pro', 'month', 'active')", [pro]);
 t = await assigned(pro, 6000);
 assert.deepEqual([t.agreement.commission, t.agreement.total, t.agreement.payout, t.agreement.rateBps, t.agreement.bareme], [600, 6600, 6000, 1000, false]);
